@@ -21,7 +21,7 @@
  document.querySelectorAll('#tools > section, dialog').forEach(stamp);
  new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches('dialog,#tools > section'))stamp(n);n.querySelectorAll?.('dialog').forEach(stamp);}}).observe(document.body,{childList:true,subtree:true});
  window.nstudioCreditStamp37=()=>{stamp($('bin34'));};
- document.title='NStudio v'+VERSION+' · Video editor · '+CREDIT;
+ document.title='NStudio v'+VERSION+' · '+CREDIT;
  // The real version comes from dist/version.json (bumped by each update);
  // after an auto-update, say once what is new.
  fetch('version.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(info=>{
