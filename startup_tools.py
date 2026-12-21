@@ -284,6 +284,9 @@ def main(check_only=False):
         import app_update
         if app_update.check_and_update(lambda m: print(m, flush=True)):
             print('  Restarting NStudio with the new version...', flush=True)
+            if app_update.LAUNCHER_UPDATED and os.environ.get('CLIP_STUDIO_NO_BROWSER') == '1':
+                print('NSTUDIO-RELAUNCH', flush=True)  # NStudio.exe was replaced: it restarts itself
+                raise SystemExit(0)
             raise SystemExit(subprocess.call([sys.executable, str(ROOT / 'startup_tools.py')]))
     except SystemExit:
         raise

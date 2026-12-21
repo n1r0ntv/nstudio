@@ -25,11 +25,60 @@ ROOT = Path(__file__).resolve().parent
 CONFIG = ROOT / 'update.json'
 LOCAL_VERSION = ROOT / 'dist' / 'version.json'
 BACKUPS = ROOT / '.nstudio-update-backup'
+LAUNCHER_UPDATED = False  # set when an update replaced NStudio.exe
 MAX_ZIP = 400 * 1024 * 1024
 # Never written by an update, whatever the ZIP holds.
 PROTECTED = ('.nstudio-', '.git', 'development/', 'rea/', '_backup', 'update.json',
              'nstudio_test_server.log', '__pycache__')
 UA = {'User-Agent': 'NStudio-Updater/1.0'}
+# NStudio.exe and its window files are kept in packaging/ in the repo; installed copies run them
+# from the install folder, so an update copies them there too.
+LAUNCHER_EXE = 'packaging/bin/NStudio.exe'
+WEBVIEW_DIR = 'packaging/webview2/'
+
+
+def launcher_targets(files):
+    """Repo path -> install path for NStudio.exe and its WebView2 DLLs."""
+    out = {}
+    for rel in files:
+        if rel == LAUNCHER_EXE:
+            out[rel] = 'NStudio.exe'
+        elif rel.startswith(WEBVIEW_DIR) and rel.lower().endswith('.dll'):
+            out[rel] = rel[len(WEBVIEW_DIR):]
+    return out
+
+
+def replace_running(source, dest):
+    """Put source at dest even while dest is running: Windows lets a running exe or loaded DLL
+    be renamed, so the old one becomes .old (NStudio.exe deletes it on the next start).
+    Returns False when dest already had the same bytes."""
+    if dest.is_file() and dest.read_bytes() == source.read_bytes():
+        return False
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    old = dest.with_name(dest.name + '.old')
+    if dest.exists():
+        if old.exists():
+            try:
+                old.unlink()
+            except OSError:
+                old = dest.with_name(f'{dest.name}.{os.getpid()}.old')
+        os.replace(dest, old)
+    try:
+        shutil.copy2(source, dest)
+    except OSError:
+        if old.exists() and not dest.exists():
+            os.replace(old, dest)
+        raise
+    return True
+
+
+def update_urls(repo, branch):
+    """GitHub by default; NSTUDIO_UPDATE_SOURCE=http://127.0.0.1:<port> lets tests serve an update locally."""
+    local = os.environ.get('NSTUDIO_UPDATE_SOURCE', '').rstrip('/')
+    if local.startswith(('http://127.0.0.1:', 'http://localhost:')):
+        return local + '/version.json', local + '/update.zip'
+    return (f'https://raw.githubusercontent.com/{repo}/{branch}/dist/version.json',
+            f'https://codeload.github.com/{repo}/zip/refs/heads/{branch}')
 
 
 def parse_version(text):
@@ -86,7 +135,7 @@ def check_and_update(log=print):
         return False
     repo, branch = config
     current = local_version()
-    raw = f'https://raw.githubusercontent.com/{repo}/{branch}/dist/version.json'
+    raw, zip_url = update_urls(repo, branch)
     try:
         remote = json.loads(fetch(raw, 64 * 1024).decode('utf-8'))
     except Exception as exc:
@@ -99,7 +148,7 @@ def check_and_update(log=print):
     log(f'  App update found: v{current} -> v{latest}. Downloading...')
     with tempfile.TemporaryDirectory(prefix='.nstudio-update-', dir=ROOT) as tmp:
         archive = Path(tmp) / 'update.zip'
-        archive.write_bytes(fetch(f'https://codeload.github.com/{repo}/zip/refs/heads/{branch}', MAX_ZIP, timeout=120))
+        archive.write_bytes(fetch(zip_url, MAX_ZIP, timeout=120))
         files = {}
         with zipfile.ZipFile(archive) as z:
             for info in z.infolist():
@@ -138,7 +187,16 @@ def check_and_update(log=print):
             dest.parent.mkdir(parents=True, exist_ok=True)
             os.replace(stage / rel, dest)
             replaced += 1
+        # NStudio.exe and its window files (they are in use while NStudio runs).
+        launcher_changed = 0
+        for rel, dest_rel in launcher_targets(files).items():
+            try:
+                launcher_changed += replace_running(ROOT / rel, ROOT / dest_rel)
+            except OSError as exc:
+                log(f'  Could not update {dest_rel} ({type(exc).__name__}); it updates next time.')
     log(f'  Installed v{latest} ({replaced} files). Previous files saved in {backup.relative_to(ROOT)}.')
+    global LAUNCHER_UPDATED
+    LAUNCHER_UPDATED = launcher_changed > 0 and (ROOT / 'NStudio.exe').is_file()
     notes = remote.get('notes')
     if notes:
         log('  What\'s new: ' + str(notes)[:400])

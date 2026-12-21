@@ -94,6 +94,31 @@ class AppUpdateTest(unittest.TestCase):
         with mock.patch.object(up, 'fetch', side_effect=AssertionError('must not fetch')):
             self.assertFalse(up.check_and_update(log=lambda m: None))
 
+    def test_launcher_and_window_files_are_replaced(self):
+        r = self.root
+        (r / 'NStudio.exe').write_bytes(b'old exe')
+        (r / 'runtimes/win-x64/native').mkdir(parents=True)
+        (r / 'runtimes/win-x64/native/WebView2Loader.dll').write_bytes(b'same dll')
+        extra = {'packaging/bin/NStudio.exe': 'new exe',
+                 'packaging/webview2/runtimes/win-x64/native/WebView2Loader.dll': 'same dll',
+                 'packaging/webview2/Microsoft.Web.WebView2.Core.dll': 'core dll',
+                 'packaging/webview2/LICENSE.txt': 'not copied to the root'}
+        with self.fake('1.1.0', make_zip('1.1.0', extra)):
+            self.assertTrue(up.check_and_update(log=lambda m: None))
+        self.assertEqual((r / 'NStudio.exe').read_text(), 'new exe')
+        self.assertEqual((r / 'NStudio.exe.old').read_text(), 'old exe')  # the launcher deletes it next start
+        self.assertEqual((r / 'Microsoft.Web.WebView2.Core.dll').read_text(), 'core dll')
+        self.assertFalse((r / 'runtimes/win-x64/native/WebView2Loader.dll.old').exists())  # unchanged: left alone
+        self.assertFalse((r / 'LICENSE.txt').exists())
+        self.assertTrue(up.LAUNCHER_UPDATED)
+
+    def test_editor_only_update_does_not_restart_launcher(self):
+        (self.root / 'NStudio.exe').write_bytes(b'exe')
+        with self.fake('1.1.0', make_zip('1.1.0', {'packaging/bin/NStudio.exe': 'exe'})):
+            self.assertTrue(up.check_and_update(log=lambda m: None))
+        self.assertFalse(up.LAUNCHER_UPDATED)
+        self.assertFalse((self.root / 'NStudio.exe.old').exists())
+
     def test_version_compare(self):
         self.assertGreater(up.parse_version('v1.10'), up.parse_version('1.9.9'))
         self.assertEqual(up.parse_version('1.0'), up.parse_version('1.0.0'))

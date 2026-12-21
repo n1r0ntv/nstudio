@@ -6,7 +6,7 @@
 #   Add -Lite for a small installer that downloads Python, tools and models on first start instead.
 #   -FfmpegDir picks the FFmpeg build to bundle. The "essentials" build (about 100 MB per exe) has every codec and
 #   filter NStudio uses and is half the size of the "full" build; it is used automatically when found.
-param([switch]$Lite, [string]$FfmpegDir = (Join-Path $env:USERPROFILE 'Desktop\ffmpeg-9.0.2-essentials_build\bin'))
+param([switch]$Lite, [switch]$LauncherOnly, [string]$FfmpegDir = (Join-Path $env:USERPROFILE 'Desktop\ffmpeg-9.0.2-essentials_build\bin'))
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $root 'release'
@@ -52,6 +52,18 @@ $src = [Drawing.Image]::FromFile((Join-Path $root 'dist\nstudio-profile.png')); 
 $gr = [Drawing.Graphics]::FromImage($bm); $gr.InterpolationMode = 'HighQualityBicubic'; $gr.DrawImage($src, 0, 0, 512, 512); $bm.Save($logo, [Drawing.Imaging.ImageFormat]::Png); $gr.Dispose(); $bm.Dispose(); $src.Dispose()
 & $csc /nologo /optimize+ /target:winexe /platform:anycpu "/win32icon:$ico" $refs "/resource:$logo,logo.png" "/r:$wv2\Microsoft.Web.WebView2.Core.dll" "/r:$wv2\Microsoft.Web.WebView2.WinForms.dll" "/out:$launcher" (Join-Path $PSScriptRoot 'Launcher.cs') (Join-Path $PSScriptRoot 'WizardUi.cs')
 if ($LASTEXITCODE) { throw 'Launcher build failed.' }
+# packaging\bin\NStudio.exe is the copy installed PCs update to (app_update.py). Only replaced when the
+# launcher source changed, so publishing an editor update does not make everyone download a new exe.
+$bin = Join-Path $PSScriptRoot 'bin'; New-Item -ItemType Directory -Force $bin | Out-Null
+$hashFile = Join-Path $bin 'source.sha256'
+$srcHash = (Get-FileHash -Algorithm SHA256 -InputStream ([IO.MemoryStream]::new([Text.Encoding]::UTF8.GetBytes(((Get-ChildItem $PSScriptRoot -Filter *.cs | Where-Object { $_.Name -ne 'Setup.cs' } | Sort-Object Name | ForEach-Object { [IO.File]::ReadAllText($_.FullName) }) -join "`n") + (Get-FileHash (Join-Path $root 'dist\nstudio-profile.png')).Hash)))).Hash
+if (!(Test-Path (Join-Path $bin 'NStudio.exe')) -or !(Test-Path $hashFile) -or (Get-Content $hashFile -Raw).Trim() -ne $srcHash) {
+  Copy-Item $launcher (Join-Path $bin 'NStudio.exe') -Force
+  Set-Content $hashFile $srcHash -Encoding ascii
+  Write-Host 'packaging\bin\NStudio.exe updated (launcher changed).'
+}
+$launcher = Join-Path $bin 'NStudio.exe'
+if ($LauncherOnly) { return }
 $setup = Join-Path $work 'setup-stub.exe'
 & $csc /nologo /optimize+ /target:winexe /platform:anycpu "/win32icon:$ico" $refs "/resource:$logo,logo.png" "/out:$setup" (Join-Path $PSScriptRoot 'Setup.cs') (Join-Path $PSScriptRoot 'WizardUi.cs')
 if ($LASTEXITCODE) { throw 'Setup build failed.' }

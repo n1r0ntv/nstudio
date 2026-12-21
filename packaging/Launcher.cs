@@ -59,8 +59,28 @@ static class NStudioLauncher
                 else MessageBox.Show("NStudio is still starting. It will open in a moment.", "NStudio");
                 return;
             }
+            // The previous NStudio.exe may still be closing for a few moments after an update.
+            new Thread(() => { for (int i = 0; i < 20; i++) { if (RemoveOldFiles(root)) break; Thread.Sleep(1000); } }) { IsBackground = true }.Start();
             Application.Run(new StartForm(root));
         }
+        if (Relaunch) try { Process.Start(Application.ExecutablePath); } catch { }
+    }
+
+    public static bool Relaunch;
+
+    // Files left by an update (the previous NStudio.exe and window files were renamed to .old while running).
+    static bool RemoveOldFiles(string root)
+    {
+        bool all = true;
+        try
+        {
+            var files = new System.Collections.Generic.List<string>(Directory.GetFiles(root, "*.old"));
+            var rt = Path.Combine(root, "runtimes");
+            if (Directory.Exists(rt)) files.AddRange(Directory.GetFiles(rt, "*.old", SearchOption.AllDirectories));
+            foreach (var f in files) try { File.Delete(f); } catch { all = false; }
+        }
+        catch { }
+        return all;
     }
 
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
@@ -377,6 +397,7 @@ class StartForm : Form
     {
         string l = t.ToLowerInvariant();
         if (l.Contains("nstudio: http")) return "Opening NStudio...";
+        if (l.Contains("app update found") || l.Contains("installed v") || l.Contains("restarting nstudio")) return "Updating NStudio...";
         if (l.Contains("app update") || l.Contains("checking for update")) return "Checking for updates...";
         if (l.Contains("install") || l.Contains("download") || l.Contains("pip") || l.Contains("model")) return "Setting up tools. The first start can take a few minutes...";
         if (l.Contains("python") || l.Contains("ffmpeg") || l.Contains("tool")) return "Checking tools...";
@@ -407,6 +428,13 @@ class StartForm : Form
     void Line(string text)
     {
         if (text == null) return;
+        if (text.Contains("NSTUDIO-RELAUNCH"))
+        {
+            // The update replaced NStudio.exe: start the new one once this one has closed.
+            NStudioLauncher.Relaunch = true;
+            try { BeginInvoke((MethodInvoker)delegate { status.Text = "Updating NStudio..."; Quit(); }); } catch { }
+            return;
+        }
         var m = Regex.Match(text, @"NStudio: (http://localhost:\d+/)");
         if (m.Success) url = m.Groups[1].Value;
         try
