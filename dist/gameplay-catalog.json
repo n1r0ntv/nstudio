@@ -813,7 +813,8 @@
     "thumb": "https://i.ytimg.com/vi/twMclBCv_gY/mqdefault.jpg",
     "youtube": true,
     "checkPermission": true,
-    "credit": "EA SPORTS FC 27 gameplay: Arsenal vs Real Madrid, Champions League, by Mzpanda Gaming (https://www.youtube.com/watch?v=twMclBCv_gY); cropped and muted. This project is not endorsed by or affiliated with EA or its licensors. Reuse permission must be confirmed with the creator."
+    "credit": "EA SPORTS FC 27 gameplay: Arsenal vs Real Madrid, Champions League, by Mzpanda Gaming (https://www.youtube.com/watch?v=twMclBCv_gY); cropped and muted. This project is not endorsed by or affiliated with EA or its licensors. Reuse permission must be confirmed with the creator.",
+    "skip": 600
   },
   {
     "game": "FC27",
@@ -824,7 +825,8 @@
     "thumb": "https://i.ytimg.com/vi/__V-rXxzqPQ/mqdefault.jpg",
     "youtube": true,
     "checkPermission": true,
-    "credit": "EA SPORTS FC 27 gameplay: Barcelona vs Manchester City, Champions League, by Mzpanda Gaming (https://www.youtube.com/watch?v=__V-rXxzqPQ); cropped and muted. This project is not endorsed by or affiliated with EA or its licensors. Reuse permission must be confirmed with the creator."
+    "credit": "EA SPORTS FC 27 gameplay: Barcelona vs Manchester City, Champions League, by Mzpanda Gaming (https://www.youtube.com/watch?v=__V-rXxzqPQ); cropped and muted. This project is not endorsed by or affiliated with EA or its licensors. Reuse permission must be confirmed with the creator.",
+    "skip": 600
   },
   {
     "game": "FC27",
@@ -835,7 +837,8 @@
     "thumb": "https://i.ytimg.com/vi/jOVsDYXieXk/mqdefault.jpg",
     "youtube": true,
     "checkPermission": true,
-    "credit": "EA SPORTS FC 27 gameplay: Real Sociedad vs Real Madrid, La Liga, by BeinFc English (https://www.youtube.com/watch?v=jOVsDYXieXk); cropped and muted. This project is not endorsed by or affiliated with EA or its licensors. Reuse permission must be confirmed with the creator."
+    "credit": "EA SPORTS FC 27 gameplay: Real Sociedad vs Real Madrid, La Liga, by BeinFc English (https://www.youtube.com/watch?v=jOVsDYXieXk); cropped and muted. This project is not endorsed by or affiliated with EA or its licensors. Reuse permission must be confirmed with the creator.",
+    "skip": 600
   },
   {
     "game": "FC27",
@@ -846,7 +849,8 @@
     "thumb": "https://i.ytimg.com/vi/aJwI-5FXRJY/mqdefault.jpg",
     "youtube": true,
     "checkPermission": true,
-    "credit": "EA SPORTS FC 27 gameplay: PSG vs Arsenal, Champions League, by PRO KICK (https://www.youtube.com/watch?v=aJwI-5FXRJY); cropped and muted. This project is not endorsed by or affiliated with EA or its licensors. Reuse permission must be confirmed with the creator."
+    "credit": "EA SPORTS FC 27 gameplay: PSG vs Arsenal, Champions League, by PRO KICK (https://www.youtube.com/watch?v=aJwI-5FXRJY); cropped and muted. This project is not endorsed by or affiliated with EA or its licensors. Reuse permission must be confirmed with the creator.",
+    "skip": 600
   },
   {
     "game": "FC27",
@@ -857,6 +861,7 @@
     "thumb": "https://i.ytimg.com/vi/GEiWXL1b4vM/mqdefault.jpg",
     "youtube": true,
     "checkPermission": true,
-    "credit": "EA SPORTS FC 27 gameplay: Real Madrid vs Alavés, La Liga, by Meta FC Gaming (https://www.youtube.com/watch?v=GEiWXL1b4vM); cropped and muted. This project is not endorsed by or affiliated with EA or its licensors. Reuse permission must be confirmed with the creator."
+    "credit": "EA SPORTS FC 27 gameplay: Real Madrid vs Alavés, La Liga, by Meta FC Gaming (https://www.youtube.com/watch?v=GEiWXL1b4vM); cropped and muted. This project is not endorsed by or affiliated with EA or its licensors. Reuse permission must be confirmed with the creator.",
+    "skip": 600
   }
 ]

@@ -130,7 +130,7 @@ class SetupForm : Form
     const string SizeText = "about 800 MB";
     const string Terms =
         "NSTUDIO - TERMS OF USE\r\n\r\n" +
-        "NStudio is free software made by n1r0ntv. You may install and use it on any number of your own computers, free of charge.\r\n\r\n" +
+        "NStudio is free software made by n1r0ntv. Made by a Clipper for a Clipper. You may install and use it on any number of your own computers, free of charge.\r\n\r\n" +
         "1. No warranty. NStudio is provided \"as is\", without any warranty of any kind. The author is not responsible for any loss of data, files, videos or accounts that comes from using it. Keep copies of anything important.\r\n\r\n" +
         "2. Your content. You are responsible for the videos, music, clips and other material you edit, download or post with NStudio. Only use material you own or have permission to use, and follow the rules of every platform you post to (YouTube, TikTok, Kick, Twitch and others).\r\n\r\n" +
         "3. Accounts. If you connect a posting service, NStudio stores its key on this PC only, encrypted with your Windows account. It is never sent anywhere except to that service.\r\n\r\n" +
@@ -340,6 +340,7 @@ class SetupForm : Form
         }
         TextRenderer.DrawText(g, "NStudio", new Font("Segoe UI Semibold", 17f), new Rectangle(0, 294, 280, 34), Text1, TextFormatFlags.HorizontalCenter);
         TextRenderer.DrawText(g, "v1.0  \u00b7  MADE BY n1r0ntv", new Font("Segoe UI", 9f), new Rectangle(0, 330, 280, 20), Color.FromArgb(120, 214, 208), TextFormatFlags.HorizontalCenter);
+        TextRenderer.DrawText(g, "Made by a Clipper for a Clipper", new Font("Segoe UI Semibold", 9.5f, FontStyle.Italic), new Rectangle(0, 356, 280, 22), Color.FromArgb(200, 214, 224), TextFormatFlags.HorizontalCenter);
         // Step list at the bottom of the brand panel.
         string[] steps = { "Welcome", "Terms", "Location", "Install" };
         for (int i = 0; i < steps.Length; i++)
@@ -465,7 +466,7 @@ class SetupForm : Form
             st.InvokeMember("TargetPath", BindingFlags.SetProperty, null, sc, new object[] { exe });
             st.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, sc, new object[] { dir });
             st.InvokeMember("IconLocation", BindingFlags.SetProperty, null, sc, new object[] { exe + ",0" });
-            st.InvokeMember("Description", BindingFlags.SetProperty, null, sc, new object[] { "NStudio v1.0 - MADE BY n1r0ntv" });
+            st.InvokeMember("Description", BindingFlags.SetProperty, null, sc, new object[] { "NStudio v1.0 - Made by a Clipper for a Clipper" });
             st.InvokeMember("Save", BindingFlags.InvokeMethod, null, sc, null);
             Marshal.FinalReleaseComObject(sc);
         }

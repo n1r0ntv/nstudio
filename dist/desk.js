@@ -62,7 +62,7 @@
  const details=$('projectDetails34');
  function refreshDetails(){
   const dims=exportDimensions();
-  const values={'App':'NStudio v'+(window.NSTUDIO_VERSION||'1.0')+' · MADE BY n1r0ntv','Name':$('workspaceName').textContent,'Storage':'Local browser · IndexedDB','Main video':media[0]?.file?.name||'None','Secondary':media[1]?.file?.name||'None','Aspect ratio':canvasRatio,'Resolution':dims.width+' × '+dims.height,'Frame rate':(+$('fps').value||sourceRate)+' fps','Duration':formatTime(previewDuration()),'Recovery':$('recoveryEnabled').checked?'On':'Off'};
+  const values={'App':'NStudio v'+(window.NSTUDIO_VERSION||'1.0')+' · MADE BY n1r0ntv','Motto':'Made by a Clipper for a Clipper','Name':$('workspaceName').textContent,'Storage':'Local browser · IndexedDB','Main video':media[0]?.file?.name||'None','Secondary':media[1]?.file?.name||'None','Aspect ratio':canvasRatio,'Resolution':dims.width+' × '+dims.height,'Frame rate':(+$('fps').value||sourceRate)+' fps','Duration':formatTime(previewDuration()),'Recovery':$('recoveryEnabled').checked?'On':'Off'};
   const list=details.querySelector('dl');list.replaceChildren();
   for(const [k,v] of Object.entries(values)){
    const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;list.append(a,b);
