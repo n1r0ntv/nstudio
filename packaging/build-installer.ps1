@@ -49,21 +49,19 @@ $setup = Join-Path $work 'setup-stub.exe'
 & $csc /nologo /optimize+ /target:winexe /platform:anycpu "/win32icon:$ico" $refs "/out:$setup" (Join-Path $PSScriptRoot 'Setup.cs')
 if ($LASTEXITCODE) { throw 'Setup build failed.' }
 
+# --- Protected app files (release\app): scrambled JavaScript + compiled Python engine ---
+# Also what packaging\publish-release.ps1 pushes to the public nstudio-releases repo for auto-update.
+& (Join-Path $PSScriptRoot 'make-app.ps1') -Lite:$Lite
+$app = Join-Path $out 'app'
+
 # --- Payload: the app files people need (no tests, dev notes, backups or local data) ---
 $zip = Join-Path $work 'payload.zip'
-$keep = @('dist', 'app_update.py', 'credential_store.py', 'integrations.py', 'local_server.py', 'longform.py',
-          'startup_tools.py', 'vision.py', 'START-NSTUDIO.bat', 'update.json', 'README.md', 'THIRD-PARTY-NOTICES.md', 'START-HERE.txt')
 $archive = [IO.Compression.ZipFile]::Open($zip, 'Create')
 try {
-  foreach ($k in $keep) {
-    $p = Join-Path $root $k
-    if (!(Test-Path $p)) { throw "Missing $k" }
-    $files = if ((Get-Item $p).PSIsContainer) { Get-ChildItem $p -Recurse -File } else { Get-Item $p }
-    foreach ($f in $files) {
-      $rel = $f.FullName.Substring($root.Length + 1).Replace('\', '/')
-      if ($rel -match '__pycache__|\.pyc$|\.before-|\.bak$') { continue }
-      [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $f.FullName, $rel, 'Optimal')
-    }
+  foreach ($f in Get-ChildItem $app -Recurse -File) {
+    $rel = $f.FullName.Substring($app.Length + 1).Replace('\', '/')
+    if ($rel -match '^\.git/') { continue }
+    [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $f.FullName, $rel, 'Optimal')
   }
   [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $launcher, 'NStudio.exe', 'Optimal')
 

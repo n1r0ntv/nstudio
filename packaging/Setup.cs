@@ -25,7 +25,9 @@ static class NStudioSetup
         {
             // Silent install for testing: NStudio-Setup.exe /S [folder]
             string dir = args.Length > 1 ? args[1] : SetupForm.DefaultDir();
-            try { SetupForm.Install(dir, true, null); return 0; }
+            // A custom folder is a test copy: no shortcuts or Apps entry, so it never replaces the real install's.
+            bool real = args.Length < 2 || string.Equals(Path.GetFullPath(dir).TrimEnd('\\'), Path.GetFullPath(SetupForm.DefaultDir()).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+            try { SetupForm.Install(dir, true, null, real); return 0; }
             catch (Exception ex) { Console.Error.WriteLine(ex.Message); return 1; }
         }
         Application.Run(new SetupForm());
@@ -97,7 +99,7 @@ class SetupForm : Form
         try { Process.Start(new ProcessStartInfo(Path.Combine(dir, "NStudio.exe")) { WorkingDirectory = dir }); } catch { }
     }
 
-    public static void Install(string dir, bool desktopShortcut, Action<string> say)
+    public static void Install(string dir, bool desktopShortcut, Action<string> say, bool register = true)
     {
         if (say == null) say = delegate { };
         string self = Assembly.GetExecutingAssembly().Location;
@@ -136,6 +138,7 @@ class SetupForm : Form
         }
         finally { try { File.Delete(zipPath); } catch { } }
 
+        if (!register) return;
         say("Adding shortcuts...");
         string exe = Path.Combine(dir, "NStudio.exe");
         Shortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "NStudio.lnk"), exe, dir);

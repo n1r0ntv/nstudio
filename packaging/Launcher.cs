@@ -135,13 +135,25 @@ static class NStudioLauncher
             }
         }
         catch { }
-        foreach (var lnk in new[] {
+        // Only remove shortcuts and the Apps entry that belong to this copy.
+        string mine = Path.GetFullPath(root).TrimEnd('\\');
+        bool owns = false;
+        try
+        {
+            using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\NStudio"))
+            {
+                var loc = k == null ? null : k.GetValue("InstallLocation") as string;
+                owns = loc != null && string.Equals(Path.GetFullPath(loc).TrimEnd('\\'), mine, StringComparison.OrdinalIgnoreCase);
+            }
+        }
+        catch { }
+        if (owns) foreach (var lnk in new[] {
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "NStudio.lnk"),
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "NStudio.lnk") })
         {
             try { if (File.Exists(lnk)) File.Delete(lnk); } catch { }
         }
-        try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\NStudio", false); } catch { }
+        if (owns) try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\NStudio", false); } catch { }
         // The running exe cannot delete its own folder, so a short-lived cmd does it after we exit.
         string dir = root.TrimEnd('\\');
         var psi = new ProcessStartInfo("cmd.exe", "/c ping 127.0.0.1 -n 3 >nul & rmdir /s /q \"" + dir + "\"")
