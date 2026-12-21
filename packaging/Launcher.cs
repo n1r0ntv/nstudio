@@ -6,6 +6,7 @@
 using System;
 using System.Diagnostics;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.IO;
 using System.Net;
 using System.Runtime.InteropServices;
@@ -246,39 +247,44 @@ static class NStudioLauncher
 
 class StartForm : Form
 {
+    [DllImport("user32.dll")] static extern bool ReleaseCapture();
+    [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int msg, int w, int l);
     readonly string root;
-    readonly Label status = new Label();
-    readonly ProgressBar bar = new ProgressBar();
+    readonly Label status = new Label(), heading = new Label();
+    readonly SlimBar bar = new SlimBar();
     readonly TextBox log = new TextBox();
-    readonly Button details = new Button();
+    readonly PillButton details = new PillButton();
     readonly NotifyIcon tray = new NotifyIcon();
     readonly System.Windows.Forms.Timer poll = new System.Windows.Forms.Timer();
+    readonly Image logo = Ui.Logo();
     Process engine;
     string url = "http://localhost:8765/";
-    bool opened, quitting;
+    bool opened, quitting, failed;
+    const int Short = 250, Tall = 470;
 
     public StartForm(string root)
     {
         this.root = root;
         Text = "NStudio v" + NStudioLauncher.Version;
         Icon = NStudioLauncher.AppIcon();
-        FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false;
-        StartPosition = FormStartPosition.CenterScreen;
-        BackColor = Color.FromArgb(20, 24, 29); ForeColor = Color.FromArgb(233, 238, 243);
-        Font = new Font("Segoe UI", 10f);
-        ClientSize = new Size(460, 190);
+        FormBorderStyle = FormBorderStyle.None; StartPosition = FormStartPosition.CenterScreen; DoubleBuffered = true;
+        BackColor = WizardForm.Bg; ForeColor = WizardForm.Text1; Font = new Font("Segoe UI", 10f);
+        ClientSize = new Size(600, Short);
+        MouseDown += Drag;
 
-        var title = new Label { Text = "NStudio", Font = new Font("Segoe UI Semibold", 20f), AutoSize = true, Location = new Point(22, 16) };
-        var by = new Label { Text = "v" + NStudioLauncher.Version + " · " + NStudioLauncher.Credit, ForeColor = Color.FromArgb(83, 227, 209), AutoSize = true, Location = new Point(26, 58) };
-        status.Text = "Starting NStudio..."; status.AutoSize = false; status.Location = new Point(24, 92); status.Size = new Size(412, 40);
-        bar.Style = ProgressBarStyle.Marquee; bar.Location = new Point(24, 136); bar.Size = new Size(412, 8);
-        details.Text = "Show details"; details.FlatStyle = FlatStyle.Flat; details.ForeColor = Color.FromArgb(170, 180, 191);
-        details.Location = new Point(24, 152); details.Size = new Size(120, 28);
-        details.Click += delegate { bool show = !log.Visible; log.Visible = show; ClientSize = new Size(460, show ? 420 : 190); details.Text = show ? "Hide details" : "Show details"; };
-        log.Multiline = true; log.ReadOnly = true; log.ScrollBars = ScrollBars.Vertical; log.Visible = false;
-        log.BackColor = Color.FromArgb(12, 14, 17); log.ForeColor = Color.FromArgb(185, 195, 205); log.Font = new Font("Consolas", 8.5f);
-        log.Location = new Point(24, 190); log.Size = new Size(412, 214);
-        Controls.AddRange(new Control[] { title, by, status, bar, details, log });
+        var close = WindowButton("\u2715", 564); close.Click += delegate { Close(); };
+        var min = WindowButton("\u2013", 528); min.Click += delegate { WindowState = FormWindowState.Minimized; };
+        heading.Text = "Starting NStudio"; heading.Font = new Font("Segoe UI Semibold", 20f); heading.AutoSize = true; heading.Location = new Point(236, 44); heading.BackColor = WizardForm.Bg;
+        heading.MouseDown += Drag;
+        status.Text = "Getting things ready..."; status.AutoSize = false; status.Location = new Point(239, 92); status.Size = new Size(340, 44);
+        status.ForeColor = WizardForm.Text2; status.BackColor = WizardForm.Bg; status.Font = new Font("Segoe UI", 10.5f); status.MouseDown += Drag;
+        bar.Location = new Point(239, 142); bar.Size = new Size(337, 8); bar.Busy = true;
+        WizardForm.Secondary(details, "Show details", new Point(239, 176)); details.Size = new Size(130, 36); details.Font = new Font("Segoe UI", 9.5f);
+        details.Click += delegate { ShowLog(!log.Visible); };
+        log.Multiline = true; log.ReadOnly = true; log.ScrollBars = ScrollBars.Vertical; log.Visible = false; log.BorderStyle = BorderStyle.None;
+        log.BackColor = Color.FromArgb(10, 12, 15); log.ForeColor = Color.FromArgb(170, 180, 192); log.Font = new Font("Consolas", 8.5f);
+        log.Location = new Point(239, 230); log.Size = new Size(337, 214);
+        Controls.AddRange(new Control[] { close, min, heading, status, bar, details, log });
 
         var menu = new ContextMenuStrip();
         menu.Items.Add("Open NStudio", null, delegate { NStudioLauncher.OpenApp(url); });
@@ -290,6 +296,62 @@ class StartForm : Form
         Shown += delegate { StartEngine(); };
     }
 
+    void ShowLog(bool show)
+    {
+        log.Visible = show; details.Text = show ? "Hide details" : "Show details";
+        ClientSize = new Size(600, show ? Tall : Short); Invalidate();
+    }
+
+    Label WindowButton(string glyph, int x)
+    {
+        var b = new Label { Text = glyph, Font = new Font("Segoe UI", 10.5f), ForeColor = WizardForm.Text2, BackColor = WizardForm.Bg, Size = new Size(32, 28), Location = new Point(x, 6), TextAlign = ContentAlignment.MiddleCenter, Cursor = Cursors.Hand };
+        b.MouseEnter += delegate { b.BackColor = glyph == "\u2715" ? Color.FromArgb(196, 43, 28) : Color.FromArgb(40, 46, 54); b.ForeColor = WizardForm.Text1; };
+        b.MouseLeave += delegate { b.BackColor = WizardForm.Bg; b.ForeColor = WizardForm.Text2; };
+        return b;
+    }
+
+    void Drag(object sender, MouseEventArgs e)
+    {
+        if (e.Button != MouseButtons.Left) return;
+        ReleaseCapture(); SendMessage(Handle, 0xA1, 2, 0);
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+        var side = new Rectangle(0, 0, 210, ClientSize.Height);
+        using (var b = new LinearGradientBrush(side, Color.FromArgb(8, 48, 54), WizardForm.Side, 90f)) g.FillRectangle(b, side);
+        using (var glow = new GraphicsPath())
+        {
+            glow.AddEllipse(-50, 10, 310, 220);
+            using (var pb = new PathGradientBrush(glow) { CenterColor = Color.FromArgb(70, 13, 216, 221), SurroundColors = new[] { Color.FromArgb(0, 13, 216, 221) } })
+                g.FillPath(pb, glow);
+        }
+        if (logo != null)
+        {
+            var lr = new Rectangle(50, 34, 110, 110);
+            using (var clip = Ui.Round(lr, 22)) { g.SetClip(clip); g.DrawImage(logo, lr); g.ResetClip(); using (var pen = new Pen(Color.FromArgb(70, 120, 240, 236), 1.5f)) g.DrawPath(pen, clip); }
+        }
+        TextRenderer.DrawText(g, "NStudio", new Font("Segoe UI Semibold", 14f), new Rectangle(0, 152, 210, 28), WizardForm.Text1, TextFormatFlags.HorizontalCenter);
+        TextRenderer.DrawText(g, "v" + NStudioLauncher.Version + "  \u00b7  MADE BY n1r0ntv", new Font("Segoe UI", 8.5f), new Rectangle(0, 182, 210, 18), Color.FromArgb(120, 214, 208), TextFormatFlags.HorizontalCenter);
+        TextRenderer.DrawText(g, WizardForm.Motto, new Font("Segoe UI Semibold", 8.5f, FontStyle.Italic), new Rectangle(0, 204, 210, 18), Color.FromArgb(200, 214, 224), TextFormatFlags.HorizontalCenter);
+        using (var pen = new Pen(WizardForm.Line))
+        {
+            g.DrawLine(pen, 210, 0, 210, ClientSize.Height);
+            g.DrawRectangle(pen, 0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
+        }
+    }
+
+    // Plain-English status from the engine's output; the raw lines stay in "Show details".
+    static string Friendly(string t)
+    {
+        string l = t.ToLowerInvariant();
+        if (l.Contains("nstudio: http")) return "Opening NStudio...";
+        if (l.Contains("app update") || l.Contains("checking for update")) return "Checking for updates...";
+        if (l.Contains("install") || l.Contains("download") || l.Contains("pip") || l.Contains("model")) return "Setting up tools. The first start can take a few minutes...";
+        if (l.Contains("python") || l.Contains("ffmpeg") || l.Contains("tool")) return "Checking tools...";
+        return null;
+    }
     void StartEngine()
     {
         var psi = new ProcessStartInfo("cmd.exe", "/c \"\"" + Path.Combine(root, "START-NSTUDIO.bat") + "\"\"")
@@ -323,7 +385,8 @@ class StartForm : Form
             {
                 log.AppendText(text + Environment.NewLine);
                 string t = text.Trim();
-                if (t.Length > 0 && !opened && !t.StartsWith("Press any key")) status.Text = t.Length > 110 ? t.Substring(0, 110) + "..." : t;
+                string nice = t.Length > 0 && !opened && !failed ? Friendly(t) : null;
+                if (nice != null) status.Text = nice;
             });
         }
         catch { }
@@ -350,9 +413,9 @@ class StartForm : Form
 
     void Fail(string message)
     {
-        bar.Style = ProgressBarStyle.Continuous; bar.Value = 0;
+        failed = true; bar.Busy = false; bar.Value = 0; heading.Text = "NStudio couldn't start";
         status.ForeColor = Color.FromArgb(255, 180, 120); status.Text = message;
-        if (!log.Visible) details.PerformClick();
+        if (!log.Visible) ShowLog(true);
     }
 
     void Quit()
