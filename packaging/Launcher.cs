@@ -101,9 +101,51 @@ static class NStudioLauncher
         return false;
     }
 
+    // The NStudio logo as a multi-size icon (title bar, taskbar, Alt+Tab), built from the embedded logo.png.
+    static Icon logoIcon;
     public static Icon AppIcon()
     {
+        if (logoIcon != null) return logoIcon;
+        try
+        {
+            var logo = Ui.Logo();
+            if (logo != null)
+            {
+                int[] sizes = { 16, 20, 24, 32, 40, 48, 64, 256 };
+                var pngs = new System.Collections.Generic.List<byte[]>();
+                foreach (int s in sizes)
+                    using (var bmp = new Bitmap(s, s))
+                    using (var g = Graphics.FromImage(bmp))
+                    using (var ms = new MemoryStream())
+                    {
+                        g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.SmoothingMode = SmoothingMode.HighQuality; g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                        g.DrawImage(logo, 0, 0, s, s);
+                        bmp.Save(ms, System.Drawing.Imaging.ImageFormat.Png); pngs.Add(ms.ToArray());
+                    }
+                var ico = new MemoryStream(); var w = new BinaryWriter(ico);
+                w.Write((short)0); w.Write((short)1); w.Write((short)sizes.Length);
+                int offset = 6 + 16 * sizes.Length;
+                for (int i = 0; i < sizes.Length; i++)
+                {
+                    w.Write((byte)(sizes[i] % 256)); w.Write((byte)(sizes[i] % 256)); w.Write((byte)0); w.Write((byte)0);
+                    w.Write((short)1); w.Write((short)32); w.Write(pngs[i].Length); w.Write(offset); offset += pngs[i].Length;
+                }
+                foreach (var p in pngs) w.Write(p);
+                ico.Position = 0;
+                return logoIcon = new Icon(ico);
+            }
+        }
+        catch { }
         try { return Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { return SystemIcons.Application; }
+    }
+
+    // Dark title bar matching the editor's top bar (Windows 10 20H1+: dark mode; Windows 11: exact colour).
+    [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+    public static void DarkTitleBar(IntPtr hwnd)
+    {
+        int on = 1, caption = 0x1C1C1C /* the editor's top bar, #1C1C1C */, text = 0xF3EEE9 /* #E9EEF3 */, border = 0x1C1C1C;
+        try { if (DwmSetWindowAttribute(hwnd, 20, ref on, 4) != 0) DwmSetWindowAttribute(hwnd, 19, ref on, 4); } catch { }
+        try { DwmSetWindowAttribute(hwnd, 35, ref caption, 4); DwmSetWindowAttribute(hwnd, 36, ref text, 4); DwmSetWindowAttribute(hwnd, 34, ref border, 4); } catch { }
     }
 
     public static bool ServerUp(string url)
@@ -691,6 +733,7 @@ class AppForm : Form
         Text = "NStudio v" + NStudioLauncher.Version + " \u00b7 " + NStudioLauncher.Credit;
         Icon = NStudioLauncher.AppIcon();
         BackColor = Color.FromArgb(9, 11, 15);
+        HandleCreated += delegate { NStudioLauncher.DarkTitleBar(Handle); };
         StartPosition = FormStartPosition.CenterScreen;
         var area = Screen.PrimaryScreen.WorkingArea;
         Size = new Size(Math.Min(1500, area.Width), Math.Min(940, area.Height));
