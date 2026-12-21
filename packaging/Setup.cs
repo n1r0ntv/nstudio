@@ -59,7 +59,7 @@ class SetupForm : Form
         var info = new Label
         {
             Text = "Video editor for clips, gameplay and streams.\n\nInstalls to: " + dir +
-                   "\nThe first start downloads free video tools (a few minutes, only once).",
+                   "\nEverything is included: Python, FFmpeg, yt-dlp and the AI caption models.",
             AutoSize = false, Location = new Point(26, 96), Size = new Size(430, 96), ForeColor = Color.FromArgb(185, 195, 205)
         };
         desktop.Text = "Add a desktop shortcut"; desktop.Checked = true; desktop.AutoSize = true; desktop.Location = new Point(28, 196);

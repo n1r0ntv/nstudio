@@ -13,6 +13,14 @@ NStudio v1.0 is made by n1r0ntv. It includes or downloads the open-source softwa
 | REA (reference editor code) | MIT, © 2026 morluto | `rea/LICENSE` |
 | yt-dlp (optional importer, installed from PyPI on request) | Unlicense | https://github.com/yt-dlp/yt-dlp |
 | Deno (optional runtime) | MIT | https://github.com/denoland/deno |
+| Python (bundled in the installer) | PSF License | https://docs.python.org/3/license.html |
+| faster-whisper, CTranslate2 | MIT | https://github.com/SYSTRAN/faster-whisper |
+| OpenCV (headless) | Apache 2.0 | https://github.com/opencv/opencv-python |
+| PyAV (bundles FFmpeg libraries) | BSD-3 / LGPL | https://github.com/PyAV-Org/PyAV |
+| Whisper models (Systran faster-whisper tiny and small) | MIT | https://huggingface.co/Systran |
+| YuNet face model | MIT | https://github.com/opencv/opencv_zoo |
+
+The YOLO11n person model (AGPL-3.0, Ultralytics) is not bundled. NStudio downloads it from Ultralytics only when auto-reframe needs it.
 
 FFmpeg runs as a separate program. NStudio does not link to it. If you distribute NStudio with FFmpeg, include its licence and point people to its source code, as the GPL requires.
 

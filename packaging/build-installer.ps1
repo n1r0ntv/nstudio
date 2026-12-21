@@ -3,6 +3,8 @@
 # 1. Makes nstudio.ico from dist\nstudio-profile.png.
 # 2. Compiles NStudio.exe (Launcher.cs) and the setup program (Setup.cs) with csc.exe.
 # 3. Zips the app files + NStudio.exe and appends the ZIP to the setup exe.
+#   Add -Lite for a small installer that downloads Python, tools and models on first start instead.
+param([switch]$Lite)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $root 'release'
@@ -64,6 +66,41 @@ try {
     }
   }
   [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $launcher, 'NStudio.exe', 'Optimal')
+
+  if (!$Lite) {
+    # Everything NStudio needs, so it works straight away without downloads.
+    $add = {
+      param($file, $rel)
+      [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $file, $rel.Replace('\', '/'), 'Optimal')
+    }
+    # 1. Python (same version the bundled packages were built for), without docs, tests, IDLE/Tk or other site-packages.
+    $pyHome = (& python -c "import sys;print(sys.base_prefix)").Trim()
+    $pyVer = (& python -c "import sys;print('%d%d'%sys.version_info[:2])").Trim()
+    $tag = (Get-ChildItem (Join-Path $root '.nstudio-tools') -Filter '*.cp*-win_amd64.pyd' | Select -First 1).Name
+    if ($tag -and $tag -notmatch "cp$pyVer-") { throw "Bundled packages ($tag) do not match Python $pyVer." }
+    Get-ChildItem $pyHome -Recurse -File -Force | ForEach-Object {
+      $rel = $_.FullName.Substring($pyHome.Length).TrimStart('\')
+      if ($rel -match '^(Doc|tcl|include)\\|\\__pycache__\\|^Lib\\(test|idlelib|tkinter|turtledemo)\\|^Lib\\site-packages\\(?!pip)') { return }
+      & $add $_.FullName ('.nstudio-python\' + $rel)
+    }
+    # 2. FFmpeg + FFprobe (GPL build; licence in dist\ffmpeg-license.txt) and Deno.
+    foreach ($t in 'ffmpeg', 'ffprobe') {
+      $exe = (& python -c "import sys;sys.path.insert(0,r'$root');import integrations;print(integrations.find_tool('$t') or '')").Trim()
+      if (!$exe) { throw "$t not found on this PC." }
+      & $add $exe ".nstudio-bin\$t.exe"
+    }
+    & $add (Join-Path $root '.nstudio-bin\deno.exe') '.nstudio-bin\deno.exe'
+    # 3. Python tools (yt-dlp, faster-whisper, OpenCV...) and 4. AI models.
+    #    yolo11n.onnx is AGPL-3.0, so it is not bundled; NStudio downloads it from Ultralytics only if auto-reframe needs it.
+    foreach ($d in '.nstudio-tools', '.nstudio-models') {
+      $base = Join-Path $root $d
+      Get-ChildItem $base -Recurse -File -Force | ForEach-Object {
+        $rel = $_.FullName.Substring($root.Length + 1)
+        if ($rel -match '\\__pycache__\\|\.pyc$|\\\.locks\\|yolo11n') { return }
+        & $add $_.FullName $rel
+      }
+    }
+  }
 } finally { $archive.Dispose() }
 
 # --- Setup exe = stub + zip + length + marker ---
