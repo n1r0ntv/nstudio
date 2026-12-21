@@ -130,4 +130,73 @@
     if (setup && /Connect using an API key/.test(setup.textContent)) setup.innerHTML = "<b>1.</b> Press <b>Get an API key</b> and copy your key from Buffer. <b>2.</b> Paste it below. <b>3.</b> Press <b>Connect Buffer</b>. The key is stored encrypted on this PC only.";
     set($("openPublish"), "Go to Post online");
   }
+
+  // ---- After an export: "Your video is ready" choice ----
+  const mb = n => (n / 1e6).toFixed(1) + " MB";
+  const done = document.createElement("dialog");
+  done.id = "exportDone37";
+  done.innerHTML = `<div class="done37">
+    <div class="doneHead37"><span class="tick37">✓</span><div><h3>Your video is ready</h3><small id="doneInfo37"></small></div></div>
+    <video id="donePreview37" muted playsinline loop></video>
+    <p class="doneAsk37">What do you want to do with it?</p>
+    <div class="doneChoices37">
+      <button type="button" id="doneDownload37" class="primary"><b>Download MP4</b><small>Save it to your PC (Downloads folder)</small></button>
+      <button type="button" id="donePost37"><b>Post online</b><small>Post to TikTok, Instagram or YouTube from NStudio</small></button>
+    </div>
+    <small id="doneSaved37" class="saved37" hidden>Saved to your Downloads folder.</small>
+    <button type="button" id="doneEdit37" class="quietButton">Keep editing</button>
+  </div>`;
+  document.body.append(done);
+  const preview = done.querySelector("#donePreview37");
+  const close = () => { preview.pause(); preview.removeAttribute("src"); preview.load(); if (done.open) done.close(); };
+  const download = () => {
+    const a = $("download");
+    if (!a?.href) return;
+    a.click();
+    $("doneSaved37").hidden = false;
+    set($("doneDownload37").querySelector("b"), "Downloaded ✓");
+  };
+  $("doneDownload37").onclick = download;
+  $("donePost37").onclick = () => { close(); tab("publish"); };
+  $("doneEdit37").onclick = () => { close(); tab("frame"); };
+  done.addEventListener("cancel", e => { e.preventDefault(); $("doneEdit37").click(); });
+  done.addEventListener("click", e => { if (e.target === done) $("doneEdit37").click(); });
+
+  // Save video page: show the last export so it is never lost after leaving the dialog.
+  const last = document.createElement("div");
+  last.id = "lastExport37";
+  last.className = "group37 last37";
+  last.hidden = true;
+  last.innerHTML = '<b class="label37">Last export</b><small id="lastInfo37"></small><div class="row"><button type="button" id="lastDownload37">Download MP4</button><button type="button" id="lastPost37">Post online</button></div>';
+  $("presetGrid37")?.closest(".group37")?.before(last);
+  $("lastDownload37").onclick = () => $("download")?.href && $("download").click();
+  $("lastPost37").onclick = () => tab("publish");
+  const showLast = () => {
+    const f = typeof finishedFile !== "undefined" ? finishedFile : null;
+    last.hidden = !f;
+    if (f) set($("lastInfo37"), f.name + " · " + mb(f.size));
+  };
+
+  // Post online, step 1: a clear Download button once a video is chosen.
+  const dl = $("download");
+  if (dl) { dl.classList.add("button37"); dl.textContent = "Download MP4 to this PC"; }
+
+  const baseFinish = window.finish, baseClear = window.clearFinished;
+  if (typeof baseFinish === "function") {
+    window.finish = function (file, fromEditor = false) {
+      const fromExport = fromEditor && document.querySelector("main")?.dataset.page === "quality";
+      const result = baseFinish.apply(this, arguments);
+      showLast();
+      if (fromExport && file) {
+        set($("doneInfo37"), file.name + " · " + mb(file.size));
+        set($("doneDownload37").querySelector("b"), "Download MP4");
+        $("doneSaved37").hidden = true;
+        preview.src = $("download").href;
+        preview.play().catch(() => {});
+        if (!done.open) done.showModal();
+      }
+      return result;
+    };
+  }
+  if (typeof baseClear === "function") window.clearFinished = function () { const r = baseClear.apply(this, arguments); showLast(); return r; };
 })();
