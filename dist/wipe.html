@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Removing NStudio data…</title>
+<style>body{margin:0;display:grid;place-items:center;height:100vh;background:#14181d;color:#e9eef3;font:15px "Segoe UI",sans-serif}</style>
+</head>
+<body>
+<p id="msg">Removing your NStudio projects and settings…</p>
+<script>
+// Opened only by the uninstaller (NStudio.exe --uninstall, "also delete projects").
+// Clears everything this site stored in the browser, then closes.
+(async () => {
+  if (new URLSearchParams(location.search).get("uninstall") !== "1") { document.getElementById("msg").textContent = "Nothing was changed."; return; }
+  const steps = [];
+  try { for (const db of (await indexedDB.databases?.()) || []) if (db.name) await new Promise(r => { const q = indexedDB.deleteDatabase(db.name); q.onsuccess = q.onerror = q.onblocked = r; }); steps.push("projects"); } catch {}
+  try { localStorage.clear(); sessionStorage.clear(); steps.push("settings"); } catch {}
+  try { for (const k of await caches.keys()) await caches.delete(k); } catch {}
+  try { for (const r of (await navigator.serviceWorker?.getRegistrations()) || []) await r.unregister(); } catch {}
+  try { const root = await navigator.storage?.getDirectory?.(); if (root) for await (const name of root.keys()) await root.removeEntry(name, { recursive: true }); } catch {}
+  document.getElementById("msg").textContent = "NStudio data removed (" + steps.join(", ") + "). You can close this window.";
+  document.title = "NStudio data removed";
+  setTimeout(() => window.close(), 1200);
+})();
+</script>
+</body>
+</html>

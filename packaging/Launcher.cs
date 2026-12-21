@@ -29,7 +29,7 @@ static class NStudioLauncher
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         string root = AppDomain.CurrentDomain.BaseDirectory;
-        if (args.Length > 0 && args[0] == "--uninstall") { Uninstall(root, args.Length > 1 && args[1] == "/S"); return; }
+        if (args.Length > 0 && args[0] == "--uninstall") { Uninstall(root, Array.IndexOf(args, "/S") > 0, Array.IndexOf(args, "/wipe") > 0); return; }
         if (!File.Exists(Path.Combine(root, "dist", "index.html")))
         {
             MessageBox.Show("NStudio files are missing. Please run NStudio-Setup.exe again.", "NStudio", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -126,21 +126,17 @@ static class NStudioLauncher
         catch { }
     }
 
-    static void Uninstall(string root, bool quiet)
+    static void Uninstall(string root, bool quiet, bool wipeProjects)
     {
-        if (!quiet && MessageBox.Show("Remove NStudio from this PC?\n\nThis deletes the program and the tools and AI models it downloaded. Projects saved in your browser are kept.",
-            "Uninstall NStudio", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
-        // Stop a running NStudio engine started from this folder.
-        try
+        if (!quiet)
         {
-            foreach (var p in Process.GetProcessesByName("python"))
-            {
-                try { if (p.MainModule.FileName.StartsWith(root, StringComparison.OrdinalIgnoreCase)) p.Kill(); } catch { }
-            }
+            if (MessageBox.Show("Remove NStudio from this PC?\n\nThis deletes the program, its tools and AI models, shortcuts, settings, saved account key and temporary files.\n\nClose any open NStudio windows first.",
+                "Uninstall NStudio", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            wipeProjects = MessageBox.Show("Also delete your NStudio projects?\n\nThey are saved inside your web browser. Choose No to keep them in case you install NStudio again.\nThis cannot be undone.",
+                "Uninstall NStudio", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
         }
-        catch { }
-        // Only remove shortcuts and the Apps entry that belong to this copy.
         string mine = Path.GetFullPath(root).TrimEnd('\\');
+        // Only the real install (the one in Apps & features) removes shared traces, never a test copy.
         bool owns = false;
         try
         {
@@ -151,21 +147,77 @@ static class NStudioLauncher
             }
         }
         catch { }
-        if (owns) foreach (var lnk in new[] {
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "NStudio.lnk"),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "NStudio.lnk") })
+
+        if (wipeProjects) WipeBrowserData(root);
+        StopEverything(mine);
+
+        if (owns)
         {
-            try { if (File.Exists(lnk)) File.Delete(lnk); } catch { }
+            // Shortcuts: desktop, Start menu, and taskbar / Start pins that point at this NStudio.exe.
+            var links = new System.Collections.Generic.List<string> {
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "NStudio.lnk"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "NStudio.lnk") };
+            string pins = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\Internet Explorer\Quick Launch");
+            try { if (Directory.Exists(pins)) links.AddRange(Directory.GetFiles(pins, "*NStudio*.lnk", SearchOption.AllDirectories)); } catch { }
+            foreach (var lnk in links) { try { if (File.Exists(lnk)) File.Delete(lnk); } catch { } }
+            try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\NStudio", false); } catch { }
+            // Settings and the encrypted Buffer key (%LOCALAPPDATA%\NStudio), and leftover temp files.
+            try { Directory.Delete(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NStudio"), true); } catch { }
+            string tmp = Path.GetTempPath();
+            foreach (var pattern in new[] { "nstudio-*", "kick-direct-*", "kick-source-*" })
+            {
+                try { foreach (var d in Directory.GetDirectories(tmp, pattern)) try { Directory.Delete(d, true); } catch { } } catch { }
+                try { foreach (var f in Directory.GetFiles(tmp, pattern)) try { File.Delete(f); } catch { } } catch { }
+            }
         }
-        if (owns) try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\NStudio", false); } catch { }
-        // The running exe cannot delete its own folder, so a short-lived cmd does it after we exit.
-        string dir = root.TrimEnd('\\');
-        var psi = new ProcessStartInfo("cmd.exe", "/c ping 127.0.0.1 -n 3 >nul & rmdir /s /q \"" + dir + "\"")
+        // The running exe cannot delete its own folder, so a short-lived cmd does it after we exit,
+        // retrying for a while in case a file is still in use.
+        var psi = new ProcessStartInfo("cmd.exe", "/c for /l %i in (1,1,15) do (ping 127.0.0.1 -n 2 >nul & rmdir /s /q \"" + mine + "\" 2>nul & if not exist \"" + mine + "\" exit)")
         { CreateNoWindow = true, UseShellExecute = false, WorkingDirectory = Path.GetTempPath() };
         Process.Start(psi);
-        if (!quiet) MessageBox.Show("NStudio has been removed.", "NStudio");
+        if (!quiet) MessageBox.Show("NStudio has been removed from this PC.", "NStudio");
     }
-}
+
+    // Stops every program running from the NStudio folder (engine, tools, other launchers).
+    static void StopEverything(string mine)
+    {
+        int self = Process.GetCurrentProcess().Id;
+        foreach (var p in Process.GetProcesses())
+        {
+            try
+            {
+                if (p.Id == self) continue;
+                string file = p.MainModule.FileName;
+                if (file.StartsWith(mine + "\\", StringComparison.OrdinalIgnoreCase)) { p.Kill(); p.WaitForExit(3000); }
+            }
+            catch { }
+        }
+    }
+
+    // Projects and settings live in the browser for http://localhost:8765. Starting the engine and
+    // opening dist/wipe.html clears that site's storage, then the page closes itself.
+    static void WipeBrowserData(string root)
+    {
+        Process engine = null;
+        try
+        {
+            if (!ServerUp(DefaultUrl))
+            {
+                string py = Path.Combine(root, @".nstudio-python\python.exe");
+                var psi = new ProcessStartInfo(File.Exists(py) ? py : "python", "local_server.py")
+                { WorkingDirectory = root, UseShellExecute = false, CreateNoWindow = true };
+                psi.EnvironmentVariables["CLIP_STUDIO_NO_BROWSER"] = "1";
+                engine = Process.Start(psi);
+                for (int i = 0; i < 40 && !ServerUp(DefaultUrl); i++) Thread.Sleep(500);
+            }
+            if (!ServerUp(DefaultUrl)) return;
+            OpenApp(DefaultUrl + "wipe.html?uninstall=1");
+            for (int i = 0; i < 30 && !Taskbar.WindowTitled("NStudio data removed"); i++) Thread.Sleep(500);
+            Thread.Sleep(1500);
+        }
+        catch { }
+        finally { if (engine != null) KillTree(engine.Id); }
+    }}
 
 class StartForm : Form
 {
@@ -328,6 +380,13 @@ static class Taskbar
     static void Try(IPropertyStore s, uint pid, string value)
     {
         try { Set(s, pid, value); Log += "set " + pid + " ok\n"; } catch (Exception e) { Log += "set " + pid + ": " + e.Message + "\n"; }
+    }
+
+    public static bool WindowTitled(string text)
+    {
+        bool hit = false;
+        EnumWindows((h, l) => { var sb = new System.Text.StringBuilder(256); GetWindowText(h, sb, 256); if (sb.ToString().StartsWith(text)) { hit = true; return false; } return true; }, IntPtr.Zero);
+        return hit;
     }
 
     // Returns how many NStudio app windows were found (new or already tagged).
