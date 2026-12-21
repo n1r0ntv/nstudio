@@ -136,20 +136,21 @@ static class NStudioLauncher
 
     static void Uninstall(string root, bool quiet, bool wipeProjects)
     {
-        if (!quiet)
-        {
-            if (MessageBox.Show("Remove NStudio from this PC?\n\nThis deletes the program, its tools and AI models, shortcuts, settings, saved account key and temporary files.\n\nClose any open NStudio windows first.",
-                "Uninstall NStudio", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
-            wipeProjects = MessageBox.Show("Also delete your NStudio projects?\n\nThey are saved inside your web browser. Choose No to keep them in case you install NStudio again.\nThis cannot be undone.",
-                "Uninstall NStudio", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
-        }
+        if (!quiet) { Application.Run(new UninstallForm(root)); return; }
+        Remove(root, wipeProjects, null);
+        DeleteFolderAfterExit(root);
+    }
+
+    // Removes NStudio and every trace of it. say(message, percent) reports progress (may be null).
+    public static void Remove(string root, bool wipeProjects, Action<string, int> say)
+    {
+        if (say == null) say = delegate { };
         string mine = Path.GetFullPath(root).TrimEnd('\\');
         // Only the real install (the one in Apps & features) removes shared traces, never a test copy.
         bool owns = false;
         try
         {
             using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\NStudio"))
-
             {
                 var loc = k == null ? null : k.GetValue("InstallLocation") as string;
                 owns = loc != null && string.Equals(Path.GetFullPath(loc).TrimEnd('\\'), mine, StringComparison.OrdinalIgnoreCase);
@@ -157,20 +158,22 @@ static class NStudioLauncher
         }
         catch { }
 
-        if (wipeProjects) WipeBrowserData(root);
+        if (wipeProjects) { say("Deleting your projects and settings from the browser...", 10); WipeBrowserData(root); }
+        say("Closing NStudio...", 30);
         StopEverything(mine);
 
         if (owns)
         {
-            // Shortcuts: desktop, Start menu, and taskbar / Start pins that point at this NStudio.exe.
+            say("Removing shortcuts...", 50);
             var links = new System.Collections.Generic.List<string> {
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "NStudio.lnk"),
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "NStudio.lnk") };
             string pins = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\Internet Explorer\Quick Launch");
             try { if (Directory.Exists(pins)) links.AddRange(Directory.GetFiles(pins, "*NStudio*.lnk", SearchOption.AllDirectories)); } catch { }
             foreach (var lnk in links) { try { if (File.Exists(lnk)) File.Delete(lnk); } catch { } }
+            say("Removing NStudio from Installed apps...", 62);
             try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\NStudio", false); } catch { }
-            // Settings and the encrypted Buffer key (%LOCALAPPDATA%\NStudio), and leftover temp files.
+            say("Removing settings, saved account key and temporary files...", 74);
             try { Directory.Delete(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NStudio"), true); } catch { }
             string tmp = Path.GetTempPath();
             foreach (var pattern in new[] { "nstudio-*", "kick-direct-*", "kick-source-*" })
@@ -179,14 +182,27 @@ static class NStudioLauncher
                 try { foreach (var f in Directory.GetFiles(tmp, pattern)) try { File.Delete(f); } catch { } } catch { }
             }
         }
-        // The running exe cannot delete its own folder, so a short-lived cmd does it after we exit,
-        // retrying for a while in case a file is still in use.
+        say("Removing program files, tools and AI models...", 86);
+        // Everything except the running NStudio.exe can go now; the folder itself goes after exit.
+        try
+        {
+            foreach (var d in Directory.GetDirectories(mine)) try { Directory.Delete(d, true); } catch { }
+            string self = Path.GetFullPath(Application.ExecutablePath);
+            foreach (var f in Directory.GetFiles(mine)) if (!string.Equals(Path.GetFullPath(f), self, StringComparison.OrdinalIgnoreCase)) try { File.Delete(f); } catch { }
+        }
+        catch { }
+        say("Done", 100);
+    }
+
+    // The running exe cannot delete itself, so a short-lived cmd removes the folder after we exit,
+    // retrying for a while in case a file is still in use.
+    public static void DeleteFolderAfterExit(string root)
+    {
+        string mine = Path.GetFullPath(root).TrimEnd('\\');
         var psi = new ProcessStartInfo("cmd.exe", "/c for /l %i in (1,1,15) do (ping 127.0.0.1 -n 2 >nul & rmdir /s /q \"" + mine + "\" 2>nul & if not exist \"" + mine + "\" exit)")
         { CreateNoWindow = true, UseShellExecute = false, WorkingDirectory = Path.GetTempPath() };
         Process.Start(psi);
-        if (!quiet) MessageBox.Show("NStudio has been removed from this PC.", "NStudio");
     }
-
     // Stops every program running from the NStudio folder (engine, tools, other launchers).
     static void StopEverything(string mine)
     {
@@ -435,5 +451,90 @@ static class Taskbar
         }, IntPtr.Zero);
         if (Environment.GetEnvironmentVariable("NSTUDIO_TASKBAR_LOG") == "1") try { File.AppendAllText(Path.Combine(Path.GetTempPath(), "nstudio-taskbar.log"), Log); } catch { }
         return found;
+    }
+}
+
+// "Uninstall NStudio" wizard, same look as NStudio Setup: Confirm -> Removing -> Done.
+class UninstallForm : WizardForm
+{
+    readonly string root;
+    readonly TickBox wipe = new TickBox();
+    readonly SlimBar bar = new SlimBar();
+    readonly Label status = new Label();
+    bool removing, done;
+
+    public UninstallForm(string root) : base("Uninstall NStudio")
+    {
+        this.root = root;
+        Steps = new[] { "Confirm", "Remove", "Done" };
+        wipe.Text = "Also delete my projects and editor settings"; wipe.ForeColor = Text1; wipe.BackColor = Bg; wipe.Size = new Size(440, 26);
+        cancel.Click += delegate { OnCloseButton(); };
+        back.Visible = false;
+        next.Click += delegate { if (step == 0) Start(); else if (done) Close(); };
+        FormClosed += delegate { if (done) NStudioLauncher.DeleteFolderAfterExit(root); };
+        GoTo(0);
+    }
+
+    protected override void OnCloseButton()
+    {
+        if (done) { Close(); return; }
+        if (removing) { MessageBox.Show(this, "Please wait until NStudio has been removed.", "Uninstall NStudio", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+        Close();
+    }
+
+    void GoTo(int n)
+    {
+        step = n; ClearPage(); page.Paint -= PaintRemoveList;
+        stepLabel.Text = "Step " + (n + 1) + " of 3";
+        if (n == 0)
+        {
+            Heading("Uninstall NStudio", "This will remove NStudio v1.0 from your computer. Close any open NStudio windows first.");
+            page.Paint += PaintRemoveList;
+            Place(wipe, 21, 240);
+            Note("Your projects are saved inside your web browser. Leave this unticked to keep them in case you install NStudio again. Deleted projects cannot be recovered.", 270, Faint).Size = new Size(460, 52);
+            next.Text = "Uninstall"; next.Fill = Color.FromArgb(232, 84, 84); next.Hover = Color.FromArgb(244, 110, 110); next.Ink = Color.White; next.Enabled = true;
+            cancel.Visible = true;
+        }
+        else if (n == 1)
+        {
+            Heading("Removing NStudio", "Please wait while NStudio is removed from your computer.");
+            bar.Size = new Size(458, 8); bar.Busy = true; bar.Value = 0; Place(bar, 21, 136);
+            status.ForeColor = Text1; status.BackColor = Bg; status.AutoSize = false; status.Size = new Size(458, 22); status.Text = "Getting ready..."; Place(status, 21, 156);
+            next.Text = "Next"; next.Enabled = false; next.Fill = Accent; next.Hover = Color.FromArgb(80, 236, 232); next.Ink = Color.FromArgb(6, 22, 26);
+            cancel.Visible = false;
+        }
+        else
+        {
+            Heading("NStudio has been removed", "NStudio and everything it added to this PC have been removed" + (wipe.Checked ? ", including your projects." : ". Your projects are still saved in your browser."));
+            Note("Thanks for using NStudio. You can install it again any time from the NStudio website or GitHub.", 116, Text2);
+            var kofi = new LinkLabel { Text = "Enjoyed it? Support NStudio on Ko-fi", AutoSize = true, LinkColor = Accent, ActiveLinkColor = Color.White, BackColor = Bg, Font = new Font("Segoe UI", 10f), Location = new Point(21, 166) };
+            kofi.LinkClicked += delegate { try { Process.Start("https://ko-fi.com/n1r0ntv"); } catch { } };
+            page.Controls.Add(kofi);
+            stepLabel.Text = "";
+            next.Text = "Finish"; next.Enabled = true; cancel.Visible = false;
+        }
+        Invalidate(true); Update();
+    }
+
+    void PaintRemoveList(object sender, PaintEventArgs e)
+    {
+        TextRenderer.DrawText(e.Graphics, "These will be removed:", new Font("Segoe UI", 9f), new Point(21, 104), Faint);
+        PaintList(e.Graphics, new[] { "The NStudio program, its tools and AI models", "Desktop and Start menu shortcuts, taskbar pins", "Settings, saved account key and temporary files" }, 126, Accent);
+    }
+
+    void Start()
+    {
+        removing = true; bool wipeAll = wipe.Checked; GoTo(1);
+        var t = new System.Threading.Thread(() =>
+        {
+            try
+            {
+                NStudioLauncher.Remove(root, wipeAll, (msg, pct) => BeginInvoke((MethodInvoker)delegate { status.Text = msg; bar.Busy = pct < 100; bar.Value = pct; }));
+            }
+            catch (Exception ex) { BeginInvoke((MethodInvoker)delegate { status.Text = ex.Message; }); }
+            System.Threading.Thread.Sleep(400);
+            BeginInvoke((MethodInvoker)delegate { removing = false; done = true; GoTo(2); });
+        });
+        t.IsBackground = true; t.Start();
     }
 }
