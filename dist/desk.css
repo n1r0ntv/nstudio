@@ -320,3 +320,34 @@ main[data-page="quality"] #close34{display:block;order:99}
 #bottomTrack .secParts35{position:absolute;inset:0;pointer-events:none}#bottomTrack .secPart35{position:absolute;top:0;bottom:0;border-left:2px solid #0b0f14}#bottomTrack .secPart35:first-child{border-left:0}#bottomTrack .secPart35.hidden35{background:repeating-linear-gradient(135deg,#000d 0 6px,#1b1f26e6 6px 12px)}#bottomTrack .secPart35.sel35{outline:2px solid #fff;outline-offset:-2px}
 .identity>div{display:flex;align-items:baseline;gap:6px}.identity .ver37{font-size:10px;font-weight:600;color:#0b1114;background:#20c4b5;border-radius:4px;padding:1px 5px;line-height:1.4}.identity .by37{font-size:10px;letter-spacing:.04em;color:#8b97a3;white-space:nowrap}.credit37{margin-left:auto;font-size:11px;letter-spacing:.04em;color:#7d8996;white-space:nowrap}.credit37.block37{margin:18px 0 4px;text-align:center}@media (max-width:700px){.identity .by37{display:none}}
 #home34 small.ver37,#home34 small.by37{display:inline-block}.row.hint small.credit37{display:inline-block}main .credit37.block37{display:block}@media (max-width:700px){#home34 small.by37{display:none}}
+/* v1.0 output pages: step guide, grouped Export, clearer Post / My posts / Accounts */
+.flow37{margin:2px 0 14px}
+.steps37{display:flex;gap:6px;list-style:none;margin:0 0 10px;padding:0}
+.steps37 li{flex:1;min-width:0}
+.steps37 button{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 6px;border-radius:9px;background:#1d2229;border:1px solid #2f3640;color:#aeb8c3;font-size:12.5px;white-space:nowrap}
+.steps37 button i{font-style:normal;display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#2c333d;color:#dfe6ee;font-size:11px;font-weight:700}
+.steps37 button.on{background:#0f3b3b;border-color:#20c4b5;color:#e9fffc}
+.steps37 button.on i{background:#20c4b5;color:#062523}
+.steps37 button:not(.on):hover{border-color:#4a5563;color:#e6edf3}
+.info37{margin:0;padding:9px 11px;border-radius:9px;background:#161b21;border:1px solid #262d36;color:#b9c3cd;font-size:12.5px;line-height:1.45}
+.group37{display:flex;flex-direction:column;gap:9px;padding:12px;margin:0 0 12px;border:1px solid #2a313a;border-radius:11px;background:#171b21}
+.group37 .label37{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8d98a4}
+.grid37{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.grid37 button{white-space:normal;line-height:1.25;min-height:36px}
+.grid37 #masterPreset{grid-column:span 2}
+.group37 .row{gap:9px}
+.go37{background:none;border:0;padding:0}
+.go37 #save{min-height:42px;font-size:14px}
+main[data-page="quality"]:not(.foldR) #tools{width:560px}
+#quality .panelHeading{display:flex;align-items:center;gap:8px}
+#quality .panelHeading h2{margin-right:auto}
+#quality .panelHeading #close34{display:inline-block;order:0;white-space:nowrap;padding:6px 12px}
+#quality .panelHeading .sectionReset{white-space:nowrap}
+#publishComposer .step37{display:flex;align-items:center;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid #2a313a;font-size:14px;color:#eef3f7}
+.publishConnection.warn37{background:#3a2a12;border:1px solid #8a6420;border-radius:9px;padding:8px 10px}
+.publishConnection.warn37 #publishConnection{color:#ffd58a}
+.publishConnection.warn37 #publishConnection::after{content:" · connect your accounts to post from NStudio"}
+#published.out37,#bufferSettings.out37{max-width:860px;margin-inline:auto}
+#published .publishedTabs button{min-height:34px}
+.flow37.wide37{padding:14px 22px 0;margin:0}.group37 small:empty{display:none}main[data-page="quality"]:not(.foldR) #tools{padding:20px 22px}#quality .group37{margin-bottom:10px}
+@media (min-width:1101px){body:not(.large) main.fullWidth[data-page="published"]:not(.publishingWorkspace) #leftPanel{grid-area:1/1/-1/2;align-self:stretch}body:not(.large) main.fullWidth[data-page="published"]:not(.publishingWorkspace) #tools{grid-column:2/4;grid-row:1/-1;min-width:0;overflow:auto;padding:18px 28px}}
