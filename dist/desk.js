@@ -257,7 +257,7 @@
   tab('frame');
   if(!desktop.matches)$('mobileEditorBack')?.click();
  };
- $('quality').querySelector('h2').insertAdjacentHTML('afterend','<div class="row"><button id="short34">TikTok / Reels</button><button id="tube34">YouTube</button></div><button id="close34">Return to canvas</button>');
+ $('quality').querySelector('h2').insertAdjacentHTML('afterend','<div class="row"><button id="short34">TikTok / Reels</button><button id="tube34">YouTube</button></div><button id="close34">Return to NStudio</button>');
  document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!busy&&desktop.matches&&main.dataset.page==='quality'&&!document.querySelector('dialog[open]'))tab('frame');
  });
