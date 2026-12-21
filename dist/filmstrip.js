@@ -77,11 +77,11 @@
  };
  grip.onlostpointercapture=()=>grip.onpointermove=null;
  const slider=$('timelinePanelHeight');
- const desktop=matchMedia('(min-width:1101px)');
+ const desktop=matchMedia('(min-width:981px)');
  function size(){
   const d=desktop.matches;
   slider.max=d?Math.min(500,Math.max(220,innerHeight-340)):360;
-  if(d&&!slider.dataset.custom)slider.value=clamp(innerHeight*.415,255,510);
+  if(d&&!slider.dataset.custom)slider.value=innerHeight<760?clamp(innerHeight*.34,190,255):clamp(innerHeight*.415,255,510); // short windows keep more room for the preview
   if(d)document.querySelector('main').style.setProperty('--timeline-panel-height',slider.value+'px');
   else if(!slider.dataset.custom)document.querySelector('main').style.removeProperty('--timeline-panel-height');
  }

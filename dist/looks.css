@@ -1,5 +1,5 @@
 #lookBrowser{display:none}
-@media(min-width:1101px){
+@media(min-width:981px){
  #leftPanel #topTabs #toptab_export{display:none}
  #leftPanel #topTabs .topTab{min-width:0;padding-inline:2px;flex:1 0 auto;font-size:clamp(9px,.71vw,11px)}
  #leftPanel.looksOpen #bin34,#leftPanel.looksOpen #quickStart{display:none!important}

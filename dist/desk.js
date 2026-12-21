@@ -1,6 +1,6 @@
 "use strict";
 (()=>{
- const main=document.querySelector('main'),desktop=matchMedia('(min-width:1101px)');
+ const main=document.querySelector('main'),desktop=matchMedia('(min-width:981px)');
  const svg=d=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+d+'"/></svg>';
  const paths=['M2 6h8l2 3h10v11H2z M2 9h20',pages.headline[1],pages.mixer[1],'M10 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z M19 2v6m-3-3h6','M4 17L17 4l3 3L7 20z M12 9l3 3M4 3v6M1 6h6',pages.quality[1]];
  document.querySelectorAll('#topTabs button').forEach((b,i)=>b.insertAdjacentHTML('afterbegin',svg(paths[i])));
@@ -47,7 +47,7 @@
  const persist=(key,v)=>{try{localStorage.setItem('desk34/'+key,v)}catch{}};
  for(const [side,id] of [['left','L'],['right','R']]){
   const grip=$('grip'+id),prop='--'+side+'34';
-  const set=v=>main.style.setProperty(prop,clamp(v,side==='left'?345:275,innerWidth*.365)+'px');
+  const set=v=>main.style.setProperty(prop,clamp(v,innerWidth<1200?(side==='left'?300:250):(side==='left'?345:275),innerWidth*.365)+'px');
   function fit(){
    let saved;try{saved=Number(localStorage.getItem('desk34/'+id))}catch{}
    set(saved||innerWidth*(id==='L' ? .32 : .29));

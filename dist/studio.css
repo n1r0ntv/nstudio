@@ -849,7 +849,7 @@ main.publishingWorkspace .hint, main.publishingWorkspace #msg { display: none; }
 @media (min-width: 761px) and (max-height: 700px) {
   main { grid-template-rows: 34px minmax(80px, 1fr) 40px 30px var(--timeline-panel-height, clamp(180px, 34vh, 230px)) 20px; }
 }
-@media (min-width: 761px) and (max-width: 1100px) {
+@media (min-width: 761px) and (max-width: 980px) {
   :root { --left: 270px; }
   main.contextInspector { --inspector-w: 320px; }
   .stageTop #layoutMode { display: none; }
