@@ -14,6 +14,14 @@ using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
+[assembly: System.Reflection.AssemblyTitle("NStudio")]
+[assembly: System.Reflection.AssemblyDescription("NStudio, the free video editor for clippers")]
+[assembly: System.Reflection.AssemblyCompany("n1r0ntv")]
+[assembly: System.Reflection.AssemblyProduct("NStudio")]
+[assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 n1r0ntv")]
+[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.0.0.0")]
+
 static class NStudioLauncher
 {
     public const string Version = "1.0";
@@ -141,6 +149,7 @@ static class NStudioLauncher
         try
         {
             using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\NStudio"))
+
             {
                 var loc = k == null ? null : k.GetValue("InstallLocation") as string;
                 owns = loc != null && string.Equals(Path.GetFullPath(loc).TrimEnd('\\'), mine, StringComparison.OrdinalIgnoreCase);
