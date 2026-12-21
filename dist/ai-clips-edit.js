@@ -45,8 +45,23 @@
   const baseLoad = load;
   load = async function (n, file, label, options) { const ok = await baseLoad(n, file, label, options); if (ok && !n && !window.nstudioAiClipLoading) clearFollowCam(); return ok; };
 
-  window.nstudioApplyAiClip = (rawClip, result) => {
-    if (!media[0]) return false;
+  // Only the part of the long video a clip needs (plus a few seconds either side) is cut on this
+  // PC and loaded, never the whole recording. The clip's times are shifted to the cut file.
+  window.nstudioLoadClipSource = async (clip, sourceId, name, label, task, signal) => {
+    const r = await fetch("/api/longform/clip/" + sourceId + "?start=" + (+clip.start || 0) + "&end=" + (+clip.end || 0), { signal });
+    if (!r.ok) { let m = "The source video is no longer available."; try { m = (await r.json()).error || m; } catch {} throw Error(m); }
+    const offset = +r.headers.get("X-Clip-Offset") || 0;
+    const blob = await taskProgress.blob(r, task, "Reading clip", Infinity, signal);
+    signal?.throwIfAborted();
+    const file = new File([blob], name, { type: blob.type || "video/mp4" });
+    file.nstudioClipKey = sourceId + ":" + clip.start + "-" + clip.end;
+    window.nstudioAiClipLoading = true;
+    try { if (!(await load(0, file, label))) throw Error("The clip could not be opened in the editor."); }
+    finally { window.nstudioAiClipLoading = false; }
+    return { ...clip, start: (+clip.start || 0) - offset, end: (+clip.end || 0) - offset, sourceOffset: offset };
+  };
+
+  window.nstudioApplyAiClip = (rawClip, result) => {    if (!media[0]) return false;
     stopEditorPlayback();
     // Tolerate any clip shape: coerce numbers/strings, drop malformed words/keys.
     const clip = rawClip && typeof rawClip === "object" ? rawClip : {};
@@ -158,30 +173,18 @@
     const tooLong = clips.filter((c) => (span(c) * (bitrate + 160000)) / 8 > 1.5e9);
     if (tooLong.length) return showStatus("Clip " + (tooLong[0].index || '?') + " would exceed the 1.5 GB browser export limit. Lower the bitrate or resolution first.");
     const safe = (sourceName || "clip").replace(/[^\w\s-]/g, "").trim().slice(0, 40) || "clip";
-    // The source must be the editor's main clip for exportVideo(); fetch it as a File
-    // (same path as Edit in timeline) unless that exact source is already loaded.
+    // Each clip is cut from the source on this PC and loaded on its own (exportVideo() renders the main clip).
     const before = snapshot();
-    const alreadyLoaded = media[0]?.file?.nstudioSourceId === sourceId;
     const files = [];
     window.nstudioAiClipsBatchState?.(true);
     try {
-      if (!alreadyLoaded) {
-        const task = taskProgress.begin("AI Clips", "Fetching the source video…");
-        let blob;
-        try {
-          const r = await fetch("/api/longform/media/" + sourceId);
-          if (!r.ok) throw Error("The source video is no longer available.");
-          blob = await taskProgress.blob(r, task, "Reading source", Infinity);
-        } finally { task.end(); }
-        const file = new File([blob], safe + ".mp4", { type: blob.type || "video/mp4" });
-        file.nstudioSourceId = sourceId;
-        window.nstudioAiClipLoading = true;
-        try { if (!(await load(0, file, sourceName || "Long video"))) throw Error("The source video could not be opened in the editor."); }
-        finally { window.nstudioAiClipLoading = false; }
-      }
       for (const clip of clips) {
         if (stopJob) break;
-        const file = await exportOne(clip, result);
+        const task = taskProgress.begin("AI Clips", "Cutting clip " + clip.index + " from the source…");
+        let local;
+        try { local = await window.nstudioLoadClipSource(clip, sourceId, safe + ".mp4", (sourceName || "Long video") + " · clip " + clip.index, task); }
+        finally { task.end(); }
+        const file = await exportOne(local, result);
         const named = new File([file], safe + "-clip" + String(clip.index).padStart(2, "0") + ".mp4", { type: file.type });
         files.push(named);
         window.nstudioAiClipsDone?.(files, "Exported " + files.length + " of " + clips.length + "…");
@@ -192,7 +195,7 @@
       showStatus(e.message || "Export failed.");
       window.nstudioAiClipsDone?.(files, e.message || "Export stopped.");
     } finally {
-      restore(before, !alreadyLoaded && !!before.file);
+      restore(before, !!before.file);
       window.nstudioAiClipsBatchState?.(false);
     }
   };

@@ -655,6 +655,95 @@ def source_path(job_id):
     return Path(path)
 
 
+CLIP_PAD = 3.0  # seconds kept either side so the trim can still be nudged in the editor
+CLIP_LOCK = threading.Lock()
+
+
+def _keyframe_before(path, t):
+    """Time of the last video keyframe at or before t (None if ffprobe is missing or fails)."""
+    probe = _ffprobe()
+    if not probe:
+        return None
+    for back in (10, 40):
+        lo = max(0.0, t - back)
+        cmd = [probe, '-v', 'error', '-select_streams', 'v:0', '-skip_frame', 'nokey',
+               '-read_intervals', f'{lo:.3f}%{t + 0.05:.3f}', '-show_entries', 'frame=pts_time',
+               '-of', 'csv=p=0', str(path)]
+        try:
+            out = subprocess.run(cmd, capture_output=True, text=True, timeout=30).stdout
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        times = [float(x) for x in re.findall(r'^\s*(\d+(?:\.\d+)?)', out, re.M)]
+        times = [x for x in times if x <= t + 0.001]
+        if times:
+            return max(times)
+        if lo == 0.0:
+            return 0.0
+    return None
+
+
+def _video_start(path):
+    """Where the picture starts on the file's own clock (players count from the container start)."""
+    probe = _ffprobe()
+    try:
+        out = subprocess.run([probe, '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=start_time:format=start_time',
+                              '-of', 'default=nw=1', str(path)], capture_output=True, text=True, timeout=30).stdout
+        found = re.findall(r'start_time=([\d.]+)', out)
+        video, container = float(found[0]), float(found[-1])
+        return max(0.0, video - container)
+    except (OSError, ValueError, IndexError, subprocess.TimeoutExpired, TypeError):
+        return 0.0
+
+
+def cut_clip(job_id, start, end):
+    """A short MP4 of start..end (plus a little either side) from a stored long video, so the
+    editor never has to load the whole recording. Returns (path, offset): offset is the source
+    time where the cut file begins. Stream copy from a keyframe (instant, no quality loss);
+    falls back to an exact re-encode when keyframes cannot be read."""
+    src = source_path(job_id)
+    if not (0 <= start < end) or end - start > 3 * 3600:
+        raise LongformError('Choose a valid clip range.')
+    total = media_duration(src)
+    lo, hi = max(0.0, start - CLIP_PAD), min(total, end + CLIP_PAD)
+    if hi - lo >= total - 0.5:
+        return src, 0.0  # the clip is (almost) the whole video
+    folder = _ensure_work() / 'clips'
+    folder.mkdir(exist_ok=True)
+    with CLIP_LOCK:
+        key = f'{job_id}-{int(lo * 1000)}-{int(hi * 1000)}'
+        for old in sorted(folder.glob('*.mp4'), key=lambda p: p.stat().st_mtime)[:-6]:
+            if not old.name.startswith(key):
+                try: old.unlink()
+                except OSError: pass
+        ffmpeg = _ffmpeg()
+        k = _keyframe_before(src, lo)  # seek a hair past it: ffmpeg jumps to the keyframe at or before the time
+        if k is not None:
+            out = folder / f'{key}-copy.mp4'
+            if not out.is_file():
+                tmp = out.with_suffix('.part.mp4')
+                cmd = [ffmpeg, '-nostdin', '-hide_banner', '-loglevel', 'error', '-y', '-ss', f'{k + 0.002:.3f}', '-i', str(src),
+                       '-t', f'{hi - k:.3f}', '-map', '0:v:0', '-map', '0:a?', '-c', 'copy',
+                       '-avoid_negative_ts', 'make_zero', '-movflags', '+faststart', str(tmp)]
+                if subprocess.run(cmd, capture_output=True, timeout=300).returncode == 0 and tmp.is_file() and tmp.stat().st_size > 1000:
+                    os.replace(tmp, out)
+                else:
+                    tmp.unlink(missing_ok=True)
+            if out.is_file():
+                # Audio may start a moment before the keyframe; the file's clock starts at its first
+                # packet, so the picture begins slightly after 0 in the cut file.
+                return out, k - _video_start(out)
+        out = folder / f'{key}-exact.mp4'
+        if not out.is_file():
+            tmp = out.with_suffix('.part.mp4')
+            cmd = [ffmpeg, '-nostdin', '-hide_banner', '-loglevel', 'error', '-y', '-ss', f'{lo:.3f}', '-i', str(src),
+                   '-t', f'{hi - lo:.3f}', '-map', '0:v:0', '-map', '0:a?', '-c:v', 'libx264', '-preset', 'veryfast',
+                   '-crf', '17', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', str(tmp)]
+            if subprocess.run(cmd, capture_output=True, timeout=900).returncode != 0 or not tmp.is_file():
+                tmp.unlink(missing_ok=True)
+                raise LongformError('Could not cut this clip from the source video.')
+            os.replace(tmp, out)
+        return out, lo
+
 def delete_source(job_id):
     with JOBS_LOCK:
         job = JOBS.get(job_id)

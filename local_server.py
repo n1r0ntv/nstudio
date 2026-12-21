@@ -3,7 +3,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.request import urlopen, Request
-import json, os, re, sys, tempfile, subprocess, shutil, threading, webbrowser, select, socket, time, uuid
+import json, math, os, re, sys, tempfile, subprocess, shutil, threading, webbrowser, select, socket, time, uuid
 import integrations as ext
 import longform
 from urllib.parse import urlsplit, parse_qs, quote
@@ -158,6 +158,8 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if not self.valid_host(): return self.send_error(403, 'Local editor only')
+        if self.path.startswith('/api/longform/clip/'):
+            return self.longform_clip()
         if self.path.startswith('/api/longform/media/'):
             return self.longform_media()
         if self.path.startswith('/api/longform/job/'):
@@ -482,6 +484,32 @@ class Handler(SimpleHTTPRequestHandler):
         except longform.LongformError as exc:
             self._longform_error(exc)
 
+    def longform_clip(self):
+        """/api/longform/clip/<id>?start=&end=: only the part of a long video a clip needs."""
+        route=urlsplit(self.path)
+        job_id=route.path.removeprefix('/api/longform/clip/')
+        if not re.fullmatch(r'[0-9a-f]{32}', job_id): return self.send_error(404,'Unknown video')
+        q=parse_qs(route.query)
+        try:
+            start=float(q.get('start',['x'])[0]); end=float(q.get('end',['x'])[0])
+            if not (math.isfinite(start) and math.isfinite(end)): raise ValueError
+        except (ValueError, TypeError):
+            return self._json({'ok':False,'error':'Choose a valid clip range.'},400)
+        try:
+            path,offset=longform.cut_clip(job_id,start,end)
+        except longform.LongformError as exc:
+            return self._longform_error(exc)
+        size=path.stat().st_size
+        try:
+            self.send_response(200)
+            self.send_header('Content-Type','video/mp4')
+            self.send_header('Content-Length',str(size))
+            self.send_header('X-Clip-Offset',f'{offset:.6f}')
+            self.end_headers()
+            with path.open('rb') as f:
+                shutil.copyfileobj(f,self.wfile,1024*512)
+        except (ConnectionError, TimeoutError):
+            pass
     def longform_media(self):
         """Stream a stored long video with HTTP Range support so the editor can seek."""
         job_id=self.path.removeprefix('/api/longform/media/').split('?')[0]

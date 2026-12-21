@@ -634,19 +634,15 @@
     if (!source) return showStatus("This clip's video is no longer in history. Import it again.");
     const serial = state.serial;
     const controller = new AbortController();
-    const task = taskProgress.begin("Clip " + clip.index, "Fetching the source video…", { cancel: () => controller.abort(), cancelLabel: "Cancel" });
+    const task = taskProgress.begin("Clip " + clip.index, "Cutting the clip from the source video…", { cancel: () => controller.abort(), cancelLabel: "Cancel" });
     try {
-      const r = await fetch("/api/longform/media/" + source.id, { signal: controller.signal });
-      if (!r.ok) throw Error("The source video is no longer available.");
-      const blob = await taskProgress.blob(r, task, "Reading source", Infinity, controller.signal);
-      controller.signal.throwIfAborted(); task.cancellation(null);
       const title = (source.title || "Long video") + " · clip " + clip.index;
-      task.update("Opening in the editor…");
+      const name = (source.title || "long-video").replace(/[^\w\s\-().]/g, "").trim().slice(0, 60) + ".mp4";
+      const local = await window.nstudioLoadClipSource(clip, source.id, name, title, task, controller.signal);
+      controller.signal.throwIfAborted(); task.cancellation(null);
       if (serial !== state.serial) return;
-      const file = new File([blob], (source.title || "long-video").replace(/[^\w\s\-().]/g, "").trim().slice(0, 60) + ".mp4", { type: blob.type || "video/mp4" });
-      file.nstudioSourceId = source.id;
-      if (!(await load(0, file, title))) return;
-      window.nstudioApplyAiClip?.(clip, state.result);
+      task.update("Opening in the editor…");
+      window.nstudioApplyAiClip?.(local, state.result);
       tab("frame");
       showStatus("Clip " + clip.index + " is on the timeline (" + clock(clip.start) + "–" + clock(clip.end) + " of the source). Captions are ready under Text > Captions.");
     } catch (e) {
