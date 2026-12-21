@@ -172,8 +172,10 @@ class SetupForm : Form
             var browse = new PillButton(); Secondary(browse, "Browse...", new Point(377, 126)); browse.Size = new Size(102, 34); page.Controls.Add(browse);
             browse.Click += delegate
             {
-                using (var d = new FolderBrowserDialog { Description = "Choose a folder for NStudio", SelectedPath = Directory.Exists(folder.Text) ? folder.Text : DefaultDir() })
-                    if (d.ShowDialog(this) == DialogResult.OK) folder.Text = d.SelectedPath.EndsWith("NStudio", StringComparison.OrdinalIgnoreCase) ? d.SelectedPath : Path.Combine(d.SelectedPath, "NStudio");
+                string start = folder.Text;
+                while (!string.IsNullOrEmpty(start) && !Directory.Exists(start)) start = Path.GetDirectoryName(start);
+                string picked = FolderPicker.Pick(Handle, "Choose where to install NStudio", start);
+                if (picked != null) folder.Text = picked.TrimEnd('\\').EndsWith("NStudio", StringComparison.OrdinalIgnoreCase) ? picked : Path.Combine(picked, "NStudio");
             };
             space.ForeColor = Faint; space.BackColor = Bg; space.AutoSize = false; space.Size = new Size(460, 20); space.Font = new Font("Segoe UI", 9f); Place(space, 21, 168); UpdateSpace();
             page.Controls.Add(new Label { Text = "Shortcuts", ForeColor = Text2, BackColor = Bg, AutoSize = true, Location = new Point(21, 214), Font = new Font("Segoe UI", 9f) });
@@ -394,5 +396,66 @@ class SetupForm : Form
             Marshal.FinalReleaseComObject(sc);
         }
         finally { Marshal.FinalReleaseComObject(shell); }
+    }
+}
+
+// The normal File Explorer "Select folder" window (Windows Vista+ IFileOpenDialog), instead of the old tree dialog.
+static class FolderPicker
+{
+    [ComImport, Guid("DC1C5A9C-E88A-4dde-A5A1-60F82A20AEF7")] class FileOpenDialogRCW { }
+    [ComImport, Guid("42f85136-db7e-439c-85f1-e4075d135fc8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IFileOpenDialog
+    {
+        [PreserveSig] int Show(IntPtr parent);
+        void SetFileTypes(uint cFileTypes, IntPtr rgFilterSpec);
+        void SetFileTypeIndex(uint iFileType);
+        void GetFileTypeIndex(out uint piFileType);
+        void Advise(IntPtr pfde, out uint pdwCookie);
+        void Unadvise(uint dwCookie);
+        void SetOptions(uint fos);
+        void GetOptions(out uint pfos);
+        void SetDefaultFolder(IShellItem psi);
+        void SetFolder(IShellItem psi);
+        void GetFolder(out IShellItem ppsi);
+        void GetCurrentSelection(out IShellItem ppsi);
+        void SetFileName([MarshalAs(UnmanagedType.LPWStr)] string pszName);
+        void GetFileName([MarshalAs(UnmanagedType.LPWStr)] out string pszName);
+        void SetTitle([MarshalAs(UnmanagedType.LPWStr)] string pszTitle);
+        void SetOkButtonLabel([MarshalAs(UnmanagedType.LPWStr)] string pszText);
+        void SetFileNameLabel([MarshalAs(UnmanagedType.LPWStr)] string pszLabel);
+        void GetResult(out IShellItem ppsi);
+    }
+    [ComImport, Guid("43826D1E-E718-42EE-BC55-A1E261C37BFE"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IShellItem
+    {
+        void BindToHandler(IntPtr pbc, ref Guid bhid, ref Guid riid, out IntPtr ppv);
+        void GetParent(out IShellItem ppsi);
+        void GetDisplayName(uint sigdnName, [MarshalAs(UnmanagedType.LPWStr)] out string ppszName);
+        void GetAttributes(uint sfgaoMask, out uint psfgaoAttribs);
+        void Compare(IShellItem psi, uint hint, out int piOrder);
+    }
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
+    static extern void SHCreateItemFromParsingName(string pszPath, IntPtr pbc, [MarshalAs(UnmanagedType.LPStruct)] Guid riid, out IShellItem ppv);
+
+    // Returns the chosen folder, or null if the user cancelled.
+    public static string Pick(IntPtr owner, string title, string startFolder)
+    {
+        var dialog = (IFileOpenDialog)new FileOpenDialogRCW();
+        try
+        {
+            dialog.SetOptions(0x20 | 0x40 | 0x800); // pick folders, file-system only, path must exist
+            dialog.SetTitle(title);
+            dialog.SetOkButtonLabel("Select folder");
+            if (!string.IsNullOrEmpty(startFolder) && Directory.Exists(startFolder))
+            {
+                try { IShellItem item; SHCreateItemFromParsingName(startFolder, IntPtr.Zero, typeof(IShellItem).GUID, out item); dialog.SetFolder(item); } catch { }
+            }
+            if (dialog.Show(owner) != 0) return null;
+            IShellItem result; dialog.GetResult(out result);
+            string path; result.GetDisplayName(0x80058000, out path); // SIGDN_FILESYSPATH
+            return path;
+        }
+        catch (COMException) { return null; }
+        finally { Marshal.ReleaseComObject(dialog); }
     }
 }
