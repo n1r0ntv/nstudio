@@ -41,7 +41,11 @@ static class NStudioLauncher
             if (!created || ServerUp(DefaultUrl))
             {
                 // Already running: just open another editor window.
-                if (ServerUp(DefaultUrl)) OpenApp(DefaultUrl);
+                if (ServerUp(DefaultUrl))
+                {
+                    OpenApp(DefaultUrl);
+                    for (int i = 0; i < 20 && Taskbar.TagWindows() == 0; i++) Thread.Sleep(500);
+                }
                 else MessageBox.Show("NStudio is still starting. It will open in a moment.", "NStudio");
                 return;
             }
@@ -205,7 +209,7 @@ class StartForm : Form
         tray.Icon = Icon; tray.Text = "NStudio v" + NStudioLauncher.Version; tray.ContextMenuStrip = menu;
         tray.DoubleClick += delegate { NStudioLauncher.OpenApp(url); };
 
-        poll.Interval = 700; poll.Tick += delegate { Check(); };
+        poll.Interval = 700; poll.Tick += delegate { Check(); if (opened) Taskbar.TagWindows(); };
         Shown += delegate { StartEngine(); };
     }
 
@@ -287,5 +291,81 @@ class StartForm : Form
         if (!quitting && engine != null && !engine.HasExited && !opened) NStudioLauncher.KillTree(engine.Id);
         tray.Visible = false;
         base.OnFormClosing(e);
+    }
+}
+
+// Makes NStudio's app window show up on the taskbar as NStudio (its own icon, name and
+// pin) instead of being grouped under Google Chrome / Microsoft Edge.
+static class Taskbar
+{
+    const string AppId = "n1r0ntv.NStudio";
+    static readonly Guid Fmt = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3");
+    static readonly System.Collections.Generic.HashSet<IntPtr> done = new System.Collections.Generic.HashSet<IntPtr>();
+
+    [StructLayout(LayoutKind.Sequential, Pack = 4)] struct PropKey { public Guid fmtid; public uint pid; public PropKey(Guid g, uint p) { fmtid = g; pid = p; } }
+    [StructLayout(LayoutKind.Explicit)] struct PropVariant { [FieldOffset(0)] public ushort vt; [FieldOffset(8)] public IntPtr p; [FieldOffset(8)] public long pad; }
+    [ComImport, Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IPropertyStore
+    {
+        void GetCount(out uint c); void GetAt(uint i, out PropKey k); void GetValue(ref PropKey k, out PropVariant v);
+        void SetValue(ref PropKey k, ref PropVariant v); void Commit();
+    }
+    delegate bool EnumProc(IntPtr h, IntPtr l);
+    [DllImport("shell32.dll")] static extern int SHGetPropertyStoreForWindow(IntPtr h, ref Guid iid, [MarshalAs(UnmanagedType.Interface)] out IPropertyStore store);
+    [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr l);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, System.Text.StringBuilder s, int n);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+
+    static void Set(IPropertyStore s, uint pid, string value)
+    {
+        var k = new PropKey(Fmt, pid);
+        var v = new PropVariant { vt = 31, p = Marshal.StringToCoTaskMemUni(value) }; // VT_LPWSTR
+        try { s.SetValue(ref k, ref v); } finally { Marshal.FreeCoTaskMem(v.p); }
+    }
+
+    public static string Log = "";
+    static void Try(IPropertyStore s, uint pid, string value)
+    {
+        try { Set(s, pid, value); Log += "set " + pid + " ok\n"; } catch (Exception e) { Log += "set " + pid + ": " + e.Message + "\n"; }
+    }
+
+    // Returns how many NStudio app windows were found (new or already tagged).
+    public static int TagWindows()
+    {
+        int found = 0;
+        string exe = Application.ExecutablePath;
+        EnumWindows((h, l) =>
+        {
+            if (!IsWindowVisible(h)) return true;
+            var sb = new System.Text.StringBuilder(256); GetWindowText(h, sb, 256);
+            string title = sb.ToString();
+            // App windows have the page title only; normal browser windows end with the browser's name.
+            if (!title.StartsWith("NStudio") || title.Contains("Google Chrome") || title.Contains("Edge")) return true;
+            uint pid; GetWindowThreadProcessId(h, out pid);
+            string name = "";
+            try { name = Process.GetProcessById((int)pid).ProcessName.ToLowerInvariant(); } catch { }
+            if (name != "chrome" && name != "msedge") return true;
+            found++;
+            if (done.Contains(h)) return true;
+            try
+            {
+                var iid = typeof(IPropertyStore).GUID; IPropertyStore s;
+                if (SHGetPropertyStoreForWindow(h, ref iid, out s) == 0)
+                {
+                    Try(s, 5, AppId);                 // AppUserModel.ID: its own taskbar button
+                    Try(s, 2, "\"" + exe + "\"");   // RelaunchCommand: pinning starts NStudio.exe
+                    Try(s, 4, "NStudio");            // RelaunchDisplayNameResource
+                    Try(s, 3, exe + ",0");            // RelaunchIconResource
+                    s.Commit();
+                    Marshal.ReleaseComObject(s);
+                    done.Add(h);
+                }
+            }
+            catch (Exception e) { Log += "store: " + e.Message + "\n"; }
+            return true;
+        }, IntPtr.Zero);
+        if (Environment.GetEnvironmentVariable("NSTUDIO_TASKBAR_LOG") == "1") try { File.AppendAllText(Path.Combine(Path.GetTempPath(), "nstudio-taskbar.log"), Log); } catch { }
+        return found;
     }
 }
