@@ -376,21 +376,24 @@ main[data-page="quality"]:not(.foldR) #tools{width:560px}
 @media (max-width:520px){.doneChoices37{grid-template-columns:1fr}}
 .doneChoices37 #doneDownload37 small{color:#e8fcff;opacity:1}.doneChoices37 #donePost37 small{color:#b6c0ca}
 /* v1.0 hourly "Support NStudio" popup */
-#donate37{width:min(420px,92vw);padding:0;border:1px solid #3a424d;border-radius:16px;background:#14181d;color:#e9eef3;box-shadow:0 22px 80px #000c}
-#donate37::backdrop{background:#06080c99}
-.don37{display:flex;flex-direction:column;gap:14px;padding:22px}
-.donHead37{display:flex;align-items:center;gap:12px}
-.donHead37 h3{margin:0;font-size:18px}
-.donHead37 small{color:#9aa6b2}
-.heart37{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--blue-2);color:#04191b;font-size:19px;flex:none}
-.don37 p{margin:0;color:#c3ccd5;line-height:1.5}
-#donateGo37{min-height:42px;font-size:14.5px;font-weight:600;background:var(--blue-2);color:#04191b;border:0}
-#donateGo37:hover{background:var(--blue-2);filter:brightness(1.12)}
-.donRow37{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:#9aa6b2}
-.donRow37 label{display:flex;align-items:center;gap:6px}
-#donateLater37{background:none;border:0;color:#aab4bf;text-decoration:underline}
-#donate37{width:min(480px,92vw)}.donText37{display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow:auto}.donText37 p{margin:0;color:#c3ccd5;line-height:1.5;font-size:13.5px}
-/* v1.0 Appearance panel */
+#donate37{width:min(380px,92vw);padding:0;border:1px solid var(--stroke-2,#343a45);border-radius:10px;background:var(--panel,#171a20);color:var(--text,#e9eef3);box-shadow:0 18px 50px #0009}
+#donate37::backdrop{background:#0006}
+.don37{display:flex;flex-direction:column;padding:16px 18px 14px}
+.donTop37{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--muted,#a2aabb);margin-bottom:12px}
+.donTop37 img{width:20px;height:20px;border-radius:5px}
+.donX37{margin-left:auto;width:26px;height:26px;padding:0;border:0;border-radius:6px;background:none;color:var(--muted,#a2aabb);font-size:18px;line-height:1}
+.donX37:hover{background:var(--panel-3,#282d37);color:var(--text,#fff)}
+.don37 h3{margin:0 0 8px;font-size:16px;font-weight:600}
+.donText37 p{margin:0 0 8px;color:var(--text-2,#c3ccd5);font-size:13px;line-height:1.5}
+.donBtns37{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.donBtns37 button{min-height:32px;padding:0 14px;border-radius:6px;font-size:13px}
+#donateGo37{background:var(--blue,#199e98);color:#fff;border:0;font-weight:600}
+#donateGo37:hover{filter:brightness(1.1)}
+.donGhost37{background:var(--panel-2,#20242c);border:1px solid var(--stroke-2,#343a45);color:var(--text,#e9eef3)}
+.donOff37{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:12px;color:var(--muted,#a2aabb)}
+#donate37 > .credit37{display:none}
+#donate37 :focus-visible{outline:2px solid var(--blue-2,#51e6d2);outline-offset:2px}
+.donSign37{margin-top:10px;padding-top:10px;border-top:1px solid var(--stroke,#2b3039);font-size:11px;color:var(--faint,#909aab)}/* v1.0 Appearance panel */
 #lookButton37{display:inline-flex;align-items:center;gap:5px}
 #look37{width:min(520px,94vw);padding:0;border:1px solid var(--stroke-2);border-radius:16px;background:var(--panel);color:var(--text);box-shadow:0 22px 80px #000c}
 #look37::backdrop{background:#06080c88}
