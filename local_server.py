@@ -71,6 +71,23 @@ def downloader_env(install=False, require_ffmpeg=False, update=False, verbose=Fa
 
 GAMEPLAY_SKIP = 60
 
+def youtube_video_id(url):
+    """The 11-character video id of a YouTube link, or None. Only youtube.com / youtu.be over HTTPS."""
+    from urllib.parse import urlsplit, parse_qs
+    if not isinstance(url,str) or len(url) > 300: return None
+    try: u=urlsplit(url.strip())
+    except ValueError: return None
+    if u.scheme not in ('https','http') or u.username or u.password or u.port: return None
+    host=(u.hostname or '').lower()
+    if host=='youtu.be': vid=u.path.strip('/').split('/')[0]
+    elif host in ('youtube.com','www.youtube.com','m.youtube.com','music.youtube.com'):
+        parts=u.path.strip('/').split('/')
+        if parts[0]=='watch': vid=(parse_qs(u.query).get('v') or [''])[0]
+        elif parts[0] in ('shorts','live','embed') and len(parts)>1: vid=parts[1]
+        else: return None
+    else: return None
+    return vid if re.fullmatch(r'[A-Za-z0-9_-]{11}',vid or '') else None
+
 def gameplay_command(entry, path, env, quick=False):
     base=ext.yt_command(env)+['--ignore-config','--no-playlist','--no-part','--socket-timeout','15','--retries','1','--fragment-retries','1','--abort-on-unavailable-fragments','--concurrent-fragments','4','--no-hls-use-mpegts']
     if env.get('NSTUDIO_FFMPEG'): base+=['--ffmpeg-location',env['NSTUDIO_FFMPEG']]
@@ -164,19 +181,34 @@ class Handler(SimpleHTTPRequestHandler):
             return self.integration_post()
         if self.path.startswith('/api/longform/'):
             return self.longform_post()
-        key = self.path[len('/api/gameplay/'):]  if self.path.startswith('/api/gameplay/') else ''
-        entry = CATALOG.get(key)
-        if not entry:
-            return self.send_error(404, 'Unknown gameplay selection')
-        try: length = int(self.headers.get('Content-Length','0'))
-        except ValueError: return self.send_error(400, 'Invalid request body')
-        if not 0 <= length <= 64:
-            return self.send_error(400, 'Unexpected request body')
-        try:
-            params=json.loads(self.rfile.read(length) or b'{}')
-            if not isinstance(params,dict) or set(params)-{'quick'} or ('quick' in params and type(params['quick']) is not bool): raise ValueError('Invalid gameplay options')
-            quick=params.get('quick',False)
-        except (ValueError,TypeError): return self.send_error(400,'Invalid gameplay options')
+        if self.path == '/api/gameplay-link':
+            # A YouTube link the user pasted in the Gameplay tab (they are responsible for the footage).
+            try: length = int(self.headers.get('Content-Length','0'))
+            except ValueError: return self.send_error(400, 'Invalid request body')
+            if not 0 < length <= 512: return self.send_error(400, 'Unexpected request body')
+            try:
+                params=json.loads(self.rfile.read(length))
+                if not isinstance(params,dict) or set(params)-{'url','quick','start'}: raise ValueError
+                quick=params.get('quick',False); start=params.get('start',0)
+                if type(quick) is not bool or type(start) is not int or not 0 <= start <= 86400: raise ValueError
+                video=youtube_video_id(params.get('url'))
+                if not video: raise ValueError
+            except (ValueError,TypeError): return self.send_error(400,'Paste a YouTube video link (youtube.com/watch?v=... or youtu.be/...)')
+            entry={'id':'link-'+video,'youtube':True,'skip':start,'source':'https://www.youtube.com/watch?v='+video}
+        else:
+            key = self.path[len('/api/gameplay/'):]  if self.path.startswith('/api/gameplay/') else ''
+            entry = CATALOG.get(key)
+            if not entry:
+                return self.send_error(404, 'Unknown gameplay selection')
+            try: length = int(self.headers.get('Content-Length','0'))
+            except ValueError: return self.send_error(400, 'Invalid request body')
+            if not 0 <= length <= 64:
+                return self.send_error(400, 'Unexpected request body')
+            try:
+                params=json.loads(self.rfile.read(length) or b'{}')
+                if not isinstance(params,dict) or set(params)-{'quick'} or ('quick' in params and type(params['quick']) is not bool): raise ValueError('Invalid gameplay options')
+                quick=params.get('quick',False)
+            except (ValueError,TypeError): return self.send_error(400,'Invalid gameplay options')
         if not LOCK.acquire(blocking=False):
             return self.send_error(409, 'Another gameplay download is running')
         try:

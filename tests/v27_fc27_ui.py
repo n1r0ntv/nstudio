@@ -18,7 +18,7 @@ with sync_playwright() as p:
   page.evaluate('''data=>{const bytes=Uint8Array.from(atob(data),x=>x.charCodeAt(0));window.gameRequest=null;localImportFetch=async(url,opts)=>{window.gameRequest={url,options:JSON.parse(opts.body)};return new Response(bytes,{headers:{'Content-Type':'video/mp4','Content-Length':String(bytes.length)}})}}''',payload)
   page.locator('#gameLength').count() # length selector is generated without an id
   page.locator('#gameCards .gameCard').first.get_by_role('button',name='Add to preview').click();page.wait_for_function('!gameLoading && media[1]?.readyState>=1',timeout=40000)
-  assert page.evaluate('gameRequest.options.quick===true && gameRequest.url.endsWith("/twMclBCv_gY")')
+  assert page.evaluate('gameRequest.options.quick===true && gameRequest.url.endsWith("/BMs8bSWWjWM")')
  else:
   page.locator('#gameCards .gameCard').first.get_by_role('button',name='Add to preview').click()
   page.wait_for_selector('dialog[open] input[type=file]',state='attached')

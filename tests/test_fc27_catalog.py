@@ -15,7 +15,8 @@ class FC27CatalogTests(unittest.TestCase):
         fc = [x for x in data if x["game"] == "FC27"]
         self.assertEqual(len(fc), 5)
         for row in fc:
-            self.assertTrue(row["youtube"] and row["checkPermission"])
+            self.assertTrue(row["youtube"] and not row.get("checkPermission"))
+            self.assertIn("Creative Commons", row["credit"])
             self.assertEqual(row["source"], "https://www.youtube.com/watch?v=" + row["id"])
             self.assertIn(row["id"], row["thumb"])
         self.assertIn('<option value="FC27">', (DIST / "index.html").read_text(encoding="utf-8"))
