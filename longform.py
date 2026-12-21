@@ -384,29 +384,42 @@ def import_link(url, env, preset_id=None, height=720, start=0, end=0):
         if env.get('NSTUDIO_FFMPEG'):
             cmd += ['--ffmpeg-location', env['NSTUDIO_FFMPEG']]
         cmd += ['-o', str(pattern), '--', url]
-        proc = subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                text=True, encoding='utf-8', errors='replace')
-        # Keep the tail of the output so a failure can be explained even when the
-        # final ERROR line arrives after the progress loop has read everything.
-        tail_lines = []
-        for line in proc.stdout:
+        # YouTube sometimes answers the first request with a "prove you are not a bot" page; one quiet retry
+        # usually gets through, so people don't see an error for a passing hiccup.
+        for attempt in (0, 1):
+            proc = subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                    text=True, encoding='utf-8', errors='replace')
+            # Keep the tail of the output so a failure can be explained even when the
+            # final ERROR line arrives after the progress loop has read everything.
+            tail_lines = []
+            for line in proc.stdout:
+                if _cancelled(job_id):
+                    proc.kill()
+                    proc.wait(timeout=10)
+                    raise LongformError('Download cancelled.')
+                tail_lines.append(line)
+                if len(tail_lines) > 40:
+                    del tail_lines[0]
+                m = re.search(r'\[download\]\s+([\d.]+)%', line)
+                if m:
+                    _update(job_id, progress=float(m.group(1)), message='Downloading · ' + m.group(1) + '%')
+                elif 'ERROR' in line:
+                    # Show the provider's own reason while the process winds down.
+                    tail = re.sub(r'https?://\S+', '[URL]', line.strip())[:200]
+                    _update(job_id, message='Provider message · ' + tail)
+            proc.wait(timeout=30)
             if _cancelled(job_id):
-                proc.kill()
-                proc.wait(timeout=10)
                 raise LongformError('Download cancelled.')
-            tail_lines.append(line)
-            if len(tail_lines) > 40:
-                del tail_lines[0]
-            m = re.search(r'\[download\]\s+([\d.]+)%', line)
-            if m:
-                _update(job_id, progress=float(m.group(1)), message='Downloading · ' + m.group(1) + '%')
-            elif 'ERROR' in line:
-                # Show the provider's own reason while the process winds down.
-                tail = re.sub(r'https?://\S+', '[URL]', line.strip())[:200]
-                _update(job_id, message='Provider message · ' + tail)
-        proc.wait(timeout=30)
-        if _cancelled(job_id):
-            raise LongformError('Download cancelled.')
+            if attempt == 0 and (proc.returncode or not any(work.glob(job_id + '.*'))) and re.search(r'not a bot|sign in to confirm', ''.join(tail_lines), re.I):
+                for p in work.glob(job_id + '.*'):
+                    try: p.unlink()
+                    except OSError: pass
+                _update(job_id, progress=0, message='The video site asked for a quick check. Trying again…')
+                time.sleep(4)
+                if _cancelled(job_id):
+                    raise LongformError('Download cancelled.')
+                continue
+            break
         if proc.returncode or not any(work.glob(job_id + '.*')):
             proc.stdout = ''.join(tail_lines)
             reason = _provider_error(proc)
@@ -483,6 +496,9 @@ def _yt_title(url, env):
 # stderr) never sees the reason. Classify the merged output here, with advice that
 # fits a long-video import rather than a Kick clip. Never echo URLs or credentials.
 _PROVIDER_HINTS = (
+    (('unable to connect to proxy', 'failed to establish a new connection', 'getaddrinfo failed', 'failed to resolve', 'name or service not known',
+      'nodename nor servname', 'network is unreachable', 'winerror 10061', 'winerror 11001', 'winerror 10051', 'connection refused'),
+     'NStudio could not reach the video site. Check your internet connection and try again.'),
     (('no space left','not enough space','disk full'), 'There is not enough free space. Choose a download section or lower quality.'),
     (("is not a valid url", "unable to handle request"), 'The importer received an option it treated as a link. Update NStudio or the importer (Streamers > Update importer).'),
     (('sign in to confirm', 'not a bot', 'confirm you'), 'The provider asked us to sign in to prove we are not a bot. Update the importer (Streamers > Update importer) or use a direct MP4 link.'),
