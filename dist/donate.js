@@ -12,12 +12,10 @@
   const d = document.createElement("dialog");
   d.id = "donate37";
   d.innerHTML = `<div class="don37">
-    <div class="donHead37"><span class="heart37">♥</span><div><h3>Thank you for using NStudio</h3><small>Free and open source · made by n1r0ntv</small></div></div>
+    <div class="donHead37"><span class="heart37">♥</span><div><h3>Enjoying NStudio? 💙</h3><small>Free and open source · made by n1r0ntv</small></div></div>
     <div class="donText37">
-      <p>Hey, thank you for taking the time to check this out, it really means a lot. 🙏</p>
-      <p>I'm a Kick clipper myself, and I built NStudio to make clipping easier for people like me. It's a free, open-source video editor for clippers and content creators, no paywalls, no subscriptions.</p>
-      <p>If you want to donate, feel free, there's absolutely no pressure. Every bit helps keep NStudio free and online and lets me keep adding new features. And if you can't, that's totally fine too, just enjoy the tool.</p>
-      <p>Thanks again for being here. 🎬💙</p>
+      <p>I'm a Kick clipper myself, and I built NStudio to make clipping easier for people like me, free, with no paywalls or subscriptions.</p>
+      <p>If it's helping you out, a small donation keeps it free and online and funds new features. No pressure at all, and if you can't, no worries, keep clipping! 🎬</p>
     </div>
     <button type="button" id="donateGo37" class="primary">♥ Donate</button>
     <div class="donRow37">
