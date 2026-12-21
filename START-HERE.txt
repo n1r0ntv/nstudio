@@ -1,0 +1,152 @@
+V33: Text > Watermark adds an optional editable N1R0NTV V3 layer (12.5% of frame width, 50% X / 79.3% Y, genuine Overlay), five alternate presets, custom text/PNG/WebP, style controls, drag/resize and project persistence. Off by default; no new downloads or dependencies. See V33-UPDATE.md.
+
+V32: AI Clips, history and Auto Edit removed. New top tab AI Studio > AI Clips: paste a long-video link (YouTube, Kick, Twitch, Vimeo, Zoom, Rumble, Drive, Facebook, LinkedIn, X, Loom, Riverside, StreamYard…) or drop a file; NStudio transcribes it on this PC, finds up to 30 non-overlapping clips with scores, writes titles/hashtags/captions, can auto-reframe to 9:16 with a follow-cam that keeps the speaker in the upper third of the frame, sends any clip to the timeline with captions (Edit in timeline) and batch-exports MP4s (Export selected). History: every import and its clips are kept on this PC across page refreshes and closing the CMD; click a History row to show or hide its clips, Open to reuse it, Delete history to remove everything. Effects > Auto Edit is gone (AI Clips replaces it); Effects now holds Filters and Safe zones. Scores are estimates, not view predictions; tracking needs a visible face or person; 4-hour / 6 GB limits; first run downloads the Whisper model. Everything local and free. See V32-UPDATE.md.
+
+V31: CapCut desktop layout. Top tabs (Media / Text / Audio / Effects / AI Studio / Export) with sub-chips; left panel with a Start-here card (Main video + Gameplay tiles, Swap, ratio); big centre preview; Clip inspector opens on the right only when a clip is selected; taller timeline. Every feature is unchanged and reachable: Streamers = Media > Streamers, Banner = Text > Banner, auto-upload = Export > Publish / Published / Buffer. Gameplay now defaults to Secondary and is placed behind your main clip even if added first. See V31-UPDATE.md.
+
+V30: New CapCut-style workspace. Single-column tool rail (Edit / Style / Output), large centred preview, clean transport row, full-width timeline with time ruler and aligned playhead, consistent inspector headers, redesigned publishing and phone layouts. Playhead/ruler alignment and several stale stylesheet rules fixed. See V30-UPDATE.md.
+
+V25: START-NSTUDIO.bat checks and installs missing tools locally; it does not update working tools at startup. See V25-UPDATE.md. Older setup instructions below are historical.
+
+V24 QUICK START (supersedes older setup instructions below)
+Extract the ZIP. Close the old server. Run START-NSTUDIO.bat only.
+It automatically checks and installs missing dependencies and opens NStudio.
+If a check fails, read the console and retry the same launcher.
+
+NSTUDIO — TIMELINE & CAPTION BLUR UPDATE (15 DECEMBER 2026)
+
+- Double-click any main timeline segment to edit its own settings. Splitting a
+  segment copies its settings into separate editable clips. Select Remove audio
+  to detach its audio into an independent timeline clip. Click the timeline to
+  seek, click away to deselect, and type exact numbers next to sliders. The
+  preview volume control changes monitoring only, not the exported volume.
+- Captions > Caption Blur: automatic swear-word masking is enabled by default.
+  The editable list has 439 common English, Italian, Spanish, French, German
+  and Portuguese entries, including variants and selected phrases. Choose a
+  mask style, character or replacement; add entries with commas or new lines.
+  Use "word = replacement" for a per-word override. Test a sample live.
+  The filter changes on-screen and exported captions, not the spoken audio or
+  the editable source transcript. No profanity list is exhaustive. Review the
+  results and remove any words that are not appropriate for your context.
+- Settings are saved with projects, and changed preferences are remembered in
+  the same browser. This version still runs locally with the Windows launcher.
+
+NSTUDIO — KICK & MEDIA IMPORT FIX (15 DECEMBER 2026)
+
+QUICK START
+1. Close the old NStudio browser tab and server window.
+2. Extract this entire ZIP to a fresh folder. Keep your browser profile and localhost port to retain projects.
+3. Run START-NSTUDIO.bat. It checks and installs media tools automatically.
+4. When the editor opens, Open Streamers, choose a channel, press Refresh clips. Newest first by default, 30 initially, Load more up to 150 if the provider supplies them.
+5. Click Edit, then Main or Secondary. If a clip is unavailable, check the error and use another permitted clip. No public account credentials or cookies are required by this setup.
+
+NSTUDIO — CREATOR EDITOR UPDATE
+
+1. Close the old NStudio command window. Extract this ZIP to a fresh folder.
+2. Run START-NSTUDIO.bat. Your saved Buffer key remains on your Windows account.
+3. Layout: choose a main clip and optional secondary clip. Default is 50/50.
+4. Streamers: Edit > Main video or Secondary video. Media is imported directly into the editor; no manual save to Downloads is required. Only use footage you have rights to reuse.
+5. Double-click a preview clip to open its inspector. Double-click the project name to rename it. Use the top-right fullscreen icon to inspect the clip.
+6. Timeline: move the playhead, click Split, select a main segment and click Delete to ripple-remove it. Undo/Redo and Reset trim restore edit decisions. Secondary footage follows the edited duration. Audio: import MP3/WAV, drag audio to move, or drag clip edges to trim. Background music starts at zero and loops to the end; effects start at the playhead. Drop a local file onto Main, Secondary or Audio to import it directly.
+7. Captions: choose spoken language and accuracy; Small is an optional slower model. Review generated text and timing. There are 28 preset styles. Models download on first use.
+8. Safe zones: choose TikTok, Reels, Shorts or All three. Turn the guide on, adjust opacity or hide approximate app controls. Guides are preview-only; placement varies by device and app version. Clean view and fullscreen suppress them.
+9. Effects: choose a video layer, adjust brightness, contrast, saturation and presets, select a manual effect or add a fade at cuts. Auto Edit is optional. Analyse motion and audio, review each suggestion, then apply. Generate captions first to add speech cues. Trim: optionally enable the split-percentage overlay and use the 50/50, 65/35 or 35/65 buttons. The overlay never appears in exported videos. Use Shortcuts on the timeline for keyboard controls.
+10. Buffer: connection and expiry are in the Buffer tab. Publish: choose an MP4, destinations, caption and hashtags; choose immediate, scheduled, queue or draft. A YouTube Shorts title is derived automatically from the caption (optional override). A different video clears previous posting details. Test as draft first.
+
+NSTUDIO — WINDOWS PC EDITION
+
+1. Extract the entire ZIP into a new folder on your PC.
+2. Close the old Clip Studio command window if it is running.
+3. Install Python 3.10 or newer from https://www.python.org/downloads/ if needed.
+   Enable Add Python to PATH during installation.
+4. Double-click START-NSTUDIO.bat. Use Chrome or Edge at the printed localhost URL.
+5. Keep the command window open while editing. Ctrl+C stops the server.
+
+GAMEPLAY
+Choose a main clip, open Gameplay, choose a collection, then select a clip.
+Direct MP4 selections are fetched and cached locally. The secondary track is
+silent and loops to the trimmed length of the main clip. No manual upload is needed
+when a remote source is available. Fortnite and other YouTube entries use the same Use gameplay button. The local
+server asks for permission before installing the optional free yt-dlp component. No automatic installation during background refresh.
+Only download sources for which both the rights holder and service permit downloading
+and editing. No sign-in, private videos or restriction bypass is configured. YouTube
+may reject a download; use another source or an authorised direct media file. Some
+sources may require additional provider-compatible tooling. No download is guaranteed.
+Credit the creators in your post as shown in the publishing preview.
+
+FRAMING
+Default split: 960 / 960 pixels on a 1080 × 1920 canvas (exactly 50/50).
+Drag or use the top-height slider to change it; the 50/50 split preset resets it.
+Headline layout is a separate preset with a centered enlarged sharp video and blurred
+background. Use Video height, Vertical position, zoom and pan to customise it.
+The Kick banner uses a raised logo and thin black strip. It can be moved, resized,
+or snapped to the video edge. Use Safe Zones to see approximate social safe areas;
+these guides are not exported. Cover PNG saves the current frame without guides.
+
+EXPORT
+Default 1080 × 1920, 60 FPS, 20 Mbps. Use Mobile for lower resource use, or Master
+for a higher-resolution source file. 4K/120 FPS and browser H.264 availability vary;
+platforms may recompress video. Higher FPS or resolution cannot restore missing detail.
+
+No paid hosting or subscriptions are needed. Project storage is browser-local; use
+the same browser and localhost port each time. The previous saved projects should
+remain available at the same browser origin; back up important files. Internet is
+needed for initial Whisper model downloads and gameplay downloads. The new UI and mocked media tests passed; real network imports, actual full MP4
+export and Windows/iPhone use are not verified here.
+See UPDATE-NOTES.md for details.
+
+STREAMERS
+Open Streamers, enter a Kick channel name (Clavicular is the initial example),
+Save streamer, then Refresh clips. Optional refresh runs every 3 minutes for the
+selected channel while this browser tab is visible. Starts with up to 30 clips from
+the selected period. Load More requests up to 150. Edit asks for Main or Secondary;
+Download saves a permitted MP4. The feed uses an unofficial, changeable extractor,
+not an official Kick webhook. If blocked, use the official Kick download and
+import the file. No automatic posting of other people's clips.
+
+BUFFER PUBLISHING
+Returning users: check your saved connection first. Skip key setup if already connected.
+1. Visit https://developers.buffer.com/guides/getting-started.html and use Get API Key.
+   Create a key with access to account/organizations/channels, posts read/write,
+   and assets read/write. No engagements permission is needed. Keep your existing social connections.
+2. Open the Buffer tab. No video or caption is required to connect.
+3. Paste the key into NStudio, not a chat. Connect; review the connected channels.
+   Leave Remember securely on this PC checked. Windows DPAPI encrypts the key in
+   %LOCALAPPDATA%\NStudio\buffer-key.dpapi, outside this folder. NStudio reconnects
+   after restart and updates on the same Windows account. Replace expired keys.
+   Disconnect & forget key removes it. Never upload the credential file.
+4. Go to Publish, export or choose a finished MP4, select destinations, then enter
+   a fresh description and hashtags. A YouTube Shorts title is derived automatically
+   from your caption (override in Platform options). Choose Save draft
+   first, send, then check Buffer. This version accepts MP4 up to 1 GiB.
+5. Once verified, select Add to queue, Publish now or Schedule a time. Confirm
+   the destination list. Successful posts are accepted by Buffer, not necessarily
+   already published; check Buffer for the final delivery status. For scheduled
+   posts accepted with uploaded media, the local PC need not remain on.
+   No retries run automatically. Never retry an accepted post blindly.
+Live Kick/Buffer integration is unverified without real network and credentials.
+Use only media you have permission to download, edit and publish.
+
+BUFFER QUEUE & COMMUNITY
+The Platform options section includes individual channel captions, Instagram feed
+sharing and first comment, plus Instagram/TikTok cover-frame time in seconds.
+Use Queue, drafts & history to refresh a selected channel and status, load more
+posts, edit draft/scheduled captions, reschedule or publish a draft. Every write
+requires confirmation. To read and reply to comments, follow the Community link
+to Buffer itself; its public API does not support an in-editor comment inbox.
+API features can vary by channel, account and plan. Live testing still required.
+
+Buffer expiration: the date is prefilled to 15 December 2027 and shown beside the connection status. When replacing your key, enter its new expiry date before connecting.
+
+
+Banner presets update: curated Kick channels. Open Banner, search a streamer, then select their name to apply the banner. Custom usernames and PNGs still work. The picker works offline and is not a live ranking.
+
+
+15 December 2026: Buffer shows a live days/hours/minutes/seconds countdown to the start of the saved expiration date, local time. The exact API expiry time is unknown. Date warnings update automatically. Kick banner presets were rechecked against Kick-specific sources (see BANNER-SOURCES.md); Jynxzi and Stable Ronaldo are excluded.
+
+SHORTCUTS AND KICK CLIPS
+Click Shortcuts above the timeline to view, change, unassign or reset keyboard shortcuts. Changes save automatically in the same browser at the same localhost address. Close old NStudio windows and servers before launching updates.
+In Streamers, select Newest and All time, then Refresh clips. Use Load more to increase the clip count (up to 150 if returned by Kick). A smaller result count may reflect the upstream provider.
+
+VIDEO RATIO & BLUR
+Use the ratio and Blur buttons next to Preview, or double-click a clip. Choose a canvas ratio (the MP4 uses the same ratio). Choose footage blur strength for the selected clip, or Apply to all clips. The separate blurred background option keeps the foreground sharp. Caption censoring settings are unchanged.

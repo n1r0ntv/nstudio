@@ -1,0 +1,11 @@
+# Local tools, models, caches and user data: never in the repo
+.nstudio-*/
+.xkcode/
+__pycache__/
+*.pyc
+*.log
+# Development material, analysis checkout and old backups
+development/
+rea/
+_backup*/
+*.zip

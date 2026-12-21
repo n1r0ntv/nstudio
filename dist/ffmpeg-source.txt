@@ -1,0 +1,7 @@
+NStudio uses @ffmpeg/core 0.12.10 (single thread, ESM), GPL-2.0-or-later.
+See ffmpeg-license.txt. Upstream sources, component versions and build scripts:
+https://github.com/ffmpegwasm/ffmpeg.wasm/tree/v0.12.10
+https://github.com/FFmpeg/FFmpeg
+Distribution: https://registry.npmjs.org/@ffmpeg/core/-/core-0.12.10.tgz
+The ESM file was renamed to ffmpeg-core.mjs. The WebAssembly payload in
+ffmpeg-core.bin is gzip-compressed and unmodified after decompression.

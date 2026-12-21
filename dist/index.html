@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><meta name="referrer" content="no-referrer" /><title>
+    NStudio v1.0 · Video editor · MADE BY n1r0ntv
+  </title>
+  <link rel="stylesheet" href="studio.css?v=33" />
+  <link rel="stylesheet" href="desk.css"><link rel="icon" type="image/png" href="nstudio-profile.png" />
+  <body>
+    <header>
+      <div class="identity">
+        <img class="brandLogo" src="nstudio-profile.png" alt="NStudio logo" width="30" height="30" />
+        <div><strong>N<span class="brandAccent">Studio</span></strong></div>
+      </div>
+      <nav id="topTabs" aria-label="Editor sections"></nav>
+      <div class="headerCenter"><button id="workspaceName" type="button" title="Double-click to rename project" aria-label="Project name, double-click to rename">Untitled project</button><input id="workspaceRename" aria-label="Rename project" maxlength="48" hidden autocomplete="off" spellcheck="false"><button id="renameProject" type="button" title="Rename project" aria-label="Rename project"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20h4L20 8l-4-4L4 16z M13 7l4 4"/></svg></button></div><div class="actions"><button id="resetAll" title="Reset editing settings without deleting media">Reset settings</button>
+        <button id="project">Projects</button
+        ><button id="exportTab" class="primary">Export</button>
+      </div>
+    </header>
+    <main>
+      <aside id="leftPanel">
+        <div class="quickStart" id="quickStart">
+          <b class="quickStartTitle">Start here</b>
+          <div class="quickTiles">
+            <button type="button" class="quickTile" id="quickMain" title="Choose Streamers or import from PC"><span class="quickTileIcon">🎬</span><span class="quickTileLabel">Main video</span><small id="quickMainName">Add your clip</small></button>
+            <button type="button" class="quickTile" id="quickGameplay" title="Choose gameplay or import from PC"><span class="quickTileIcon">🎮</span><span class="quickTileLabel">Gameplay</span><small id="quickGameplayName">Add background</small></button>
+          </div>
+          <div class="row quickActions"><button type="button" id="quickSwap" title="Swap main and gameplay">⇄ Swap</button><button type="button" id="quickRatio" title="Change video aspect ratio">9:16</button></div>
+          <div class="quickLinks"><button type="button" id="quickBanner">Banner</button><button type="button" id="quickCaptions">Captions</button><button type="button" id="quickPublish" class="primary">Publish</button></div>
+        </div>
+        <nav id="tabs" aria-label="Tools in this section"></nav>
+      </aside>
+      <article>
+        <div class="stageTop">
+          <span>Preview</span><small id="layoutMode" aria-live="polite">Split screen</small><button id="previewRatio" type="button" title="Change video aspect ratio">9:16</button><button id="previewBlur" type="button" title="Blur empty background behind selected video">Blur</button><small hidden>Video</small
+          ><button id="safeGuides" aria-pressed="false" title="Approximate social platform safe areas">Safe zones</button><button id="expand" title="Enlarge preview">Enlarge</button><button id="fullscreenPreview" title="Full-screen preview" aria-label="Full-screen preview"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H3V8M16 3H21V8M21 16V21H16M3 16V21H8"/></svg></button>
+        </div>
+        <div id="stage">
+          <canvas id="cv" width="1080" height="1920"></canvas>
+          <div id="fullControls" hidden><button id="fullPlay" class="playIcon" aria-label="Play" title="Play / pause">Play</button><input id="fullSeek" aria-label="Full-screen playback position" type="range" min="0" max="1" step=".01" value="0"><output id="fullClock">0.0 s</output><button id="fullExit" aria-label="Exit full screen"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        </div>
+        <div class="player">
+          <output id="clock" aria-live="off">0:00</output
+          ><button id="play" class="playIcon" aria-label="Play" title="Play / pause (Space)">Play</button
+          ><output id="totalClock" aria-label="Total edited duration">/ 0:00</output>
+          <input id="seek" type="range" min="0" max="1" value="0" step=".01" aria-label="Seek" tabindex="-1">
+          <div class="monitorControls"><button id="monitorMute" type="button" title="Mute preview only" aria-label="Mute preview">🔊</button><input id="monitorVolume" type="range" min="0" max="100" value="100" title="Preview volume (does not affect export)" aria-label="Preview volume"></div>
+        </div>
+        <div class="selectionBar"><select id="layerPicker" aria-label="Selected layer"><option value="none">No selection</option><option value="0">Main video</option><option value="1">Gameplay</option><option value="bar">Banner</option><option value="cap">Headline</option><option value="cue">Captions</option><option value="line">Neon line</option><option value="ratio">Split divider</option></select><span id="selectionName" aria-live="polite">Main video</span><button id="editSelected">Edit clip</button><button id="resetLayer">Reset layer</button></div>
+        <div class="timeline"><div class="timelineHead"><b>Timeline</b><small id="timelineDuration">00:00</small><button id="saveCover" title="Save current frame as PNG">Cover PNG</button><button id="jumpStart" title="Go to start (Home)" aria-label="Go to start"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button id="jumpEnd" title="Go to end (End)" aria-label="Go to end"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div><div class="timelineActions" role="toolbar" aria-label="Trim at playhead"><button id="trimUndo" title="Undo trim">Undo</button><button id="trimRedo" title="Redo trim">Redo</button><span class="toolSep"></span><button id="splitAt" title="Split main clip at playhead">Split</button><button id="detachAudio" title="Move the selected main clip audio to its own timeline track">Remove audio</button><button id="deleteSegment" title="Delete selected main segment">Delete</button><button id="trimLeft" title="Cut everything before the playhead" hidden>Trim start</button><button id="trimRight" title="Cut everything after the playhead" hidden>Trim end</button><button id="timelineRemove" title="Remove secondary clip">Remove secondary</button><button id="shortcuts" type="button" title="Keyboard shortcuts">Shortcuts</button><button id="trimReset" title="Restore full clip">Reset trim</button></div><div class="timelineTracks" id="timelineTracks" title="Click or drag to scrub"><i id="timelinePlayhead" aria-hidden="true"></i><div class="track" data-track="main"><span>Main</span><div class="trackBody"><i id="mainTrack"></i></div></div><div class="track" data-track="secondary"><span>Secondary</span><div class="trackBody"><i id="bottomTrack"></i></div></div><div class="track" data-track="audio"><span>Audio</span><div class="trackBody" id="audioTrack"></div></div></div></div>
+        <div class="row hint">
+          <small>Double-click a video to edit · Drag to move or resize</small
+          ><label><input type="checkbox" id="clean" /> Clean view</label>
+        </div>
+        <output id="msg" role="status">Choose your main video to start.</output
+        ><progress id="progress" max="100" hidden></progress>
+      </article>
+      <aside id="toolsPanel">
+        <div id="tools">
+          <section id="visualEffects"><p class="panelIntro">Choose the video layer, then adjust its look. Preview and export use the same settings.</p><label>Video layer<select id="fxTarget"><option value="0">Main</option><option value="1">Secondary</option></select></label><label>Filter<select id="fxPreset"><option value="none">Original</option><option value="4k">4K look · colour and contrast</option><option value="mono">Black &amp; white</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="vivid">Vivid</option><option value="cinema">Cinema</option><option value="soft">Soft</option><option value="sepia">Vintage</option></select></label><label>Brightness<input id="fxBrightness" type="range" min="50" max="150" value="100"></label><label>Contrast<input id="fxContrast" type="range" min="50" max="160" value="100"></label><label>Saturation<input id="fxSaturation" type="range" min="0" max="200" value="100"></label><label>Effect<select id="fxEffect"><option value="none">None</option><option value="vignette">Vignette</option><option value="blur">Background blur</option><option value="pulse">Subtle zoom pulse</option></select></label><label>Transition at main cuts<select id="fxTransition"><option value="none">None</option><option value="dip">Dip to black</option><option value="fade">Fade from black</option></select></label><label>Transition duration (seconds)<input id="fxTransitionTime" type="range" min="0.1" max="1" step="0.1" value="0.3"></label><small>Transitions affect the main track only. No transition changes the clip length.</small></section><section id="frame">
+            <label>Video aspect ratio<select id="canvasRatio"><option value="original">Original source</option><option value="9:16" selected>9:16 · TikTok / Reels / Shorts</option><option value="1:1">1:1 · Square</option><option value="16:9">16:9 · Landscape</option><option value="4:3">4:3</option><option value="3:4">3:4</option><option value="4:5">4:5</option><option value="2:3">2:3</option><option value="9:19.5">9:19.5 · Tall phone</option><option value="21:9">21:9 · Ultrawide</option></select></label>
+            <div class="row">
+              <button id="split" class="active">Split screen</button
+              ><button id="normal">Normal</button>
+            </div>
+            <button id="switchGameplay" hidden>Switch to split screen / add gameplay</button>
+            <div id="framing" hidden>
+              <div class="row">
+                <button id="fill">Full screen</button
+                ><button id="middle" class="active" type="button">Middle</button><button id="blurBtn" type="button">Blur background</button>
+              </div>
+              <div id="blurControls" hidden>
+                <div class="row">
+                  <label for="sharp"
+                    >Video height <output id="percent">52%</output></label
+                  ><input
+                    type="range"
+                    id="sharp"
+                    min="5"
+                    max="100"
+                    value="52"
+                  />
+                </div>
+                <div class="row">
+                  <label for="bandY">Vertical position</label
+                  ><input
+                    id="bandY"
+                    type="range"
+                    value="50"
+                    min="0"
+                    max="100"
+                  />
+                </div>
+                <label>Background blur strength <input id="backgroundBlurStrength" type="range" min="0" max="100" value="0"></label><small
+                  >Drag the sharp picture to reframe it. Adjust height to
+                  crop.</small
+                >
+              </div>
+            </div>
+            <div class="presetLabel">Presets</div><div class="row"><button id="referenceSingle">Headline layout</button><button id="referenceSplit">50/50 split</button></div><b id="mainLabel">1 &nbsp; Main video · top</b
+            ><label class="pick"
+              ><span id="file0">+ Choose a photo or video</span
+              ><input type="file" id="f0" accept="image/*,video/*"
+            /></label>
+            <details>
+              <summary>Import a direct video link</summary>
+              <div class="row">
+                <input
+                  id="link"
+                  type="url"
+                  placeholder="https://…/clip.mp4"
+                /><button id="getUrl">Import video</button>
+              </div>
+              <small
+                >For Kick pages, save the clip to Photos or Files first. Direct
+                links must allow browser access.</small
+              >
+            </details>
+            <div id="second">
+              <button id="preset">
+                Reference preset · 50 / 50</button
+              ><br />
+              <b>2 &nbsp; Bottom · screenshot or video</b
+              ><label class="pick"
+                ><span id="file1">+ Choose a photo or video</span
+                ><input type="file" id="f1" accept="image/*,video/*" /></label
+              ><label class="checkRow"
+                ><input type="checkbox" id="fit" /> Show entire bottom image or
+                video</label
+              >
+              <button id="openLibrary" class="primary">Browse gameplay</button>
+              <div id="quickbox">
+                <b>Quick gameplay</b>
+                <div class="row">
+                  <select id="slot" aria-label="Saved gameplay">
+                    <option value="parkour">Minecraft parkour</option>
+                    <option value="fortnite">Fortnite</option>
+                    <option value="custom">Custom gameplay</option></select
+                  ><button id="useQuick">Use saved</button>
+                </div>
+                <small id="quickInfo"
+                  >Save a bottom video once to reuse it on this device. It loops
+                  muted.</small
+                >
+                <div class="row">
+                  <button id="storeQuick">Save current bottom</button
+                  ><button id="deleteQuick">Clear slot</button>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <span id="singleLabel" hidden>Video zoom</span
+              ><select id="target" aria-label="Layer to zoom">
+                <option>Top zoom</option>
+                <option>Bottom zoom</option></select
+              ><input
+                id="zoom"
+                aria-label="Picture zoom"
+                type="range"
+                min=".1"
+                max="4"
+                step=".01"
+                value="1"
+              />
+            </div>
+            <div class="row">
+              <button id="less">−</button><output id="scaleNote">100%</output
+              ><button id="more">+</button><button id="centre">Centre</button>
+            </div>
+            <div class="row"><label>Horizontal framing<input type="range" id="panX" min="0" max="100" value="50"></label><label>Vertical framing<input type="range" id="panY" min="0" max="100" value="50"></label></div><div id="ratioBox" class="row">
+              <label for="ratio"
+                >Top height <output id="splitPct"></output></label
+              ><input
+                type="range"
+                min="192"
+                max="1728"
+                step="2"
+                id="ratio"
+                value="960"
+              />
+            </div>
+          </section>
+          <section id="clipEdit" hidden>
+            <div class="clipOptionHeading" id="ratioHeading"><b>Aspect ratio</b><small>Final video canvas</small></div><div id="clipRatioChoices" class="ratioChoices" role="group" aria-label="Video aspect ratio"></div>
+            <div class="clipOptionHeading" id="blurHeading"><b>Blur</b><small>Empty space behind footage</small></div><div id="clipBlurChoices" class="blurChoices" role="group" aria-label="Background blur intensity"></div><label>Blur strength <output id="clipBlurLabel">0%</output><input id="clipBlur" type="range" min="0" max="100" step="1" value="0"></label><button id="clipBlurAll" type="button">Apply blur to all clips</button><button id="clipBackgroundBlur" type="button">Blurred background (normal layout)</button>
+            <small>Blur affects the selected footage, not captions or overlays. Aspect ratio is shared by the whole export.</small>
+            <div class="row"><select id="clipTarget" aria-label="Clip to edit"><option value="0">Main video</option><option value="1">Secondary video</option></select><button id="clipReplace">Replace</button></div>
+            <small id="clipInfo">Choose a clip first.</small>
+            <b>Audio</b><label><input type="checkbox" id="clipMute"> Mute clip</label>
+            <label>Volume <output id="clipVolumeLabel">100%</output><input id="clipVolume" type="range" min="0" max="100" value="100"></label>
+            <b>Transform</b><label>Zoom <output id="clipZoomLabel">100%</output><input id="clipZoom" type="range" min=".1" max="4" step=".01" value="1"></label>
+            <label>Horizontal position<input id="clipX" type="range" min="0" max="100" value="50"></label>
+            <label>Vertical position<input id="clipY" type="range" min="0" max="100" value="50"></label>
+            <label id="clipFitBox" hidden><input id="clipFit" type="checkbox"> Fit entire secondary source</label>
+            <label id="clipOffsetBox" hidden>Secondary timing offset (seconds)<input id="clipOffset" type="number" min="-300" max="300" step=".01" value="0"></label>
+            <div class="row"><button id="clipResetTransform">Reset framing</button><button id="clipResetAudio">Reset audio</button></div>
+            <button id="clipTiming">Trim main video</button><button id="clipEffects">Filters &amp; effects for this clip</button><small>Secondary videos loop to match the main edit. Drag and resize directly in the preview.</small>
+          </section>
+          <section id="library">
+              <div id="gameLibrary">
+                <b>Curated footage</b>
+                <small>Choose a destination before adding. Gameplay starts muted; secondary footage loops to match the main edit.</small>
+                <div class="row"><select id="gameFilter" aria-label="Game"><option value="Minecraft">Minecraft parkour</option><option value="Fortnite">Fortnite parkour</option><option value="FortniteGameplay">Fortnite gameplay</option><option value="GTA">GTA 5</option><option value="Parkour">Jelly parkour</option><option value="RocketLeague">Rocket League</option><option value="FC27">EA SPORTS FC 27</option></select><button id="gameShuffle">Shuffle</button></div>
+                <label>Gameplay destination<select id="gameTarget" aria-label="Gameplay destination"><option value="0">Main video</option><option value="1" selected>Secondary video</option><option value="2">Both tracks</option></select></label><input id="gameSearch" type="search" placeholder="Search this collection…" aria-label="Search gameplay"><small id="gameCount"></small><small id="libraryHelp">Online media is downloaded on selection and cached on this device.</small><div id="gameCards"></div><small id="gameStatus" role="status"></small><details><summary>Source permissions</summary><small>Use only footage you have permission to download and edit. YouTube selections may install a free local import component on first use; providers can still reject downloads. Include required source credits in your description.</small></details>
+              </div>
+</section>
+          <section id="trim">
+            <b>Split-screen proportions</b><label><input type="checkbox" id="showSplitRatio"> Show main / secondary percentages on preview</label><div class="row splitPresetRow"><button id="split5050" type="button">50 / 50</button><button id="split6535" type="button">65 / 35</button><button id="split3565" type="button">35 / 65</button></div><label> Main / Secondary <output id="ratioSummary">50% / 50%</output></label><input id="ratioTrim" aria-label="Main video percentage" type="range" min="10" max="90" step="1" value="50"><small>Drag the divider in the preview or adjust this slider. The percentage overlay is preview-only.</small><hr><b>Trim clip</b>
+            <div class="row">
+              <label
+                >Start (seconds)<input
+                  id="begin"
+                  type="number"
+                  min="0"
+                  value="0"
+                  step=".01" /></label
+              ><label
+                >End (seconds)<input
+                  id="end"
+                  type="number"
+                  min="0"
+                  step=".01"
+                  placeholder="Full video"
+              /></label>
+            </div>
+            <div class="row">
+              <button id="markIn">Set start here</button
+              ><button id="markOut">Set end here</button>
+            </div>
+            <button id="whole">Use whole clip</button
+            ><small
+              >Times are in seconds. Trim before syncing clips or generating
+              captions.</small
+            >
+          </section>
+          <section id="mixer">
+            <b>Audio</b><label class="pick">+ Import MP3 / WAV<input id="audioImport" type="file" accept="audio/*,.mp3,.wav,.m4a"></label><div class="row"><button id="audioAt">Move to playhead</button><button id="audioRemove">Delete audio</button></div><label>Selected audio volume<input id="extraVolume" type="range" min="0" max="100" value="65"></label><label><input type="checkbox" id="audioLoop"> Loop selected audio to end</label><small id="audioSelected">No audio selected</small><b>Music</b><a href="https://ads.tiktok.com/business/creativecenter/music/playList/pc/en" target="_blank" rel="noopener noreferrer">Browse TikTok music &amp; trends</a><a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer">Browse TikTok sounds &amp; memes</a><small>Import an audio file you have rights to use. TikTok-only licences may not cover other platforms.</small><label>TikTok sound or video link<input id="tiktokAudioLink" type="url" placeholder="https://www.tiktok.com/…"></label><button id="tiktokAudioImport">Import sound</button><small id="tiktokAudioStatus" role="status">Use audio you have permission to reuse.</small><b>Cross-platform creator music</b><small>Creator tracks: CC BY 4.0, attribution required. TikTok / Reels / Shorts reuse permitted under the licence; automated claims cannot be guaranteed away.</small><input id="musicSearch" placeholder="Search track or mood"><button id="musicStop">Stop all sound previews</button><div id="creatorMusicList"></div><small id="musicStatus" role="status"></small><details><summary>Original instrumental beds (offline)</summary><div id="musicList"></div></details><details><summary>More music sources</summary><a href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube Audio Library (check off-platform rights)</a><a href="https://pixabay.com/music/" target="_blank" rel="noopener noreferrer">Pixabay music (check licence and Content ID)</a></details><b>Sound effects</b><input id="sfxSearch" placeholder="Search sounds"><div id="sfxList"></div><details><summary>More free sound libraries</summary><a href="https://sfxmint.com/sets/youtube-shorts" target="_blank" rel="noopener noreferrer">Short-form CC0 effects</a><a href="https://freesound.org/" target="_blank" rel="noopener noreferrer">Freesound · check individual licences</a></details><b>Clip audio</b>
+            <div class="row">
+              <label><input type="checkbox" id="mute0" /> Mute main</label
+              ><input
+                aria-label="Main volume"
+                type="range"
+                min="0"
+                max="100"
+                value="100"
+                id="vol0"
+              /><output id="l0">100%</output>
+            </div>
+            <div id="secondAudio">
+              <div class="row">
+                <label
+                  ><input type="checkbox" id="mute1" checked /> Mute
+                  second</label
+                ><input
+                  aria-label="Second volume"
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="100"
+                  id="vol1"
+                /><output id="l1">Muted</output>
+              </div>
+              <div class="row">
+                <button id="only0">Main only</button
+                ><button id="only1">Second only</button
+                ><button id="both">Both</button>
+              </div>
+              <div class="row">
+                <button id="align">Sync Clips</button
+                ><label
+                  >Offset (s)<input
+                    type="number"
+                    id="offset"
+                    step=".01"
+                    min="-300"
+                    max="300"
+                    value="0"
+                /></label>
+              </div>
+              <small
+                >Positive skips ahead in clip 2. Negative delays it. Short clips
+                loop.</small
+              >
+              <button id="remove">Remove second source</button>
+            </div>
+          </section>
+          <section id="brand">
+            <small>Reference style: raised Kick logo, thin black strip and centered channel name.</small>
+            <label>Banner height<input id="bannerScale" type="range" min="55" max="180" value="100"></label>
+            <div class="row"><button id="bannerSnap">Snap to video edge</button><button id="bannerReset">Reset size</button></div>
+            <label><input type="checkbox" id="blue" /> Blue border</label
+            ><label class="pick"
+              >Choose own banner PNG<input
+                id="custom"
+                type="file"
+                accept="image/png"
+            /></label>
+
+            <b>Kick banner</b>
+            <div class="bannerPresets">
+              <label for="bannerSearch">Popular streamers</label>
+              <input id="bannerSearch" type="search" placeholder="Search streamers…" autocomplete="off" aria-controls="bannerPreset" />
+              <label for="bannerPreset">Choose a streamer</label>
+              <select id="bannerPreset" aria-describedby="bannerPresetHelp"></select>
+              <small id="bannerPresetHelp" role="status">Choose a streamer to apply their Kick banner instantly.</small>
+            </div>
+            <div class="row">
+              <input
+                id="creator"
+                placeholder="Kick username"
+                maxlength="25"
+              /><label><input type="checkbox" id="mark" /> Show banner</label>
+            </div>
+            <div class="row">
+              <label for="width">Banner width</label
+              ><input
+                type="range"
+                id="width"
+                min="340"
+                max="1080"
+                value="1080"
+              />
+            </div>
+          </section>
+          <section id="headline">
+            <div class="row"><button id="headlineTop">Top headline</button><button id="headlineReset">Reset placement</button></div>
+            <label>Headline width<input id="headlineWidth" type="range" min="40" max="92" value="62"></label>
+            <div class="row">
+              <b>Headline</b
+              ><label
+                >Show for (seconds)<input
+                  id="intro"
+                  type="number"
+                  min="0"
+                  max="300"
+                  step=".1"
+                  value="0"
+              /></label>
+            </div>
+            <small>0 keeps the headline throughout.</small
+            ><label
+              ><input type="checkbox" id="below" checked /> Start below the split</label
+            ><textarea
+              id="text"
+              rows="2"
+              maxlength="240"
+              placeholder="Write a headline"
+            ></textarea>
+            <div class="row textTools"><button type="button" id="headlineEmoji">☺ Emoji</button><button type="button" id="headlineSuggest">Suggest headlines</button></div><div id="headlineSuggestions" class="suggestionList" hidden></div>
+            <details class="styleOptions"><summary>Headline colours</summary><label><input type="checkbox" id="headlineCustomColors"> Use custom colours</label><div class="row"><label>Text<input type="color" id="headlineInk" value="#ffffff"></label><label>Background<input type="color" id="headlinePaper" value="#171717"></label><label>Outline<input type="color" id="headlineEdge" value="#000000"></label></div></details>
+            <div class="row">
+              <select id="style" aria-label="Caption style">
+                <option value="card">White blocks</option>
+                <option value="blue">Blue blocks</option>
+                <option value="outline">Outline</option></select
+              ><input
+                aria-label="Text size"
+                type="range"
+                id="size"
+                min="28"
+                max="100"
+                value="55"
+              />
+            </div>
+          </section>
+          <section id="words">
+            <div class="row">
+              <b>Timed captions</b
+              ><label
+                ><input type="checkbox" id="visible" checked /> Show</label
+              >
+            </div>
+            <label
+              >Caption audio<select id="captionSource"><option value="mix">Timeline mix · as exported</option><option value="main">Original main audio · ignore mute</option></select></label>
+            <label>Speech engine<select id="captionBackend"><option value="local">On this PC · AI Studio</option><option value="browser">Browser · Whisper</option></select></label>
+            <label>Speech accuracy<select id="accuracy">
+                <option value="tiny" selected>Fast · Tiny</option>
+                <option value="base">Detailed · Base</option><option value="small">Higher accuracy · Small (slower)</option>
+              </select></label
+            ><small
+              >The PC engine reuses AI Studio models. Missing models download on first use. Preview volume does not affect captions.</small
+            ><button id="transcribe" class="primary">Generate auto captions</button><small id="captionStatus36" role="status"></small>
+            <small>Generate captions, choose a style, and edit individual lines below.</small><div id="captionRows"></div><button id="saveCaptionRows" type="button" class="primary">Save captions</button><small id="captionEditStatus" role="status"></small><details hidden><summary>Advanced: raw caption timing</summary>
+            <textarea
+              id="cues"
+              rows="4"
+              placeholder="0 1.5 What a finish!"
+            ></textarea></details>
+            <div class="row">
+              <select id="font">
+                <option>Anton</option>
+                <option>Lilita</option>
+                <option>Arial</option>
+                <option>Georgia</option>
+                <option>monospace</option></select
+              ><select id="look">
+                <option>Pop</option>
+                <option>Box</option>
+                <option>Plain</option>
+              </select>
+            </div>
+            <div class="row">
+              <label>Text<input type="color" id="ink" value="#ffffff" /></label
+              ><label
+                >Outline<input type="color" id="edge" value="#090909" /></label
+              ><label
+                >Box<input type="color" id="paper" value="#182745"
+              /></label>
+            </div>
+            <div id="captionStyleCards" class="captionStyleCards" aria-label="Caption style previews"></div>
+            <details class="styleOptions" open><summary>Accent colours &amp; emoji</summary><div class="row"><label>Accent 1<input type="color" id="cueAccent1" value="#ffda39"></label><label>Accent 2<input type="color" id="cueAccent2" value="#52b3ff"></label><label>Accent 3<input type="color" id="cueAccent3" value="#ff79c6"></label></div><label>Emoji for emoji styles<input id="cueEmoji" maxlength="32" value="🔥"></label><div class="row"><button type="button" id="captionEmoji">Choose emoji</button><button type="button" id="captionSuggest">Suggest keywords</button></div><div id="captionSuggestions" class="suggestionList" hidden></div></details>
+            <div class="row">
+              <label
+                >Size<input
+                  type="range"
+                  min="24"
+                  max="110"
+                  id="pt"
+                  value="66" /></label
+              ><label
+                >Stroke<input
+                  type="range"
+                  min="0"
+                  max="14"
+                  value="6"
+                  id="stroke"
+              /></label>
+            </div>
+          </section>
+          <section id="safeZones">
+            <p class="panelIntro">Check where social app controls may cover your clip. Guides are for preview only.</p>
+            <label>Platform<select id="guidePlatform"><option value="tiktok">TikTok</option><option value="reels">Instagram Reels</option><option value="shorts">YouTube Shorts</option><option value="all">All three · shared safe area</option></select></label>
+            <label><input type="checkbox" id="guideShow"> Show safe zone</label>
+            <label><input type="checkbox" id="guideUI" checked> Show platform controls</label><label><input type="checkbox" id="guideOutline"> Show conservative safe-area outline</label>
+            <label>Overlay opacity <output id="guideOpacityText">35%</output><input id="guideOpacity" type="range" min="10" max="70" value="35"></label>
+            <div class="guideLegend"><span></span> Optional outline marks the conservative text-safe region, not the video crop.</div>
+            <small>Approximate, conservative guides informed by platform advertising safe areas, with extra room for the right-hand action rail. Organic app layouts vary by device, caption length and app version.</small>
+          </section>
+          <section id="glow">
+            <label><input type="checkbox" id="neon" /> <b>Neon line</b></label>            <div id="neonTools" hidden>
+              <div class="row">
+                <input
+                  type="color"
+                  id="tint"
+                  value="#168aff"
+                  aria-label="Choose any line colour"
+                /><input
+                  aria-label="Hex colour"
+                  maxlength="7"
+                  id="hex"
+                  value="#168AFF"
+                  spellcheck="false"
+                /><button id="follow">Follow text</button>
+              </div>
+              <div class="row neonGap">
+                <label for="power">Glow strength</label
+                ><input type="range" id="power" min="0" max="100" value="70" />
+              </div>
+              <div class="row">
+                <label
+                  >Thickness<input
+                    type="range"
+                    min="2"
+                    max="48"
+                    step="2"
+                    value="10"
+                    id="thick" /></label
+                ><label
+                  >Length<input
+                    type="range"
+                    min="10"
+                    max="100"
+                    value="100"
+                    id="span"
+                /></label>
+              </div>
+              <div class="row">
+                <button id="snap">Snap to split</button
+                ><label
+                  >Height<input
+                    type="range"
+                    min="0"
+                    max="1920"
+                    value="960"
+                    id="linePos"
+                /></label>
+              </div>
+              <small id="glowHint"
+                >Drag across either clip. Shorten for sideways movement. Follow
+                text snaps it back.</small
+              >
+            </div>
+
+            <button id="reset">Reset positions</button>
+          </section>
+          <section id="watermark" hidden>
+            <small>One small mark over the whole video.</small>
+          </section>
+
+                    <section id="quality">
+            <b>Export video</b>
+            <div class="row">
+              <label
+                >Resolution<select id="res">
+                  <option value="720">720p</option>
+                  <option value="1080" selected>1080p</option>
+                  <option value="1440">1440p</option>
+                  <option value="2160">4K</option>
+                </select></label
+              >
+              <label
+                >Frame rate<select id="fps">
+                  <option value="0">Source · ≤120</option>
+                  <option>24</option>
+                  <option>25</option>
+                  <option>30</option>
+                  <option>50</option>
+                  <option selected>60</option>
+                  <option>90</option>
+                  <option>120</option>
+                </select></label
+              >
+            </div>
+            <label
+              >Target bitrate · Mbps<input
+                id="rate"
+                type="number"
+                value="20"
+                min="1"
+                max="200"
+                step="1"
+            /></label>
+            <small id="estimate"></small>
+            <div class="row">
+              <button id="socialPreset">Social · 60 fps</button
+              ><button id="mobilePreset">Mobile · 30 fps</button><button id="masterPreset">Master · 4K</button>
+            </div>
+            <small id="sourceInfo"></small
+            ><small id="qualityHint"
+              >High frame rates can repeat frames. Upscaling cannot recover
+              missing detail.</small
+            >
+            <button class="primary" id="save">Export MP4</button>
+            <small
+              >Keep this tab open. Encoding uses your device. Try mobile
+              settings if memory is low.</small
+            >
+          </section>
+          <section id="streamers" hidden>
+<b>Streamer clip feed</b><small>Browse recent viewer-created Kick clips. Refreshes while NStudio is open; source availability may change.</small>
+<div class="kickSearchPanel"><label for="kickSlug">Find a streamer</label><div class="kickSearchRow"><input id="kickSlug" type="search" value="clavicular" maxlength="61" placeholder="Search Kick username" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"><button id="kickSearch" type="button" class="primary">Search clips</button></div><div class="kickSuggestionArea"><b>Suggestions</b><div id="kickSuggestionButtons" class="kickChips"></div><small id="kickSuggestionHint" role="status"></small></div><div class="kickSuggestionArea"><b>Quick search</b><div id="kickQuickPicks" class="kickChips"></div></div></div>
+<label>Saved streamers<select id="kickSaved"></select></label><div class="row"><button id="kickAdd">Save streamer</button><button id="kickRemove">Remove</button></div>
+
+<div class="kickFilters"><label>Filter by:<select id="kickPeriod"><option value="all">All time</option><option value="day">Last 24 hours</option><option value="week">Last 7 days</option><option value="month">Last 30 days</option></select></label><label>Sort by:<select id="kickSort"><option value="date">Most Recent</option><option value="view">Most viewed</option></select></label></div><div class="row"><button class="primary" id="kickRefresh">Refresh clips</button><a id="kickOpen" href="https://kick.com/clavicular/clips" target="_blank" rel="noopener noreferrer">Open on Kick</a></div>
+<label><input type="checkbox" id="kickAuto"> Refresh every 3 minutes</label><small id="kickStatus" role="status"></small><small id="kickImportStatus" role="status" aria-live="polite"></small><div class="kickResultSearch"><label for="kickClipSearch">Search loaded clips</label><input id="kickClipSearch" type="search" placeholder="Search clip titles…" autocomplete="off"><small id="kickSearchCount" role="status"></small></div><div id="kickCards"></div><button id="kickMore" hidden>Load more clips</button>
+<label>Or paste a Kick clip link<input id="kickLink" type="url" placeholder="https://kick.com/…/clips/…"></label><button id="kickImport">Edit clip</button><details><summary>Importer troubleshooting</summary><button id="kickUpdateImporter" type="button">Update media importer</button><small>Updates yt-dlp and installs FFmpeg if needed. If setup fails, close NStudio and run START-NSTUDIO.bat in the extracted folder. Internet, consent and Python 3.11+ required for current yt-dlp.</small></details><small>Only download, edit and republish clips you have permission to use. The Windows launcher checks and prepares the importer automatically. Hosted browsers cannot install Windows tools.</small>
+</section><section id="bufferSettings" hidden>
+<b>Account connection</b><div id="bufferPanel"><div id="bufferSetup"><small>Connect using an API key from Buffer. Save once with Windows encryption and reconnect automatically after updates. The key never goes inside your project or ZIP.</small><a href="https://publish.buffer.com/settings/api" target="_blank" rel="noopener noreferrer">Get an API key</a><label>Buffer API key<input type="password" id="bufferKey" autocomplete="off" spellcheck="false" placeholder="Paste your key here"></label><label>API key expiration date<input type="date" id="bufferExpiry" value="2027-12-15"></label><small>Enter the date shown by Buffer; this is a local reminder, not an API-verified date.</small></div><label><input type="checkbox" id="bufferRemember" checked> Remember securely on this PC</label><div class="row" id="bufferSetupActions"><button id="bufferConnect" class="primary">Connect Buffer</button><button id="bufferRetry">Retry saved key</button><button id="bufferDisconnect">Disconnect &amp; forget key</button></div><div class="bufferConnectionSummary"><small id="bufferConnection" role="status"></small><small id="bufferExpiryStatus"></small><small id="bufferCountdown" hidden title="Countdown to the start of your entered expiration date (local time). Buffer determines the actual expiration time."></small></div><small id="bufferStatus" role="status"></small><div id="bufferAccountList"></div></div><button id="openPublish" class="primary">Go to video publishing</button><small>Connection settings only. No video, title or caption needed here.</small><div class="bufferLinks"><a href="https://publish.buffer.com/" target="_blank" rel="noopener noreferrer">Open Buffer dashboard</a><a href="https://publish.buffer.com/community" target="_blank" rel="noopener noreferrer">Community · read and reply to comments ↗</a><small>Comments are managed on Buffer, not through its public API.</small></div></section>
+<section id="published" hidden><small>Posts sent through Buffer, not the entire social account. Open a published post on its platform to change visibility or delete it.</small><div id="publishedTabs" class="publishedTabs"></div><div id="bufferManage"><label>Channel<select id="bufferManageChannel"></select></label><label>Show<select id="bufferFilter"><option value="sent">Published</option><option value="scheduled">Scheduled</option><option value="error">Failed</option><option value="sending">Sending</option><option value="needs_approval">Needs approval</option></select></label><div class="row"><button id="bufferRefresh" disabled>Refresh posts</button><button id="bufferMore" disabled>Load more</button></div><small id="bufferManageStatus" role="status"></small><div id="bufferPosts"></div></div><small id="publishedHosted" hidden>Live history requires a secure publishing backend. Use the PC edition for connected account history.</small></section><section id="publish" hidden>
+<div class="publishConnection"><small id="publishConnection" role="status">Checking Buffer connection…</small><button id="openBufferSettings">Buffer settings</button></div>
+<b>1. Video</b><label class="pick"
+              >Choose a finished MP4<input
+                type="file"
+                accept="video/mp4"
+                id="ready"
+            /></label>
+            <video id="finalVideo" hidden controls playsinline></video
+            ><small id="finished"
+              >Export your edit or choose an existing file.</small
+            >
+            <a hidden id="download" download="clip.mp4">Download MP4</a>
+            <b>2. Destinations</b><div id="bufferChannels"></div><b id="publishPlatformHeading">TikTok description</b><label
+              >Description<textarea
+                id="desc" aria-controls="tagSuggestions" aria-expanded="false" aria-describedby="tagHint"
+                rows="3"
+                placeholder="Write your caption…"
+              ></textarea>
+            </label>
+            <div class="row textTools"><button type="button" id="descriptionEmoji">☺ Emoji</button><button type="button" id="addCredits">Add source credits</button></div>
+            <input id="tags" type="hidden"/>
+            <div id="tagTools" class="tagTools"><div class="row"><select id="tagPlatform" aria-label="Hashtag platform" hidden><option>TikTok</option><option>Instagram</option><option>YouTube</option></select><button type="button" id="copyHash" title="Copy hashtag symbol and insert at cursor"># Copy</button><button type="button" id="showTagSuggestions">Suggest hashtags</button></div><small id="tagHint">Type # in the description, then Tab to accept a suggestion. Suggestions use transcript topics and common platform tags, never the clip name. Not live trends. Escape closes suggestions.</small><div id="tagSuggestions" class="suggestionList" hidden></div><small id="tagStatus" role="status"></small><a id="trendLink" href="https://ads.tiktok.com/business/creativecenter/inspiration/popular/hashtag/pc/en" target="_blank" rel="noopener noreferrer">Explore TikTok hashtags ↗</a></div>
+            <small>Use one description for all three or edit each platform separately. Platform options stay independent. A new video resets the post; rendering the current edit keeps it.</small><b>4. Publishing</b><label>Publishing mode<select id="bufferMode"><option value="shareNow" selected>Publish now</option><option value="customScheduled">Schedule</option></select></label><small>Publish now and Schedule send automatically through the connected accounts. </small><label id="bufferDateBox" hidden>Local scheduled time<input id="bufferDate" type="datetime-local"></label><details><summary>Platform options (optional)</summary><label data-platform="youtube">Short title override (optional)<input id="bufferTitle" maxlength="100" placeholder="Automatically uses your caption"></label><small data-platform="youtube" id="bufferTitlePreview"></small><div id="bufferCaptions" hidden></div><label data-platform="instagram"><input type="checkbox" id="bufferFeed" checked> Instagram: share Reel to feed</label><label data-platform="instagram">Instagram first comment (optional)<input id="bufferFirstComment" maxlength="2200"></label><label data-platform="instagram,tiktok">Cover frame in seconds (optional)<input type="number" id="bufferCover" min="0" max="3600" step="0.1"></label></details><label data-platform="youtube"><input type="checkbox" id="bufferKids"> YouTube: made for kids</label><small>Uses the description exactly as entered, including hashtags. Up to 1 GiB per video. Platform limits also apply. Review all selected destinations before posting.</small><button id="bufferSend" class="primary" disabled>Publish now</button><small id="bufferPublishStatus" role="status"></small><div id="bufferResults" aria-live="polite"></div><details id="manualPublish"><summary>Manual sharing / download</summary><label
+              >Platform<select id="site">
+                <option>TikTok</option>
+                <option>Instagram</option>
+                <option>YouTube</option>
+              </select></label
+            >
+            <label id="titleBox" hidden
+              >Short title override (optional)<input id="title" maxlength="100"
+            /></label>
+            <output id="copyPreview"></output>
+            <div class="row">
+              <button id="copy">Copy post text</button
+              ><button id="share" class="primary">Share video</button>
+            </div>
+            <a id="platform" target="_blank" rel="noopener noreferrer"
+              >Open TikTok upload</a
+            >
+            <small
+              >Download or share the video, then paste your text in the app.
+              Choose sounds, cover, audience and visibility there. Manual sharing does not post automatically. Use the automatic publishing form above.</small
+            >
+          </details></section>
+          <section id="projects">
+<label><input type="checkbox" id="recoveryEnabled"> Auto-save recovery copy on this device</label>
+<small id="recoveryState">Uses extra browser storage. Saved projects are kept separately.</small>
+<button id="recoverLast" disabled>Open recovery copy</button>
+            <b>Saved projects</b
+            ><label
+              >Project name<input
+                id="projectName"
+                placeholder="My edit"
+                maxlength="48" /></label
+            ><button id="saveProject" class="primary">
+              Save on this device
+            </button>
+            <select id="projectsList" aria-label="Saved projects"></select>
+            <div class="row">
+              <button id="openProject">Open</button
+              ><button id="deleteProject">Delete</button>
+            </div>
+            <small
+              >Includes the source files, layers and settings. Projects stay in
+              this browser and can be removed when storage is cleared. Download
+              important exports.</small
+            >
+            <button id="newProject">New project</button>
+          </section>
+          <section id="aiClips" hidden>
+            <small>Find short clips in a long video. Transcription, highlight scoring and face tracking run on this PC; nothing is uploaded.</small>
+          </section>
+        </div>
+      </aside>
+    </main>
+    <dialog id="kickTargetDialog" aria-labelledby="kickTargetTitle">
+      <form method="dialog">
+        <h2 id="kickTargetTitle">Add clip to editor</h2>
+        <p id="kickTargetName"></p>
+        <small>Choose where to add the clip. No manual MP4 download is needed.</small>
+        <button id="kickTargetMain" type="button" value="main" class="primary">Main video</button>
+        <small id="kickTargetMainNote"></small>
+        <button id="kickTargetSecondary" type="button" value="secondary">Secondary video</button>
+        <small id="kickTargetSecondaryNote"></small>
+        <button id="kickTargetBoth" type="button" value="both">Both tracks</button>
+        <small id="kickTargetBothNote"></small>
+        <small>Only use clips you have permission to edit and publish.</small>
+        <button id="kickTargetCancel" type="button" value="cancel" autofocus>Cancel</button>
+      </form>
+    </dialog>
+    <div id="rendering" hidden>
+      <div>
+        <strong>Rendering MP4</strong
+        ><progress id="renderBar" max="100"></progress
+        ><output id="renderInfo"></output
+        ><button id="cancelRender">Cancel</button>
+      </div>
+    </div>
+    <dialog id="shortcutDialog" aria-labelledby="shortcutHeading"><div class="shortcutHeader"><h2 id="shortcutHeading">Keyboard shortcuts</h2><button id="closeShortcuts" type="button" aria-label="Close shortcuts">✕</button></div><p>Click a shortcut, then press your new key combination. Changes save automatically on this browser.</p><div id="shortcutList"></div><p id="shortcutStatus" role="status" aria-live="polite"></p><div class="shortcutFooter"><button id="resetShortcuts" type="button">Reset all shortcuts</button><button id="doneShortcuts" type="button" class="primary">Done</button></div></dialog><dialog id="taskProgressDialog" aria-labelledby="taskProgressTitle" aria-describedby="taskProgressMessage">
+  <h2 id="taskProgressTitle">Loading</h2><p id="taskProgressMessage" role="status" aria-live="polite">Preparing…</p>
+  <progress id="taskProgressBar" aria-label="Current operation progress"></progress>
+  <button id="taskProgressCancel" type="button" hidden>Cancel</button>
+</dialog><script src="progress.js?v=26"></script><script src="edit.js?v=32"></script>
+    <script src="captions.js?v=31"></script>
+    <script src="engine.js?v=31"></script>
+    <script src="studio.js?v=32"></script>
+    <script src="gameplay.js?v=32"></script>
+    <script src="workspace.js?v=32"></script>
+    <script src="kick-feed.js?v=27"></script><script src="integrations.js?v=27"></script>
+    <script src="banner-presets.js"></script>
+    <script src="timeline-audio.js?v=31"></script>
+    <script src="music.js?v=30"></script>
+    <script src="manual-editor.js?v=32"></script>
+    <script src="shortcuts.js?v=31"></script>
+    <script src="recovery.js"></script>
+    <script src="segment-editor.js?v=32"></script><script src="caption-timeline.js?v=30"></script><script src="emoji-data.js"></script><script src="text-tools.js?v=16"></script>
+  <script src="publish-workspace.js?v=31"></script>
+  <script src="quick-actions.js?v=31"></script>
+  <script src="phone.js?v=32"></script>
+  <script src="kick-browser-v24.js?v=25"></script>
+  <script src="ai-clips.js?v=32"></script>
+  <script src="ai-clips-edit.js?v=32"></script>
+  <script src="watermark.js?v=33"></script>
+  <script src="watermark-ui.js?v=33"></script>
+  <script src="watermark-panel.js?v=33"></script><dialog id="sourcePicker" class="sourceDialog" aria-labelledby="sourceTitle">
+  <div class="bar34"><h2 id="sourceTitle">Main video</h2><button id="sourceClose" aria-label="Cancel">×</button></div>
+  <button id="sourceLibrary"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3z M10 9l5 3-5 3z"/></svg><span><b id="sourceLibraryName">Streamers</b><small id="sourceLibraryHelp"></small></span></button>
+  <button id="sourcePC"><svg viewBox="0 0 24 24"><path d="M2 6h8l2 3h10v11H2z M12 18v-6m-3 3 3-3 3 3"/></svg><span><b>Import from PC</b><small>Choose an image or video</small></span></button>
+  <small id="sourceReplacement"></small>
+</dialog>
+<dialog id="stillPicker" class="sourceDialog" aria-labelledby="stillTitle">
+  <form method="dialog">
+    <h2 id="stillTitle">Image duration</h2><small id="stillName"></small>
+    <label>Seconds<input id="stillSeconds" type="number" min="0.1" max="300" step="0.1" required value="5"></label>
+    <div class="row"><button class="primary" value="use">Add to Main</button><button value="cancel" formnovalidate>Cancel</button></div>
+  </form>
+</dialog>
+<script src="desk.js"></script><script src="sources.js"></script><script src="composition.js"></script><script src="filmstrip.js"></script><script src="audio-state.js"></script><script src="timeline-plus.js"></script>
+  <link rel="stylesheet" href="looks.css">
+  <script src="looks.js"></script>
+  </body>
+</html>

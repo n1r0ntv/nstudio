@@ -1,0 +1,52 @@
+#lookBrowser{display:none}
+@media(min-width:1101px){
+ #leftPanel #topTabs #toptab_export{display:none}
+ #leftPanel #topTabs .topTab{min-width:0;padding-inline:2px;flex:1 0 auto;font-size:clamp(9px,.71vw,11px)}
+ #leftPanel.looksOpen #bin34,#leftPanel.looksOpen #quickStart{display:none!important}
+ #leftPanel.looksOpen #lookBrowser{display:flex;flex-direction:column;min-height:0;grid-area:2/2/4/3;gap:10px;padding:12px 10px;overflow:hidden;background:#252525}
+ .lookBar,#lookGroups{display:flex;gap:5px;align-items:center}
+ .lookBar{justify-content:space-between;font-size:13px}
+ #lookGroups{flex-wrap:wrap}
+ #lookGroups:empty{display:none}
+ #lookGroups button,.lookBar button{font-size:11px;border:0;border-radius:5px;background:#343434;color:#ddd;min-height:23px;padding:4px 8px}
+ #lookGroups .chosen,.lookBar button:hover{background:#154043;color:#28e1e1}
+ #lookGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));grid-auto-rows:max-content;gap:12px 7px;overflow:auto;align-content:start;scrollbar-width:thin}
+ #lookGrid .lookTile{background:none;color:#ddd;display:block;padding:0;font-size:11px;line-height:16px;height:auto!important;max-height:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0}
+ .lookTile canvas{width:100%;display:block;border-radius:6px;border:2px solid transparent;margin-bottom:4px}
+ .lookTile:hover canvas{border-color:#888}
+ #lookGrid .lookTile[aria-pressed=true],#lookGrid .lookTile:hover{color:#1ee4df}
+ #lookGrid .lookTile[aria-pressed=true] canvas{border-color:#1bd9d4}
+ #lookGrid .adjustRow{grid-column:1/-1;display:flex;justify-content:space-between;padding:9px 12px;background:#333;border:0}
+ #lookGrid output{color:#1ee4df}
+ #visualEffects .panelIntro{color:#40d8d2;display:block;font-size:12px}
+}
+#aiClips .studioSetup{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:16px;align-items:start}
+#aiClips .studioSetup>.kickSearchPanel{display:flex;flex-direction:column;gap:10px;min-width:0;background:#242526;border:1px solid #393a3b;border-radius:10px;padding:18px}
+#aiClips .studioSetup b{font-size:15px;font-weight:600}
+#aiClips .studioSetup small{line-height:1.45}
+#aiClips .studioSetup input,#aiClips .studioSetup select{min-width:0}
+#aiClips .studioSetup .aiClipGrid{grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
+#aiClips .studioSetup .aiClipGrid label:last-child{grid-column:1/-1}
+#aiClips .studioPresets,#aiClips .studioRange{display:flex;gap:5px;flex-wrap:wrap;align-items:end}
+#aiClips .studioPresets button{flex:auto;background:#323436;border:1px solid #47494b;padding:6px 8px;border-radius:6px;color:#eee;font-weight:500}
+#aiClips .studioPresets button[aria-pressed=true]{color:#45ede3;background:#173f40;border-color:#1badab}
+#aiClips .studioRange label{display:grid;gap:4px;flex:1;min-width:70px}
+#aiClips .studioRange input{width:100%}
+#aiClips .aiClipDrop{display:grid;place-content:center;min-height:110px;text-align:center;background:#2f3133;border:1px dashed #5a6064;border-radius:8px}
+#aiClips .aiClipDrop:hover{border-color:#1bd9d4}
+#aiClips #aiClipAnalyse{flex:1;min-height:38px;background:#1bccc4;color:#051516;font-weight:600}
+#aiClips #aiClipSort{width:auto}
+#aiClips #aiClipSource{color:#50ded9;overflow-wrap:anywhere}
+#aiClips #aiClipStatus[data-kind=error]{color:#ff9b87}
+#aiClips .aiClipPreview{background:#171819}
+#captionRows .captionLine36{display:grid;grid-template-columns:68px minmax(0,1fr);gap:6px;align-items:start}
+.captionLine36 button{font-variant-numeric:tabular-nums;font-size:11px;color:#42e1dc;background:#254040;padding:5px 3px}
+#captionStatus36:not(:empty){display:block;color:#54dbd4;line-height:1.5;padding:6px 0}
+@media(max-width:1000px){#aiClips .studioSetup{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:580px){#aiClips .studioSetup .aiClipGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#aiClips .studioSetup>.kickSearchPanel{padding:10px}}
+#soundTabs36{display:flex;gap:4px;flex-wrap:wrap}
+#soundTabs36 button{flex:auto;font-size:11px;padding:5px 7px;border:0;background:#333}
+#soundTabs36 button[aria-pressed=true],#sfxList button[aria-pressed=true]{background:#164043;color:#25e2d9}
+#sfxList .soundRow{padding:7px 0;grid-template-columns:minmax(0,1fr) 34px 48px}
+#sfxList .soundRow small{display:block;font-size:10.5px;line-height:15px;color:#a7acb1}
+#sfxList .soundRow button:last-child{color:#28dcd6}
