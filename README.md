@@ -71,4 +71,4 @@ NStudio runs a small server on your own computer (`localhost` only). Your videos
 
 ## Credits
 
-Made by **n1r0ntv**. Third-party components and media keep their own licences; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). NStudio is not affiliated with or endorsed by TikTok, Instagram, YouTube, Kick, Buffer or any game publisher.
+Made by **n1r0ntv**. **The code is public to read, but it is not free to reuse:** you can use NStudio for free (including for videos you earn money from), but you may not sell, copy, redistribute, modify or rebrand it. See [LICENSE](LICENSE). Third-party components and media keep their own licences; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). NStudio is not affiliated with or endorsed by TikTok, Instagram, YouTube, Kick, Buffer or any game publisher.
