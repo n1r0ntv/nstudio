@@ -37,3 +37,6 @@ Anton, Barlow and Lilita One are used under the SIL Open Font License 1.1. See `
 ## Trademarks
 
 Minecraft, GTA, Fortnite, Rocket League, EA SPORTS FC, TikTok, Instagram, YouTube, Kick, Twitch and Buffer are trademarks of their owners. NStudio names them only to describe compatibility. It is not affiliated with or endorsed by any of them.
+
+## Microsoft WebView2 SDK
+NStudio.exe shows the editor in its own window using the Microsoft Edge WebView2 runtime that ships with Windows 10/11. The SDK files in packaging/webview2 (Microsoft.Web.WebView2.Core.dll, Microsoft.Web.WebView2.WinForms.dll, WebView2Loader.dll; version 1.0.4402.50) are Copyright (C) Microsoft Corporation and redistributed under their BSD-style licence: packaging/webview2/LICENSE.txt.

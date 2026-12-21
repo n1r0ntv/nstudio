@@ -45,11 +45,12 @@ $w.Close()
 # --- Compile ---
 $refs = '/r:System.Windows.Forms.dll', '/r:System.Drawing.dll', '/r:System.IO.Compression.dll', '/r:System.IO.Compression.FileSystem.dll'
 $launcher = Join-Path $work 'NStudio.exe'
+$wv2 = Join-Path $PSScriptRoot 'webview2'  # Microsoft WebView2 SDK: NStudio's own app window
 $logo = Join-Path $work 'logo.png'
 Add-Type -AssemblyName System.Drawing
 $src = [Drawing.Image]::FromFile((Join-Path $root 'dist\nstudio-profile.png')); $bm = New-Object Drawing.Bitmap 512, 512
 $gr = [Drawing.Graphics]::FromImage($bm); $gr.InterpolationMode = 'HighQualityBicubic'; $gr.DrawImage($src, 0, 0, 512, 512); $bm.Save($logo, [Drawing.Imaging.ImageFormat]::Png); $gr.Dispose(); $bm.Dispose(); $src.Dispose()
-& $csc /nologo /optimize+ /target:winexe /platform:anycpu "/win32icon:$ico" $refs "/resource:$logo,logo.png" "/out:$launcher" (Join-Path $PSScriptRoot 'Launcher.cs') (Join-Path $PSScriptRoot 'WizardUi.cs')
+& $csc /nologo /optimize+ /target:winexe /platform:anycpu "/win32icon:$ico" $refs "/resource:$logo,logo.png" "/r:$wv2\Microsoft.Web.WebView2.Core.dll" "/r:$wv2\Microsoft.Web.WebView2.WinForms.dll" "/out:$launcher" (Join-Path $PSScriptRoot 'Launcher.cs') (Join-Path $PSScriptRoot 'WizardUi.cs')
 if ($LASTEXITCODE) { throw 'Launcher build failed.' }
 $setup = Join-Path $work 'setup-stub.exe'
 & $csc /nologo /optimize+ /target:winexe /platform:anycpu "/win32icon:$ico" $refs "/resource:$logo,logo.png" "/out:$setup" (Join-Path $PSScriptRoot 'Setup.cs') (Join-Path $PSScriptRoot 'WizardUi.cs')
@@ -69,6 +70,7 @@ try {
     [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $f.FullName, $rel, 'Optimal')
   }
   [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $launcher, 'NStudio.exe', 'Optimal')
+  foreach ($w in Get-ChildItem $wv2 -Recurse -File | Where-Object { $_.Extension -eq '.dll' }) { [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $w.FullName, $w.FullName.Substring($wv2.Length + 1).Replace('\', '/'), 'Optimal') }
 
   if (!$Lite) {
     # Everything NStudio needs, so it works straight away without downloads.

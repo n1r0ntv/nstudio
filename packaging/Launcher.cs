@@ -50,6 +50,7 @@ static class NStudioLauncher
             if (!created || ServerUp(DefaultUrl))
             {
                 // Already running: just open another editor window.
+                if (ShowRunningWindow()) return;
                 if (ServerUp(DefaultUrl))
                 {
                     OpenApp(DefaultUrl);
@@ -60,6 +61,24 @@ static class NStudioLauncher
             }
             Application.Run(new StartForm(root));
         }
+    }
+
+    [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+    [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int cmd);
+    // Another NStudio is already open in its own window: bring that window to the front.
+    static bool ShowRunningWindow()
+    {
+        int me = Process.GetCurrentProcess().Id;
+        foreach (var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(Application.ExecutablePath)))
+        {
+            try
+            {
+                if (p.Id == me || p.MainWindowHandle == IntPtr.Zero || !p.MainWindowTitle.StartsWith("NStudio")) continue;
+                ShowWindow(p.MainWindowHandle, 9); SetForegroundWindow(p.MainWindowHandle); return true;
+            }
+            catch { }
+        }
+        return false;
     }
 
     public static Icon AppIcon()
@@ -175,7 +194,18 @@ static class NStudioLauncher
             say("Removing NStudio from Installed apps...", 62);
             try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\NStudio", false); } catch { }
             say("Removing settings, saved account key and temporary files...", 74);
-            try { Directory.Delete(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NStudio"), true); } catch { }
+            // Settings and the account key go; the app window's data (your projects) only when asked.
+            string data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NStudio");
+            try
+            {
+                if (wipeProjects) Directory.Delete(data, true);
+                else if (Directory.Exists(data))
+                {
+                    foreach (var d in Directory.GetDirectories(data)) if (!string.Equals(Path.GetFileName(d), "WebView2", StringComparison.OrdinalIgnoreCase)) try { Directory.Delete(d, true); } catch { }
+                    foreach (var f in Directory.GetFiles(data)) try { File.Delete(f); } catch { }
+                }
+            }
+            catch { }
             string tmp = Path.GetTempPath();
             foreach (var pattern in new[] { "nstudio-*", "kick-direct-*", "kick-source-*" })
             {
@@ -398,6 +428,15 @@ class StartForm : Form
         if (NStudioLauncher.ServerUp(url))
         {
             opened = true;
+            if (AppForm.Available())
+            {
+                // The editor in NStudio's own window; closing it quits NStudio.
+                var app = new AppForm(url);
+                app.FormClosed += delegate { Quit(); };
+                app.Show();
+                Hide();
+                return;
+            }
             NStudioLauncher.OpenApp(url);
             tray.Visible = true;
             tray.ShowBalloonTip(4000, "NStudio is running", "Close this from the tray icon (Quit NStudio) when you are done.", ToolTipIcon.Info);
@@ -599,5 +638,79 @@ class UninstallForm : WizardForm
             BeginInvoke((MethodInvoker)delegate { removing = false; done = true; GoTo(2); });
         });
         t.IsBackground = true; t.Start();
+    }
+}
+
+// NStudio's own app window: the editor runs inside Microsoft WebView2 (built into Windows 10/11),
+// so people do not need Chrome and browser extensions never touch it.
+class AppForm : Form
+{
+    readonly Microsoft.Web.WebView2.WinForms.WebView2 web = new Microsoft.Web.WebView2.WinForms.WebView2();
+    readonly string url;
+    FormWindowState before = FormWindowState.Maximized;
+
+    public static string DataFolder { get { return Environment.GetEnvironmentVariable("NSTUDIO_WEBVIEW_DATA") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NStudio", "WebView2"); } }
+
+    public static bool Available()
+    {
+        try { return !string.IsNullOrEmpty(Microsoft.Web.WebView2.Core.CoreWebView2Environment.GetAvailableBrowserVersionString()); }
+        catch { return false; }
+    }
+
+    public AppForm(string url)
+    {
+        this.url = url;
+        Text = "NStudio v" + NStudioLauncher.Version + " \u00b7 " + NStudioLauncher.Credit;
+        Icon = NStudioLauncher.AppIcon();
+        BackColor = Color.FromArgb(9, 11, 15);
+        StartPosition = FormStartPosition.CenterScreen;
+        var area = Screen.PrimaryScreen.WorkingArea;
+        Size = new Size(Math.Min(1500, area.Width), Math.Min(940, area.Height));
+        MinimumSize = new Size(1000, 640);
+        WindowState = FormWindowState.Maximized;
+        web.Dock = DockStyle.Fill; web.DefaultBackgroundColor = BackColor;
+        Controls.Add(web);
+        Load += async delegate
+        {
+            try
+            {
+                var env = await Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateAsync(null, DataFolder);
+                await web.EnsureCoreWebView2Async(env);
+                var core = web.CoreWebView2;
+                core.Settings.IsStatusBarEnabled = false;
+                core.Settings.AreDevToolsEnabled = false;
+                core.Settings.IsZoomControlEnabled = false;
+                // Links to other sites (Ko-fi, Watch source, Kick...) open in the person's normal browser.
+                core.NewWindowRequested += (s, e) => { if (!IsOwn(e.Uri)) { e.Handled = true; OpenOutside(e.Uri); } };
+                core.NavigationStarting += (s, e) =>
+                {
+                    if (IsOwn(e.Uri) || e.Uri.StartsWith("blob:") || e.Uri.StartsWith("data:") || e.Uri.StartsWith("about:")) return;
+                    e.Cancel = true; OpenOutside(e.Uri);
+                };
+                core.DocumentTitleChanged += delegate { var title = core.DocumentTitle; if (!string.IsNullOrEmpty(title) && !title.StartsWith("http") && !title.StartsWith("localhost")) Text = title; };
+                core.ContainsFullScreenElementChanged += delegate
+                {
+                    if (core.ContainsFullScreenElement) { before = WindowState; FormBorderStyle = FormBorderStyle.None; WindowState = FormWindowState.Normal; WindowState = FormWindowState.Maximized; }
+                    else { FormBorderStyle = FormBorderStyle.Sizable; WindowState = before; }
+                };
+                core.Navigate(url);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(this, "NStudio's window could not start (" + ex.Message + "). Opening it in your browser instead.", "NStudio", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                NStudioLauncher.OpenApp(url);
+            }
+        };
+    }
+
+    static bool IsOwn(string uri)
+    {
+        return uri.StartsWith("http://localhost:", StringComparison.OrdinalIgnoreCase) || uri.StartsWith("http://127.0.0.1:", StringComparison.OrdinalIgnoreCase);
+    }
+
+    static void OpenOutside(string uri)
+    {
+        if (!(uri.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || uri.StartsWith("http://", StringComparison.OrdinalIgnoreCase))) return;
+        try { Process.Start(uri); } catch { }
     }
 }
