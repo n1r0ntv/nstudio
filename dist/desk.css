@@ -431,3 +431,6 @@ main[data-page="quality"]:not(.foldR) #tools{width:560px}
 }
 /* v1.0: Back up or move projects (backup.js) */
 #backup37{display:flex;flex-direction:column;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--stroke-2,#343a45)}#backup37 small{color:var(--text-2,#aab3bd);line-height:1.4}#backup37 .row{display:flex;gap:8px;flex-wrap:wrap}#backup37 .row button{flex:1;min-width:140px}
+
+/* v1.0: Buffer connect steps */
+.bufferSteps37{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid var(--stroke-2,#343a45);border-radius:10px;background:var(--surface-2,#1d2026);margin-bottom:10px}.bufferSteps37 ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px}.bufferSteps37 li{line-height:1.45}.bufferSteps37 li>span{display:block;color:var(--text-2,#c3ccd5)}.bufferSteps37 .stepLink37{display:inline-block;margin-top:5px;padding:5px 10px;border-radius:7px;border:1px solid var(--stroke-2,#343a45);color:var(--text,#e9eef3);text-decoration:none;font-size:12.5px}.bufferSteps37 .primaryLink37{background:var(--blue-2,#51e6d2);color:#04191b;border-color:transparent;font-weight:600}.bufferSteps37 small{color:var(--text-2,#aab3bd)}
