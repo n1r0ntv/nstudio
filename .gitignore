@@ -10,3 +10,6 @@ rea/
 _backup*/
 *.zip
 release/
+
+# Private notes for whoever continues development (kept on the dev PC, not published)
+NSTUDIO-HANDOFF.txt

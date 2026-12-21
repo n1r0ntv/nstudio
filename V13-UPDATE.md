@@ -1,9 +1,0 @@
-# NStudio v13 — Background, editor and publishing fixes
-
-- Background-only blur per track, with sharp foreground and shared preview/export renderer. Zoom down to 10%, true footage bounds, empty-space deselection, centre alignment guides and snapping.
-- Bounded Windows importer requests; distinct setup and download stages, downloader process timeout and disconnect detection. Source availability is not guaranteed.
-- Offline 4,687-entry emoji library (not every current Unicode sequence), 4 extra caption presets, adjustable caption accent and headline colours, transcript/title-based text suggestions (not visual AI), Auto Edit summary for actual proposed zoom/sound accents.
-- One description including hashtags, inline Tab completion, common platform/clip-topic suggestions (not live trend data), copy # and optional attribution insertion. Include required source credits before posting.
-- Buffer setup hidden on verified connection; direct API key page; existing Windows encrypted credential storage preserved; remember setting controls storage, not token expiration. Publish now by default or Schedule using automatic publishing. New Buffer drafts removed. Native TikTok draft option disabled: separate approved TikTok upload authorization required; official draft API delivers to TikTok Inbox, not the local Drafts folder. Existing static Web site cannot perform authenticated Buffer posting without secure backend; manual sharing remains.
-
-Verification: browser smoke tests both editions (all scripts, emoji, suggestions, caption painting, inline hashtags, publishing defaults, unchanged foreground pixels and changed background pixels, empty-space deselection and centre snap); mocked gameplay placement both; PC Python suite 18 pass, 1 Windows-specific skip. No real social post, Windows device, iPhone, external FC27 download or complete MP4 encode verified.

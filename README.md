@@ -66,9 +66,8 @@ NStudio runs a small server on your own computer (`localhost` only). Your videos
 
 - The editor is plain HTML/JS in `dist/` (no build step). The local server is `local_server.py`.
 - Tests: `python -m unittest discover -s tests -p "test_*.py"` and the Node checks in `tests/run-tests.bat`.
-- Release a new version: `powershell -ExecutionPolicy Bypass -File packaging\publish-update.ps1 -Version 1.1 -Notes "What changed"`. It pushes the source to this private repo and a protected build (scrambled JavaScript, compiled Python) to the public `n1r0ntv/nstudio-releases` repo, which installed copies update from.
+- Release a new version: `powershell -ExecutionPolicy Bypass -File packaging\publish-update.ps1 -Version 1.1 -Notes "What changed"`. It pushes to this repo; installed copies update from it. The installer (`NStudio-Setup.exe`) goes on the Releases page.
 - Build the installer: `powershell -ExecutionPolicy Bypass -File packaging\build-installer.ps1` (writes `release\NStudio-Setup.exe`).
-- Full development notes and history: `NSTUDIO-HANDOFF.txt`.
 
 ## Credits
 

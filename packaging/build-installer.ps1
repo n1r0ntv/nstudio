@@ -55,8 +55,7 @@ $setup = Join-Path $work 'setup-stub.exe'
 & $csc /nologo /optimize+ /target:winexe /platform:anycpu "/win32icon:$ico" $refs "/resource:$logo,logo.png" "/out:$setup" (Join-Path $PSScriptRoot 'Setup.cs') (Join-Path $PSScriptRoot 'WizardUi.cs')
 if ($LASTEXITCODE) { throw 'Setup build failed.' }
 
-# --- Protected app files (release\app): scrambled JavaScript + compiled Python engine ---
-# Also what packaging\publish-release.ps1 pushes to the public nstudio-releases repo for auto-update.
+# --- App files (release\app): the same open-source files as the repo ---
 & (Join-Path $PSScriptRoot 'make-app.ps1') -Lite:$Lite
 $app = Join-Path $out 'app'
 

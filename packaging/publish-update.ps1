@@ -1,9 +1,7 @@
 # Publish a new NStudio version so every installed copy auto-updates.
 #   powershell -ExecutionPolicy Bypass -File packaging\publish-update.ps1 -Version 1.1 -Notes "Faster timeline"
-# 1. Bumps dist\version.json and pushes the readable source to the PRIVATE repo (n1r0ntv/nstudio).
-# 2. Builds the protected app files (packaging\make-app.ps1) and pushes them to the PUBLIC
-#    repo n1r0ntv/nstudio-releases, which installed copies download updates from.
-#    The public repo only ever holds scrambled JavaScript and compiled Python.
+# Bumps dist\version.json and pushes to n1r0ntv/nstudio, the one NStudio repo.
+# Installed copies read dist/version.json from it and download the new files.
 param(
   [Parameter(Mandatory = $true)][string]$Version,
   [string]$Notes = ''
@@ -23,16 +21,6 @@ $utf8 = New-Object Text.UTF8Encoding $false
 & $git add -A
 & $git commit -m "NStudio v$Version" -m $Notes
 & $git push origin main
-if ($LASTEXITCODE) { throw 'Pushing the private source repo failed.' }
+if ($LASTEXITCODE) { throw 'Pushing to GitHub failed.' }
 
-& (Join-Path $PSScriptRoot 'make-app.ps1')
-$app = Join-Path $root 'release\app'
-if (-not (Test-Path (Join-Path $app '.git'))) {
-  & $git -C $app init -q -b main
-  & $git -C $app remote add origin https://github.com/n1r0ntv/nstudio-releases.git
-}
-& $git -C $app add -A
-& $git -C $app commit -q -m "NStudio v$Version" -m $Notes
-& $git -C $app push -u origin main
-if ($LASTEXITCODE) { throw 'Pushing the public releases repo failed.' }
 Write-Host "Published NStudio v$Version. Installed copies update the next time they start."

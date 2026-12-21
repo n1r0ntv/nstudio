@@ -1,2 +1,0 @@
-# NStudio v20 — Preview pinch zoom
-Use two fingers on the visible main or secondary video to scale that video, not the page. One-finger positioning, desktop wheel zoom and manual sliders remain. Each main split retains its own zoom. Pinch is restricted to the editing canvas, not full-screen playback. Main segment pinch changes use one undo snapshot per gesture. Secondary zoom follows the existing secondary transform behavior.
