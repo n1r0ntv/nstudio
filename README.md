@@ -5,7 +5,7 @@
 <h1 align="center">NStudio</h1>
 <p align="center"><b>v1.0 · MADE BY n1r0ntv</b></p>
 <p align="center"><i>Made by a Clipper for a Clipper.</i></p>
-<p align="center">A free desktop video editor for streamers and short-form creators.<br>Everything runs on your own PC: nothing is uploaded unless you choose to publish.</p>
+<p align="center">A free desktop video editor made for clippers, mainly Kick clippers.<br>Turn stream clips into Shorts, TikToks, Reels and X posts in minutes.<br>Everything runs on your own PC: nothing is uploaded unless you choose to publish.</p>
 
 ---
 

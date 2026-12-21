@@ -16,7 +16,7 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("NStudio")]
-[assembly: System.Reflection.AssemblyDescription("NStudio, the free video editor for clippers")]
+[assembly: System.Reflection.AssemblyDescription("NStudio, the free video editor for Kick clippers")]
 [assembly: System.Reflection.AssemblyCompany("n1r0ntv")]
 [assembly: System.Reflection.AssemblyProduct("NStudio")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 n1r0ntv")]
