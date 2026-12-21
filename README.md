@@ -5,6 +5,7 @@
 <h1 align="center">NStudio</h1>
 <p align="center"><b>v1.0 · MADE BY n1r0ntv</b></p>
 <p align="center"><i>Made by a Clipper for a Clipper.</i></p>
+<p align="center"><a href="https://discord.gg/N8Xb7F5Gm3"><b>Join the NStudio Discord</b></a> · suggestions, bug reports and help</p>
 <p align="center">A free desktop video editor made for clippers, mainly Kick clippers.<br>Turn stream clips into Shorts, TikToks, Reels and X posts in minutes.<br>Everything runs on your own PC: nothing is uploaded unless you choose to publish.</p>
 
 ---
@@ -57,6 +58,10 @@ To turn automatic updates off, set the environment variable `NSTUDIO_NO_UPDATE=1
 | Zoom timeline | Ctrl+wheel, Ctrl+= / Ctrl+- / Ctrl+0 |
 
 All shortcuts can be changed in the editor under **Shortcuts**.
+
+## Suggestions and bug reports
+
+Join the **[NStudio Discord](https://discord.gg/N8Xb7F5Gm3)** to suggest features, report bugs and get help. Inside the app, the **REPORT A BUG** button at the top opens the same server.
 
 ## Privacy
 

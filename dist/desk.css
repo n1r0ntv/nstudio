@@ -434,3 +434,7 @@ main[data-page="quality"]:not(.foldR) #tools{width:560px}
 
 /* v1.0: Buffer connect steps */
 .bufferSteps37{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid var(--stroke-2,#343a45);border-radius:10px;background:var(--surface-2,#1d2026);margin-bottom:10px}.bufferSteps37 ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px}.bufferSteps37 li{line-height:1.45}.bufferSteps37 li>span{display:block;color:var(--text-2,#c3ccd5)}.bufferSteps37 .stepLink37{display:inline-block;margin-top:5px;padding:5px 10px;border-radius:7px;border:1px solid var(--stroke-2,#343a45);color:var(--text,#e9eef3);text-decoration:none;font-size:12.5px}.bufferSteps37 .primaryLink37{background:var(--blue-2,#51e6d2);color:#04191b;border-color:transparent;font-weight:600}.bufferSteps37 small{color:var(--text-2,#aab3bd)}
+
+/* v1.0: Report a bug (opens the NStudio Discord) */
+.reportBug37{display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:7px;border:1px solid rgba(255,90,90,.45);color:#ff8a8a;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-decoration:none;white-space:nowrap}.reportBug37:hover{background:rgba(255,90,90,.12);color:#ffb0b0}
+@media (max-width:1199px){.reportBug37{padding:0 8px;font-size:10.5px}}
