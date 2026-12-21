@@ -70,4 +70,4 @@ NStudio runs a small server on your own computer (`localhost` only). Your videos
 
 ## Credits
 
-Made by **n1r0ntv**. Third-party components and media keep their own licences; see the `*-license.txt` files and `CREDITS.txt` / `credits.json` in `dist/`.
+Made by **n1r0ntv**. Third-party components and media keep their own licences; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). NStudio is not affiliated with or endorsed by TikTok, Instagram, YouTube, Kick, Buffer or any game publisher.
