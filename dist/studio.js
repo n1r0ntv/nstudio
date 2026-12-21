@@ -428,11 +428,11 @@ async function quick(action) {
   try {
     if (action === "save") {
       if (!media[1]?.play) return showStatus("Add a bottom video first.");
-      if ((await db("count", k)) && !confirm("Replace " + label + "?")) return;
+      if ((await db("count", k)) && !await nConfirm("Replace " + label + "?")) return;
       await db("put", k, {file:media[1].file, silent:secondarySilent, credit:secondaryCredit});
       info.textContent = label + " saved.";
     }
-    if (action === "clear" && confirm("Clear " + label + "?")) {
+    if (action === "clear" && await nConfirm("Clear " + label + "?")) {
       await db("delete", k);
       info.textContent = "Slot cleared.";
     }
@@ -486,7 +486,7 @@ $("saveProject").onclick = async () => {
   const task = taskProgress.begin(name, "Saving project and media…");
   try {
     const k = "project/" + name;
-    if ((await db("count", k)) && !confirm("Replace this project?")) return;
+    if ((await db("count", k)) && !await nConfirm("Replace this project?")) return;
     await db("put", k, projectSnapshot());
     await listProjects();
     $("projectsList").value = k;
@@ -500,7 +500,7 @@ $("saveProject").onclick = async () => {
 $("deleteProject").onclick = async () => {
   if (projectOperation || busy) return;
   const k = $("projectsList").value;
-  if (k && confirm("Delete the saved project?")) {
+  if (k && await nConfirm("Delete the saved project?")) {
     projectOperation = true;
     try { await db("delete", k); if (currentSavedProject === k) currentSavedProject = null; await listProjects(); }
     catch { showStatus("Could not delete project."); }
@@ -515,7 +515,7 @@ async function openSavedProject(k) {
   if(projectOperation || busy) return;
   if (
     !k ||
-    (media[0] && !confirm("Replace your current edit with the saved project?"))
+    (media[0] && !await nConfirm("Replace your current edit with the saved project?"))
   )
     return;
   projectOperation = true;
@@ -575,8 +575,8 @@ async function openSavedProject(k) {
     showStatus("Could not reopen this project.");
   } finally { task.end(); projectOperation = false; }
 };
-$("newProject").onclick = () => {
-  if (!projectOperation && !busy && confirm("Clear unsaved changes and start again?")) location.reload();
+$("newProject").onclick = async () => {
+  if (!projectOperation && !busy && await nConfirm("Clear unsaved changes and start again?")) location.reload();
 };
 function postText(){return [$('site').value==='YouTube'?$('title').value.trim()||(typeof autoShortTitle==='function'?autoShortTitle():''):'',$('desc').value.trim()].filter(Boolean).join('\n\n');}
 function updatePost() {

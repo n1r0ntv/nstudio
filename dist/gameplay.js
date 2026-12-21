@@ -5,7 +5,7 @@ const gameplayCatalog = [{"game": "Minecraft", "id": "BXUA2FncVPI_00", "title": 
 async function localImportFetch(url, options, allowSetup=true, activity=null){
   let r=await fetch(url,options);
   if(r.status!==428)return r;
-  if(!allowSetup || !confirm('Install the free media importer from PyPI (yt-dlp and FFmpeg if needed)? This one-time setup enables supported Kick and YouTube clips. No administrator access is required.'))throw Error('Importer not installed. Select a clip or press Refresh to enable it.');
+  if(!allowSetup || !await nConfirm('Install the free media importer from PyPI (yt-dlp and FFmpeg if needed)? This one-time setup enables supported Kick and YouTube clips. No administrator access is required.'))throw Error('Importer not installed. Select a clip or press Refresh to enable it.');
   if(typeof showStatus==='function')showStatus('Preparing media importer… First setup may take a few minutes.');
   activity?.update('Installing media tools (one-time setup)…');
   const setup=await fetch('/api/importer/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({consent:true}),signal:options.signal});
@@ -160,8 +160,8 @@ async function getGameplay(entry,preview=false,reviewed=null,sourceOptions={}) {
   if (!reviewed&&!sourceOptions.url&&!playableGame(entry))return configureGameSource(entry,preview,target);
   let consent=false;
   try{consent=!!localStorage.getItem("nstudio-youtube-consent-v1")}catch{}
-  if (!reviewed && !sourceOptions.approved && entry.checkPermission && !confirm("This creator's terms are unverified. Have you checked the source and confirmed permission to download and edit this specific video?"))return;
-  if(entry.youtube && !reviewed && !sourceOptions.approved && !consent && !entry.checkPermission){if(!confirm("Only use footage you are authorised to download and edit. Continue?"))return;try{localStorage.setItem("nstudio-youtube-consent-v1","1")}catch{}}
+  if (!reviewed && !sourceOptions.approved && entry.checkPermission && !await nConfirm("This creator's terms are unverified. Have you checked the source and confirmed permission to download and edit this specific video?"))return;
+  if(entry.youtube && !reviewed && !sourceOptions.approved && !consent && !entry.checkPermission){if(!await nConfirm("Only use footage you are authorised to download and edit. Continue?"))return;try{localStorage.setItem("nstudio-youtube-consent-v1","1")}catch{}}
   const snapshot=libraryImportSnapshot(), info = $("gameStatus");
   gameLoading = true; renderGameplay();
   info.textContent = "Loading " + entry.title + "…" + (entry.youtube?" First use may take longer.":"");

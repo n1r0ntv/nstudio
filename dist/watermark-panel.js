@@ -66,7 +66,7 @@
   const presetRow = el("div", "row wmPresetRow");
   const saveName = el("input"); saveName.type = "text"; saveName.id = "wmSaveName"; saveName.placeholder = "Preset name"; saveName.maxLength = 40;
   const saveBtn = btn("wmSavePreset", "Save as preset", () => { const p = wm.savePreset(saveName.value.trim() || "My preset"); saveName.value = ""; rebuildPresets(); sync(); showStatus('Saved preset "' + p.name + '".'); });
-  const delBtn = btn("wmDeletePreset", "Delete preset", () => { const p = wm.findPreset(wm.state.presetId); if (!p.user) return showStatus("Built-in presets cannot be deleted."); if (!confirm('Delete preset "' + p.name + '"?')) return; wm.deletePreset(p.id); rebuildPresets(); sync(); showStatus("Preset deleted."); }, "quietButton");
+  const delBtn = btn("wmDeletePreset", "Delete preset", async () => { const p = wm.findPreset(wm.state.presetId); if (!p.user) return showStatus("Built-in presets cannot be deleted."); if (!await nConfirm('Delete preset "' + p.name + '"?')) return; wm.deletePreset(p.id); rebuildPresets(); sync(); showStatus("Preset deleted."); }, "quietButton");
   const restoreBtn = btn("wmRestoreV3", "Restore N1R0NTV V3", () => { wm.restoreV3(); rebuildPresets(); sync(); touch(); showStatus("Watermark reset to N1R0NTV V3."); }, "quietButton");
   presetRow.append(saveName, saveBtn, delBtn, restoreBtn);
 

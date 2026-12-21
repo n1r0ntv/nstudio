@@ -271,7 +271,7 @@ porra caralho caralhos foda foder fodido fodida fodidos fodidas fodendo merda me
       return captionStatus("Save your caption edits before generating new captions.");
     if (
       $("cues").value.trim() &&
-      !confirm("Replace the existing timed captions?")
+      !await nConfirm("Replace the existing timed captions?")
     )
       return;
     const original = $("cues").value;
@@ -558,7 +558,7 @@ draw = function(){ captionDraw(); refreshCaptionRows(); };
 $("captionRows").oninput = () => {
   $("captionEditStatus").textContent = "Unsaved text changes";
 };
-$("saveCaptionRows").onclick = () => {
+$("saveCaptionRows").onclick = async () => {
   if (busy) return;
   const rows = [...$("captionRows").querySelectorAll("textarea")];
   if ($("cues").value.split("\n").filter(s=>s.trim()).length !== rows.length)
@@ -567,7 +567,7 @@ $("saveCaptionRows").onclick = () => {
     const text = r.value.trim().replace(/\s+/g, " ");
     return text ? [r.dataset.start,r.dataset.end,text].join(" ") : "";
   });
-  if (next.some(line => !line) && !confirm("Remove empty caption lines?")) return;
+  if (next.some(line => !line) && !await nConfirm("Remove empty caption lines?")) return;
   rows.forEach((r,i) => captionEngine.correct(r.dataset.row, next[i]));
   const scroll = $("captionRows").scrollTop;
   $("cues").value = next.filter(Boolean).join("\n");

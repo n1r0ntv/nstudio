@@ -107,7 +107,7 @@ for(const id of Object.keys(pages)){
   row.className="panelHeading"; heading.before(row);row.append(heading);resetButton.textContent="Reset";resetButton.className="sectionReset";resetButton.id="reset_"+id;resetButton.title="Reset "+pages[id][0].toLowerCase()+" settings";resetButton.onclick=()=>resetSection(id);row.append(resetButton);
 }
 $("resetAll").onclick=()=>{
-  if(busy||!confirm("Reset all editing settings? Your media, headline, caption text and saved projects will be kept."))return;
+  if(busy)return; // v1.0: no popup, resets straight away (media, text and projects are kept)
   for(const id of Object.keys(pages))if(!["projects","streamers","bufferSettings"].includes(id))resetSection(id,true);
   setSafeGuide(false);$("clean").checked=false;
   for(const n of [0,1]){views[n]=[.5,.5,1];$("mute"+n).checked=!!n;$("vol"+n).value=100;}
@@ -191,7 +191,7 @@ renameField.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();commitProjectRe
 renameField.onblur=commitProjectRename;
 $("projectName").addEventListener("input",()=>{$("workspaceName").textContent=$("projectName").value.trim()||"Untitled project";});
 // Reusable, non-destructive text clearing controls.
-for(const [page,id,label] of [["headline","text","Clear headline"],["words","cues","Clear captions"]]){const b=document.createElement("button");b.textContent=label;b.className="quietButton";b.onclick=()=>{if($(id).value&&!confirm(label+"?"))return;$(id).value="";if(id==="cues")captionEngine.restore();clearFinished();draw();};$(page).append(b);}
+for(const [page,id,label] of [["headline","text","Clear headline"],["words","cues","Clear captions"]]){const b=document.createElement("button");b.textContent=label;b.className="quietButton";b.onclick=async()=>{if($(id).value&&!await nConfirm(label+"?"))return;$(id).value="";if(id==="cues")captionEngine.restore();clearFinished();draw();};$(page).append(b);}
 selectLayer(0);draw();
 
 // Safe-area controls are purely preview state, never passed into the export renderer.
@@ -251,5 +251,5 @@ $("trimReset").onclick=()=>{if(!busy&&validTrim()){
  }
  trimPast.push(current);trimFuture=[];restoreTrim({...current,a:"0",b:"",cues:rows.join("\n"),words});showStatus("Full video restored. Trimmed-out caption text can be recovered with Undo.");
 }};
-$("timelineRemove").onclick=()=>{if(!busy&&media[1]&&confirm("Remove the secondary video from this edit?")){$("remove").click();trimRefresh();}};
+$("timelineRemove").onclick=async()=>{if(!busy&&media[1]&&await nConfirm("Remove the secondary video from this edit?")){$("remove").click();trimRefresh();}};
 const timelineWithPlayhead=updateTimeline;updateTimeline=function(){timelineWithPlayhead();trimRefresh();};trimRefresh();

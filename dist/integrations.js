@@ -461,7 +461,7 @@ $("kickMore").onclick = () => {
 $("kickRefresh").onclick = () => restartKickFeed(true);
 $("kickUpdateImporter").onclick = async () => {
   if (kickBusy || kickFeedBusy) return;
-  if (!confirm("Install or update the free media importer (yt-dlp and FFmpeg if needed) from PyPI? This is a one-time setup on this PC.")) return;
+  if (!await nConfirm("Install or update the free media importer (yt-dlp and FFmpeg if needed) from PyPI? This is a one-time setup on this PC.")) return;
   kickFeedBusy = true;
   $("kickUpdateImporter").disabled = true;
   $("kickStatus").textContent = "Updating media importer… This can take a few minutes on first setup.";
@@ -752,7 +752,7 @@ $("bufferConnect").onclick = async () => {
 $("bufferDisconnect").onclick = async () => {
   if (bufferBusy || bufferListBusy) return;
   if (
-    !confirm(
+    !await nConfirm(
       "Disconnect Buffer and remove the saved API key from this PC? Scheduled posts already in Buffer will not be cancelled.",
     )
   )
@@ -914,7 +914,7 @@ $("bufferSend").onclick = async () => {
     )
     .join("\n\n");
   if (
-    !confirm(
+    !await nConfirm(
       $("bufferSend").textContent +
         " — " +
         file.name +
@@ -1092,7 +1092,7 @@ function renderBufferPost(post, channel) {
         dueAt = d.toISOString();
       }
       if (
-        !confirm(
+        !await nConfirm(
           "Apply " +
             mode.options[mode.selectedIndex].text +
             " to this " +
@@ -1124,7 +1124,7 @@ function renderBufferPost(post, channel) {
       }
     };
     const cancel=document.createElement("button");cancel.type="button";cancel.textContent="Cancel scheduled post";
-    cancel.onclick=async()=>{if(bufferBusy||bufferListBusy||!confirm("Cancel this scheduled post in Buffer? It will not be published."))return;bufferListBusy=true;cancel.disabled=true;try{await(await extPost("/api/buffer/cancel",{channel,id:post.id})).json();card.remove();$("bufferManageStatus").textContent="Scheduled post cancelled.";}catch(e){$("bufferManageStatus").textContent=e.message;}finally{bufferListBusy=false;cancel.disabled=false;}};
+    cancel.onclick=async()=>{if(bufferBusy||bufferListBusy||!await nConfirm("Cancel this scheduled post in Buffer? It will not be published."))return;bufferListBusy=true;cancel.disabled=true;try{await(await extPost("/api/buffer/cancel",{channel,id:post.id})).json();card.remove();$("bufferManageStatus").textContent="Scheduled post cancelled.";}catch(e){$("bufferManageStatus").textContent=e.message;}finally{bufferListBusy=false;cancel.disabled=false;}};
     card.append(mode, date, save, cancel);
   }
   return card;

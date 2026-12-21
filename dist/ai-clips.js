@@ -263,7 +263,7 @@
   async function clearHistory() {
     if (state.busy || state.batch) return;
     const n = knownSources.length;
-    if (!confirm("Delete history? This removes every imported video (" + n + ") and all their clips from this PC. The original files you imported are not touched. This cannot be undone.")) return;
+    if (!await nConfirm("Delete history? This removes every imported video (" + n + ") and all their clips from this PC. The original files you imported are not touched. This cannot be undone.")) return;
     clearHistoryButton.disabled = true;
     try {
       await post("/api/longform/delete", { all: true });
@@ -277,7 +277,7 @@
 
   async function installTools() {
     if (state.busy) return;
-    if (!confirm("Install the free local AI tools now? This downloads about 100 MB of open-source packages from PyPI into the NStudio folder only. No administrator access, no account, no uploads.")) return;
+    if (!await nConfirm("Install the free local AI tools now? This downloads about 100 MB of open-source packages from PyPI into the NStudio folder only. No administrator access, no account, no uploads.")) return;
     installButton.disabled = true;
     const task = taskProgress.begin("AI tools", "Installing free AI tools… this can take a few minutes.");
     try {
@@ -318,7 +318,7 @@
     if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||(sectionOnly.checked&&end<=start))
       return say("Enter the start and end times before importing a section.","error");
     if (!/^https:\/\//i.test(url)) return say("Paste an https video link.", "error");
-    if (!confirm("Confirm that you may download and edit this video. The download runs on this PC through the free yt-dlp importer.")) return;
+    if (!await nConfirm("Confirm that you may download and edit this video. The download runs on this PC through the free yt-dlp importer.")) return;
     const serial = ++state.serial;
     setBusy(true, "Starting download…");
     const controller = new AbortController();
@@ -408,7 +408,7 @@
   async function removeSource() {
     if (!state.source || state.busy || state.batch) return;
     if (state.job && state.result === null) return say("Wait for the analysis to finish or cancel it first.", "error");
-    if (!confirm("Remove this source video and its clips from the NStudio folder? The original file you imported is not touched.")) return;
+    if (!await nConfirm("Remove this source video and its clips from the NStudio folder? The original file you imported is not touched.")) return;
     try {
       await post("/api/longform/delete", { source: state.source.id });
       state.source = null; state.result = null; state.job = null; state.selected.clear(); state.files = [];
@@ -666,7 +666,7 @@
   async function exportSelected() {
     const clips = (state.clips || []).filter((c) => state.selected.has(c.id));
     if (!clips.length) return showStatus("Tick the clips to export.");
-    if (!confirm("Export " + clips.length + " clip" + (clips.length === 1 ? "" : "s") + " with the current export settings (Export > Export)? Each clip becomes its own MP4. Keep this tab open.")) return;
+    if (!await nConfirm("Export " + clips.length + " clip" + (clips.length === 1 ? "" : "s") + " with the current export settings (Export > Export)? Each clip becomes its own MP4. Keep this tab open.")) return;
     exportClips(clips);
   }
 
