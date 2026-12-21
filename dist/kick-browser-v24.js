@@ -48,7 +48,7 @@ async function watchKickInStudio(url,title){
 (() => {
  const main=document.querySelector('main'),section=$('streamers'),cards=$('kickCards'),search=$('kickClipSearch');let wide=true;
  const header=kickElement('div','kickBrowserHeader');header.append(kickElement('strong','','Clips'),kickAction('Back to editor',()=>tab('frame')));const toggle=kickAction('Compact view',()=>{wide=!wide;sync();});toggle.id='kickBrowserToggle';header.append(toggle);section.prepend(header);
- function sync(){const active=!section.hidden;main.classList.toggle('kickBrowsing',active&&wide);toggle.textContent=wide?'Compact view':'Expand browser';toggle.setAttribute('aria-pressed',String(wide));if(active&&wide)main.classList.remove('inspectorClosed');}
+ function sync(){const active=!section.hidden;main.classList.toggle('kickBrowsing',active&&wide);toggle.textContent=wide?'Compact view':'Expand clips';toggle.setAttribute('aria-pressed',String(wide));if(active&&wide)main.classList.remove('inspectorClosed');}
  new MutationObserver(sync).observe(section,{attributes:true,attributeFilter:['hidden']});sync();
  const filter=()=>{const query=search.value.trim().toLowerCase();let count=0;for(const c of cards.children){const visible=!query||c.dataset.search?.toLowerCase().includes(query);c.hidden=!visible;if(visible)count++;}$('kickSearchCount').textContent=query?`${count} of ${cards.children.length} loaded clips · load more to search further`:'';};
  search.addEventListener('input',filter);$('kickSlug').addEventListener('input',()=>{search.value='';filter();});new MutationObserver(filter).observe(cards,{childList:true});filter();

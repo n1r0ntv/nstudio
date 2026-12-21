@@ -232,7 +232,7 @@ function renderShortcuts() {
 function changeShortcut(id, key) {
   if (!validShortcut(key)) {
     shortcutMessage(
-      "That key is reserved by the browser or is not supported. Choose another.",
+      "That key is reserved by Windows or NStudio, or is not supported. Choose another.",
     );
     return false;
   }
@@ -250,7 +250,7 @@ function changeShortcut(id, key) {
   shortcutMessage(
     saved
       ? "Shortcut saved."
-      : "Changed for this session only: browser storage unavailable.",
+      : "Changed for this session only: NStudio storage unavailable.",
   );
   return true;
 }

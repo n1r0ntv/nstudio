@@ -116,7 +116,7 @@
               </div>
               <small
                 >For Kick pages, save the clip to Photos or Files first. Direct
-                links must allow browser access.</small
+                links must be public.</small
               >
             </details>
             <div id="second">
@@ -375,7 +375,7 @@
             </div>
             <label
               >Caption audio<select id="captionSource"><option value="mix">Timeline mix · as exported</option><option value="main">Original main audio · ignore mute</option></select></label>
-            <label>Speech engine<select id="captionBackend"><option value="local">On this PC · AI Studio</option><option value="browser">Browser · Whisper</option></select></label>
+            <label>Speech engine<select id="captionBackend"><option value="local">On this PC · AI Studio</option><option value="browser">Inside NStudio · Whisper</option></select></label>
             <label>Speech accuracy<select id="accuracy">
                 <option value="tiny" selected>Fast · Tiny</option>
                 <option value="base">Detailed · Base</option><option value="small">Higher accuracy · Small (slower)</option>
@@ -556,7 +556,7 @@
 
 <div class="kickFilters"><label>Filter by:<select id="kickPeriod"><option value="all">All time</option><option value="day">Last 24 hours</option><option value="week">Last 7 days</option><option value="month">Last 30 days</option></select></label><label>Sort by:<select id="kickSort"><option value="date">Most Recent</option><option value="view">Most viewed</option></select></label></div><div class="row"><button class="primary" id="kickRefresh">Refresh clips</button><a id="kickOpen" href="https://kick.com/clavicular/clips" target="_blank" rel="noopener noreferrer">Open on Kick</a></div>
 <label><input type="checkbox" id="kickAuto"> Refresh every 3 minutes</label><small id="kickStatus" role="status"></small><small id="kickImportStatus" role="status" aria-live="polite"></small><div class="kickResultSearch"><label for="kickClipSearch">Search loaded clips</label><input id="kickClipSearch" type="search" placeholder="Search clip titles…" autocomplete="off"><small id="kickSearchCount" role="status"></small></div><div id="kickCards"></div><button id="kickMore" hidden>Load more clips</button>
-<label>Or paste a Kick clip link<input id="kickLink" type="url" placeholder="https://kick.com/…/clips/…"></label><button id="kickImport">Edit clip</button><details><summary>Importer troubleshooting</summary><button id="kickUpdateImporter" type="button">Update media importer</button><small>Updates yt-dlp and installs FFmpeg if needed. If setup fails, close NStudio and run START-NSTUDIO.bat in the extracted folder. Internet, consent and Python 3.11+ required for current yt-dlp.</small></details><small>Only download, edit and republish clips you have permission to use. The Windows launcher checks and prepares the importer automatically. Hosted browsers cannot install Windows tools.</small>
+<label>Or paste a Kick clip link<input id="kickLink" type="url" placeholder="https://kick.com/…/clips/…"></label><button id="kickImport">Edit clip</button><details><summary>Importer troubleshooting</summary><button id="kickUpdateImporter" type="button">Update media importer</button><small>Updates yt-dlp and installs FFmpeg if needed. If setup fails, close NStudio and run START-NSTUDIO.bat in the extracted folder. Internet, consent and Python 3.11+ required for current yt-dlp.</small></details><small>Only download, edit and republish clips you have permission to use. The Windows launcher checks and prepares the importer automatically.</small>
 </section><section id="bufferSettings" hidden>
 <b>Account connection</b><div id="bufferPanel"><div id="bufferSetup"><div class="bufferSteps37"><b>Connect your social accounts in 3 steps (free)</b><ol><li><span>Make a free Buffer account and connect your TikTok, YouTube, Instagram or X there.</span><a class="stepLink37" href="https://buffer.com/signup" target="_blank" rel="noopener noreferrer">Open Buffer sign-up ↗</a></li><li><span>Create your key: press <b>Get my Buffer key</b>, then <b>New key</b> on that page, and copy it.</span><a class="stepLink37 primaryLink37" href="https://publish.buffer.com/settings/api" target="_blank" rel="noopener noreferrer">Get my Buffer key ↗</a></li><li><span>Paste it below and press <b>Connect Buffer</b>. It is saved encrypted on this PC only and never goes inside your projects.</span></li></ol><small>Posts go to your own accounts through your own Buffer. The free Buffer plan covers 3 accounts and 10 scheduled posts each.</small></div><label>Buffer API key<input type="password" id="bufferKey" autocomplete="off" spellcheck="false" placeholder="Paste your key here"></label><label>API key expiration date<input type="date" id="bufferExpiry" value="2027-12-15"></label><small>Enter the date shown by Buffer; this is a local reminder, not an API-verified date.</small></div><label><input type="checkbox" id="bufferRemember" checked> Remember securely on this PC</label><div class="row" id="bufferSetupActions"><button id="bufferConnect" class="primary">Connect Buffer</button><button id="bufferRetry">Retry saved key</button><button id="bufferDisconnect">Disconnect &amp; forget key</button></div><div class="bufferConnectionSummary"><small id="bufferConnection" role="status"></small><small id="bufferExpiryStatus"></small><small id="bufferCountdown" hidden title="Countdown to the start of your entered expiration date (local time). Buffer determines the actual expiration time."></small></div><small id="bufferStatus" role="status"></small><div id="bufferAccountList"></div></div><button id="openPublish" class="primary">Go to video publishing</button><small>Connection settings only. No video, title or caption needed here.</small><div class="bufferLinks"><a href="https://publish.buffer.com/" target="_blank" rel="noopener noreferrer">Open Buffer dashboard</a><a href="https://publish.buffer.com/community" target="_blank" rel="noopener noreferrer">Community · read and reply to comments ↗</a><small>Comments are managed on Buffer, not through its public API.</small></div></section>
 <section id="published" hidden><small>Posts sent through Buffer, not the entire social account. Open a published post on its platform to change visibility or delete it.</small><div id="publishedTabs" class="publishedTabs"></div><div id="bufferManage"><label>Channel<select id="bufferManageChannel"></select></label><label>Show<select id="bufferFilter"><option value="sent">Published</option><option value="scheduled">Scheduled</option><option value="error">Failed</option><option value="sending">Sending</option><option value="needs_approval">Needs approval</option></select></label><div class="row"><button id="bufferRefresh" disabled>Refresh posts</button><button id="bufferMore" disabled>Load more</button></div><small id="bufferManageStatus" role="status"></small><div id="bufferPosts"></div></div><small id="publishedHosted" hidden>Live history requires a secure publishing backend. Use the PC edition for connected account history.</small></section><section id="publish" hidden>
@@ -607,7 +607,7 @@
           </details></section>
           <section id="projects">
 <label><input type="checkbox" id="recoveryEnabled"> Auto-save recovery copy on this device</label>
-<small id="recoveryState">Uses extra browser storage. Saved projects are kept separately.</small>
+<small id="recoveryState">Uses extra NStudio storage. Saved projects are kept separately.</small>
 <button id="recoverLast" disabled>Open recovery copy</button>
             <b>Saved projects</b
             ><label
@@ -624,8 +624,7 @@
               ><button id="deleteProject">Delete</button>
             </div>
             <small
-              >Includes the source files, layers and settings. Projects stay in
-              this browser and can be removed when storage is cleared. Download
+              >Includes the source files, layers and settings. Projects stay saved inside NStudio on this PC. Download
               important exports.</small
             >
             <button id="newProject">New project</button>
@@ -659,7 +658,7 @@
         ><button id="cancelRender">Cancel</button>
       </div>
     </div>
-    <dialog id="shortcutDialog" aria-labelledby="shortcutHeading"><div class="shortcutHeader"><h2 id="shortcutHeading">Keyboard shortcuts</h2><button id="closeShortcuts" type="button" aria-label="Close shortcuts">✕</button></div><p>Click a shortcut, then press your new key combination. Changes save automatically on this browser.</p><div id="shortcutList"></div><p id="shortcutStatus" role="status" aria-live="polite"></p><div class="shortcutFooter"><button id="resetShortcuts" type="button">Reset all shortcuts</button><button id="doneShortcuts" type="button" class="primary">Done</button></div></dialog><dialog id="taskProgressDialog" aria-labelledby="taskProgressTitle" aria-describedby="taskProgressMessage">
+    <dialog id="shortcutDialog" aria-labelledby="shortcutHeading"><div class="shortcutHeader"><h2 id="shortcutHeading">Keyboard shortcuts</h2><button id="closeShortcuts" type="button" aria-label="Close shortcuts">✕</button></div><p>Click a shortcut, then press your new key combination. Changes save automatically in NStudio.</p><div id="shortcutList"></div><p id="shortcutStatus" role="status" aria-live="polite"></p><div class="shortcutFooter"><button id="resetShortcuts" type="button">Reset all shortcuts</button><button id="doneShortcuts" type="button" class="primary">Done</button></div></dialog><dialog id="taskProgressDialog" aria-labelledby="taskProgressTitle" aria-describedby="taskProgressMessage">
   <h2 id="taskProgressTitle">Loading</h2><p id="taskProgressMessage" role="status" aria-live="polite">Preparing…</p>
   <progress id="taskProgressBar" aria-label="Current operation progress"></progress>
   <button id="taskProgressCancel" type="button" hidden>Cancel</button>

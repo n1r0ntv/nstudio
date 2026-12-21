@@ -171,7 +171,7 @@
     const { width, height } = exportDimensions(), fps = +$("fps").value || sourceRate, bitrate = +$("rate").value * 1e6;
     const span = (c) => Math.max(0, (+c.end || 0) - (+c.start || 0));
     const tooLong = clips.filter((c) => (span(c) * (bitrate + 160000)) / 8 > 1.5e9);
-    if (tooLong.length) return showStatus("Clip " + (tooLong[0].index || '?') + " would exceed the 1.5 GB browser export limit. Lower the bitrate or resolution first.");
+    if (tooLong.length) return showStatus("Clip " + (tooLong[0].index || '?') + " would exceed NStudio's 1.5 GB export limit. Lower the bitrate or resolution first.");
     const safe = (sourceName || "clip").replace(/[^\w\s-]/g, "").trim().slice(0, 40) || "clip";
     // Each clip is cut from the source on this PC and loaded on its own (exportVideo() renders the main clip).
     const before = snapshot();

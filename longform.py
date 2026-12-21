@@ -1112,7 +1112,7 @@ def caption_samples(data, model, lang, cancel):
     try:
         import numpy as np
     except ImportError:
-        raise LongformError('Local speech tools unavailable. Use the browser engine.') from None
+        raise LongformError('Local speech tools unavailable. Choose "Inside NStudio" captions.') from None
     samples = np.frombuffer(data, dtype='<f4')
     if not np.isfinite(samples).all() or np.max(np.abs(samples)) < .0001:
         raise LongformError('No audible speech. Check your track mute buttons and volume.')

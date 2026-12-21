@@ -778,7 +778,7 @@ async function load(n, file, label, options = {}) {
           if(!grace)grace=setTimeout(()=>finish(),900);
         };
         m.onloadedmetadata=m.ondurationchange=m.onresize=m.oncanplay=m.onloadeddata=ready;
-        m.onerror=()=>finish(Error("The browser could not open the video (media error "+(m.error?.code||"unknown")+")."));
+        m.onerror=()=>finish(Error("NStudio could not open the video (media error "+(m.error?.code||"unknown")+")."));
         m.src=url;
         m.load();
         if(options.gesture){

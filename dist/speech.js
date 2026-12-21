@@ -21,7 +21,7 @@ async function run({ extra, samples, duration }) {
   if (onset<0) throw Error("No audible main audio. Check the source or trim.");
   try {
     if (!speechModel) {
-      report("Loading multilingual Whisper for this browser…");
+      report("Loading multilingual Whisper in NStudio…");
       const { pipeline, env } = await import("./transformers.min.js");
       env.allowLocalModels = false;
       env.backends.onnx.wasm.numThreads = 1;

@@ -240,7 +240,7 @@ static class NStudioLauncher
         }
         catch { }
 
-        if (wipeProjects) { say("Deleting your projects and settings from the browser...", 10); WipeBrowserData(root); }
+        if (wipeProjects) { say("Deleting your NStudio projects and settings...", 10); WipeBrowserData(root); }
         say("Closing NStudio...", 30);
         StopEverything(mine);
 
@@ -663,7 +663,7 @@ class UninstallForm : WizardForm
             Heading("Uninstall NStudio", "This will remove NStudio v1.0 from your computer. Close any open NStudio windows first.");
             page.Paint += PaintRemoveList;
             Place(wipe, 21, 240);
-            Note("Your projects are saved inside your web browser. Leave this unticked to keep them in case you install NStudio again. Deleted projects cannot be recovered.", 270, Faint).Size = new Size(460, 52);
+            Note("Your projects are saved inside NStudio. Leave this unticked to keep them in case you install NStudio again. Deleted projects cannot be recovered.", 270, Faint).Size = new Size(460, 52);
             next.Text = "Uninstall"; next.Fill = Color.FromArgb(232, 84, 84); next.Hover = Color.FromArgb(244, 110, 110); next.Ink = Color.White; next.Enabled = true;
             cancel.Visible = true;
         }
@@ -677,7 +677,7 @@ class UninstallForm : WizardForm
         }
         else
         {
-            Heading("NStudio has been removed", "NStudio and everything it added to this PC have been removed" + (wipe.Checked ? ", including your projects." : ". Your projects are still saved in your browser."));
+            Heading("NStudio has been removed", "NStudio and everything it added to this PC have been removed" + (wipe.Checked ? ", including your projects." : ". Your projects are still saved in NStudio."));
             Note("Thanks for using NStudio. You can install it again any time from the NStudio website or GitHub.", 116, Text2);
             var kofi = new LinkLabel { Text = "Enjoyed it? Support NStudio on Ko-fi", AutoSize = true, LinkColor = Accent, ActiveLinkColor = Color.White, BackColor = Bg, Font = new Font("Segoe UI", 10f), Location = new Point(21, 166) };
             kofi.LinkClicked += delegate { try { Process.Start("https://ko-fi.com/n1r0ntv"); } catch { } };
@@ -768,7 +768,7 @@ class AppForm : Form
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "NStudio's window could not start (" + ex.Message + "). Opening it in your browser instead.", "NStudio", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, "NStudio's window could not start (" + ex.Message + "). NStudio will open in a backup window instead.", "NStudio", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 NStudioLauncher.OpenApp(url);
             }
         };

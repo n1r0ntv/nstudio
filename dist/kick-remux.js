@@ -43,7 +43,7 @@ function paged(ff,name){
  for(const writing of [true,false]){
   ops[writing?'write':'read']=(s,b,o,n,pos)=>{
    if(!writing)n=Math.max(0,Math.min(n,node.usedBytes-pos));
-   if(pos+n>limit+8388608)throw Error('Clip exceeds browser memory limit.');
+   if(pos+n>limit+8388608)throw Error('Clip is too big for NStudio to load.');
    let moved=0;
    while(moved<n){
     const i=Math.floor(pos/size),offset=pos%size,len=Math.min(n-moved,size-offset);
@@ -139,5 +139,5 @@ async function convert(src){
 
 self.onmessage=async({data})=>{
  try{const bytes=await convert(data.src);postMessage({bytes},bytes.buffer?[bytes.buffer]:[]);}
- catch(e){postMessage({error:e instanceof TypeError?"This browser cannot read the clip. Try a local MP4 or the PC importer.":e.message})}
+ catch(e){postMessage({error:e instanceof TypeError?"NStudio cannot read this clip. Try a local MP4 or the PC importer.":e.message})}
 };

@@ -135,7 +135,7 @@ async function analysis(action, extra, duration, task) {
         headers:{"Content-Type":"application/octet-stream","X-Caption-Model":extra.accuracy,"X-Caption-Language":extra.lang}
       });
       const body=await response.json().catch(()=>({}));
-      if(!response.ok||!Array.isArray(body.words))throw Error(body.error||"Local captions unavailable. Restart nStudio or select Browser.");
+      if(!response.ok||!Array.isArray(body.words))throw Error(body.error||"Local captions unavailable. Restart NStudio or choose Inside NStudio captions.");
       return body.words;
     }catch(e){
       if(controller.signal.aborted)throw Error("Caption processing cancelled.");
@@ -155,7 +155,7 @@ async function analysis(action, extra, duration, task) {
     task?.cancellation(() => { done(); bad(Error("Caption processing cancelled.")); }, "Cancel captions");
     worker.onerror = () => {
       done();
-      bad(Error("Speech engine could not start in this browser."));
+      bad(Error("Speech engine could not start in NStudio."));
     };
     worker.onmessage = ({ data }) => {
       if (data.message) {
@@ -235,7 +235,7 @@ async function frames(m, n, count, fps, resources) {
   const track = await input.getPrimaryVideoTrack();
   if (!track || !(await track.canDecode()))
     throw Error(
-      "Video decoder unavailable. Try an H.264 MP4 in a recent browser.",
+      "Video decoder unavailable. Try an H.264 MP4.",
     );
   const first = await track.getFirstTimestamp(),
     last = await track.computeDuration(),
@@ -262,7 +262,7 @@ async function allowAAC(M) {
       document.head.append(tag);
     });
   MediabunnyAacEncoder.registerAacEncoder();
-  if(!await M.canEncodeAudio("aac",{numberOfChannels:2,sampleRate:48000,bitrate:160000}))throw Error("AAC audio encoding unavailable in this browser.");
+  if(!await M.canEncodeAudio("aac",{numberOfChannels:2,sampleRate:48000,bitrate:160000}))throw Error("AAC audio encoding unavailable in NStudio.");
 }
 // The video encoder and PNG cover intentionally share one UI-free composition.
 function paintOutput(c,sources,time) {
@@ -313,7 +313,7 @@ async function exportVideo(duration) {
     streams = [];
   if ((duration * (bitrate+160000)) / 8 > 1.5e9)
     return showStatus(
-      "Trim or lower bitrate to keep this browser export below 1.5 GB.",
+      "Trim or lower bitrate to keep the export below 1.5 GB.",
     );
   let out,
     completed = false;

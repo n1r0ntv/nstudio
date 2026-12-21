@@ -464,7 +464,7 @@ async function listProjects() {
         .map((k) => new Option(k.slice(8), k)),
     );
   } catch {
-    showStatus("Browser storage unavailable.");
+    showStatus("NStudio storage unavailable.");
   }
 }
 const controls = () =>

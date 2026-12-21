@@ -162,14 +162,14 @@ async function browserKickTransfer(sources, task, signal){
    function finish(bytes,error){if(settled)return;settled=true;clearTimeout(timer);signal?.removeEventListener('abort',abort);worker?.terminate();error?reject(error):resolve(bytes instanceof Blob?bytes:new Blob([bytes],{type:'video/mp4'}));}
    try{worker=new Worker('kick-remux.js?v=27',{type:'module'});}
    catch(e){finish(null,e);return;}
-   timer=setTimeout(()=>finish(null,Error('Browser media transfer timed out.')),70000);
+   timer=setTimeout(()=>finish(null,Error('NStudio media transfer timed out.')),70000);
    signal?.addEventListener('abort',abort,{once:true});if(signal?.aborted){abort();return;}
-   worker.onmessage=({data})=>{if(data.status){task?.update(data.status);return;}if(data.error||!data.bytes)finish(null,Error(data.error||'Browser returned no media.'));else finish(data.bytes);};
-   worker.onerror=()=>finish(null,Error('Browser media worker could not load.'));
-   task?.update('Trying browser media transfer…');worker.postMessage({src});
+   worker.onmessage=({data})=>{if(data.status){task?.update(data.status);return;}if(data.error||!data.bytes)finish(null,Error(data.error||'No video came back.'));else finish(data.bytes);};
+   worker.onerror=()=>finish(null,Error('NStudio media helper could not load.'));
+   task?.update('Trying another way to get the clip…');worker.postMessage({src});
   });}catch(e){signal?.throwIfAborted();last=e;}
  }
- throw last||Error('No public playback URL for browser transfer.');
+ throw last||Error('No public playback link for this clip.');
 }
 async function recentKickFile(url, task, signal) {
   if (kickRecent?.url === url && Date.now() - kickRecent.time < 300000)
@@ -183,7 +183,7 @@ async function recentKickFile(url, task, signal) {
   try{const response=await request(sources);blob=await taskProgress.blob(response,task,'Downloading clip',180*1024*1024,signal);}catch(first){
     signal?.throwIfAborted();let fresh=[];try{fresh=await refreshKickMedia(url,signal)}catch{}signal?.throwIfAborted();
     const candidates=[...new Set([...fresh,...sources])];
-    try{blob=await browserKickTransfer(candidates,task,signal)}catch(second){signal?.throwIfAborted();throw Error(first.message+' | Browser: '+second.message);}
+    try{blob=await browserKickTransfer(candidates,task,signal)}catch(second){signal?.throwIfAborted();throw Error(first.message+' | Second try: '+second.message);}
   }
   if (
     !blob.size ||
@@ -355,7 +355,7 @@ async function pcKickFeed(params,allowSetup){
    }finally{clearTimeout(timeout)}
   },(url,src,sources)=>{if(pcKickMedia.size>=400){const old=pcKickMedia.keys().next().value;pcKickMedia.delete(old);pcKickAlternates.delete(old)}pcKickMedia.set(url,src);pcKickAlternates.set(url,sources||[src])});
   const result=await publicFeed.feed(params);
-  if(params.sort==="date"&&result.legacy&&!((await result.json()).length))throw Error("Chronological browser feed returned no clips.");
+  if(params.sort==="date"&&result.legacy&&!((await result.json()).length))throw Error("The newest-first clip list came back empty.");
   return result;
  }catch(error){
   const response=await extPost('/api/kick/feed',params,false,allowSetup);
