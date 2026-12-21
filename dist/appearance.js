@@ -3,18 +3,20 @@
 // and corner roundness. Everything is CSS variables set on <html>, saved in localStorage.
 (() => {
   const KEY = "nstudioLook37";
+  // Each theme restyles the whole program: surfaces, text, accent, corners, fonts and effects
+  // (theme CSS lives in themes.css under html[data-look=...]). "teal" is the original look, untouched.
   const THEMES = {
-    teal:   { name: "NStudio teal", accent: "#0dd8dd", bg: "#191919" },
-    kick:   { name: "Kick green",   accent: "#53fc18", bg: "#141414" },
-    ocean:  { name: "Ocean blue",   accent: "#3d8bfd", bg: "#12161d" },
-    purple: { name: "Purple",       accent: "#a970ff", bg: "#17141d" },
-    sunset: { name: "Sunset",       accent: "#ff8a3d", bg: "#1b1613" },
-    rose:   { name: "Rose",         accent: "#ff5e7a", bg: "#1c1417" },
-    gold:   { name: "Gold",         accent: "#f3c56b", bg: "#191712" },
-    midnight:{ name: "Midnight",    accent: "#7aa2ff", bg: "#0b0d12" },
+    teal:    { name: "NStudio",        accent: "#0dd8dd", bg: "#191919", round: 8,  note: "Original dark" },
+    light:   { name: "Light",          accent: "#0a9ea4", bg: "#eef0f3", round: 8,  note: "Bright, for daytime" },
+    kick:    { name: "Kick",           accent: "#53fc18", bg: "#0b0b0b", round: 0,  note: "Black, square, bold" },
+    glass:   { name: "Midnight Glass", accent: "#7aa2ff", bg: "#0b1020", round: 14, note: "Frosted glass panels" },
+    neon:    { name: "Neon",           accent: "#ff3df2", bg: "#07060c", round: 6,  note: "Glowing edges" },
+    minimal: { name: "Minimal",        accent: "#e8e8e8", bg: "#1b1b1b", round: 3,  note: "Flat, no borders" },
+    pro:     { name: "Pro Studio",     accent: "#2d8cff", bg: "#232323", round: 2,  note: "Compact, more room" },
+    sunset:  { name: "Sunset",         accent: "#ff8a3d", bg: "#1a1310", round: 12, note: "Warm, soft" },
   };
   const DEFAULT = { theme: "teal", accent: "#0dd8dd", bg: "#191919", round: 8 };
-  const load = () => { try { return (({ scale, ...l }) => l)(Object.assign({}, DEFAULT, JSON.parse(localStorage.getItem(KEY)) || {})); } catch { return { ...DEFAULT }; } };
+  const load = () => { try { const l = (({ scale, ...l }) => l)(Object.assign({}, DEFAULT, JSON.parse(localStorage.getItem(KEY)) || {})); if (!THEMES[l.theme] && l.theme !== "custom") l.theme = "custom"; return l; } catch { return { ...DEFAULT }; } };
   let look = load();
 
   const hex = h => { h = h.replace("#", ""); if (h.length === 3) h = [...h].map(c => c + c).join(""); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
@@ -22,35 +24,55 @@
   const mix = (a, b, t) => toHex(hex(a).map((v, i) => v + (hex(b)[i] - v) * t));
   const light = c => { const [r, g, b] = hex(c); return (r * 299 + g * 587 + b * 114) / 1000; };
 
-  const PROPS = ["--blue","--blue-2","--blue-soft","--blue-ink","--clip","--clip-2","--accent37","--bg","--panel","--panel-2","--panel-3","--raise","--stroke","--stroke-2","--stroke-3","--radius","--radius-sm"];
+  const PROPS = ["--blue","--blue-2","--blue-soft","--blue-ink","--clip","--clip-2","--accent37","--bg","--panel","--panel-2","--panel-3","--raise","--stroke","--stroke-2","--stroke-3","--radius","--radius-sm","--text","--text-2","--muted","--faint",
+    "--t37-bg0","--t37-bg","--t37-p1","--t37-p2","--t37-p3","--t37-line","--t37-muted","--t37-text2","--t37-text","--t37-white","--t37-round"];
   const isDefault = l => Object.keys(DEFAULT).every(k => l[k] === DEFAULT[k]);
   function apply(l) {
-    const s = document.documentElement.style, a = l.accent, bg = l.bg;
-    document.documentElement.dataset.look = l.theme;
+    const root = document.documentElement, s = root.style, a = l.accent, bg = l.bg;
+    root.dataset.theme37 = l.theme;
     // The default look is exactly the stylesheet, untouched.
-    if (isDefault(l)) { PROPS.forEach(p => s.removeProperty(p)); return; }
+    if (isDefault(l)) { PROPS.forEach(p => s.removeProperty(p)); root.classList.remove("themed37", "lightTheme37"); return; }
+    root.classList.add("themed37");
+    const isLight = light(bg) > 140;
+    root.classList.toggle("lightTheme37", isLight);
     const set = (k, v) => s.setProperty(k, v);
     // Accent (the app calls it "blue" for historic reasons).
-    set("--blue", mix(a, "#000000", .32));
-    set("--blue-2", a);
-    set("--blue-soft", mix(bg, a, .22));
+    set("--blue", mix(a, isLight ? "#000000" : "#000000", .32));
+    set("--blue-2", isLight && light(a) > 170 ? mix(a, "#000000", .35) : a);
+    set("--blue-soft", mix(bg, a, isLight ? .16 : .22));
     set("--blue-ink", light(a) > 150 ? "#0b0f14" : "#ffffff");
     set("--clip", mix(a, "#000000", .45));
     set("--clip-2", a);
     set("--accent37", a);
-    // Surfaces, built from the background colour.
+    // Surfaces and text, built from the background colour (dark or light).
+    const toward = isLight ? "#000000" : "#ffffff";
+    const surf = t => mix(bg, toward, t);
     set("--bg", bg);
-    set("--panel", mix(bg, "#ffffff", .05));
-    set("--panel-2", mix(bg, "#ffffff", .09));
-    set("--panel-3", mix(bg, "#ffffff", .13));
-    set("--raise", mix(bg, "#ffffff", .17));
-    set("--stroke", mix(bg, "#ffffff", .10));
-    set("--stroke-2", mix(bg, "#ffffff", .16));
-    set("--stroke-3", mix(bg, "#ffffff", .24));
+    set("--panel", isLight ? "#ffffff" : surf(.05));
+    set("--panel-2", surf(isLight ? .04 : .09));
+    set("--panel-3", surf(isLight ? .08 : .13));
+    set("--raise", surf(isLight ? .11 : .17));
+    set("--stroke", surf(isLight ? .12 : .10));
+    set("--stroke-2", surf(isLight ? .18 : .16));
+    set("--stroke-3", surf(isLight ? .26 : .24));
+    set("--t37-bg0", isLight ? surf(.05) : mix(bg, "#000000", .35));
+    set("--t37-bg", bg);
+    set("--t37-p1", isLight ? "#ffffff" : surf(.06));
+    set("--t37-p2", isLight ? surf(.035) : surf(.10));
+    set("--t37-p3", isLight ? surf(.08) : surf(.15));
+    set("--t37-line", isLight ? surf(.22) : surf(.30));
+    set("--t37-muted", isLight ? "#5f6670" : surf(.58));
+    set("--t37-text2", isLight ? "#3a4049" : surf(.80));
+    set("--t37-text", isLight ? "#14171c" : "#eeeeee");
+    set("--t37-white", isLight ? "#14171c" : "#ffffff");
+    set("--text", isLight ? "#14171c" : "#eeeeee");
+    set("--text-2", isLight ? "#3a4049" : surf(.80));
+    set("--muted", isLight ? "#5f6670" : surf(.62));
+    set("--faint", isLight ? "#7a818b" : surf(.55));
+    set("--t37-round", l.round + "px");
     set("--radius", l.round + "px");
     set("--radius-sm", Math.max(0, Math.round(l.round * .62)) + "px");
-  }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(look)); } catch {} };
+  }  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(look)); } catch {} };
   apply(look);
 
   // Header button.
@@ -64,7 +86,7 @@
   d.id = "look37";
   d.innerHTML = `<div class="look37">
     <div class="lookHead37"><h3>Appearance</h3><button type="button" id="lookClose37" class="quietButton" aria-label="Close">✕</button></div>
-    <p class="lookHint37">Pick a theme, or make your own. Changes show straight away and are saved on this PC.</p>
+    <p class="lookHint37">Each theme changes the whole program: colours, panels, corners, fonts and effects. Changes show straight away and are saved on this PC.</p>
     <h4>Themes</h4>
     <div id="lookThemes37" class="lookThemes37"></div>
     <h4>Make it yours</h4>
@@ -84,8 +106,8 @@
   for (const [id, t] of Object.entries(THEMES)) {
     const b = document.createElement("button");
     b.type = "button"; b.dataset.theme = id; b.className = "lookTheme37";
-    b.innerHTML = `<i style="background:${t.bg}"><em style="background:${t.accent}"></em></i><span>${t.name}</span>`;
-    b.onclick = () => { look = { ...look, theme: id, accent: t.accent, bg: t.bg }; refresh(); };
+    b.innerHTML = `<i style="background:${t.bg}"><em style="background:${t.accent}"></em></i><span>${t.name}<small>${t.note}</small></span>`;
+    b.onclick = () => { look = { ...look, theme: id, accent: t.accent, bg: t.bg, round: t.round }; refresh(); };
     themes.append(b);
   }
   function refresh() {
