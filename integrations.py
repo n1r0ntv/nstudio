@@ -594,6 +594,18 @@ def direct_clip_media(src,path,ffmpeg,runner=None,env=None,overall_deadline=None
             path.unlink(missing_ok=True);raise RuntimeError('FFmpeg could not finalize the downloaded media as MP4.')
 
 
+def friendly_kick_failure(parts):
+    # Plain words for the editor; the technical details stay in the engine log.
+    text=' | '.join(str(p) for p in parts)
+    print('Kick import failed:',text[:600],file=sys.stderr)
+    low=text.lower()
+    if '429' in low or 'rate limit' in low: return 'Kick is getting too many requests right now. Wait a minute, then try again.'
+    if any(c in low for c in ('http error 500','http 403','http error 403','404','unavailable','removed')):
+        return 'Kick would not hand over this clip. Very new clips (a few minutes old) and deleted clips often do this. Try another clip, or try this one again later.'
+    if any(c in low for c in ('timed out','getaddrinfo','connection','network')): return 'NStudio could not reach Kick. Check your internet connection and try again.'
+    return 'Kick clip download failed. Try another clip, or try again in a minute.'
+
+
 def kick_import(url,env,path,runner=None,media_url=None,media_urls=None):
     url=canonical_kick_clip(url)
     if not url: raise ValueError('Use a valid Kick clip link.')
@@ -634,7 +646,8 @@ def kick_import(url,env,path,runner=None,media_url=None,media_urls=None):
         result=runner(cmd,env,180) if runner else subprocess.run(cmd,env=env,capture_output=True,timeout=180)
         if result.returncode:
             reason=kick_error(result,'yt-dlp')
-            raise RuntimeError(' | '.join((attempts[-3:]+[reason]))[:600])
+            parts=attempts[-3:]+[reason]
+            raise RuntimeError(friendly_kick_failure(parts)+' (Details: '+' | '.join(parts)[:400]+')')
         candidates=[p for p in Path(tmp).glob('source.*') if p.is_file() and p.suffix.lower() in ('.mp4','.ts','.m4v','.mov','.webm','.mkv')]
         if len(candidates)!=1: raise RuntimeError('yt-dlp did not return one complete video file.')
         source=candidates[0]

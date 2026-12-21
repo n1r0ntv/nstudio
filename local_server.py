@@ -99,8 +99,9 @@ def gameplay_command(entry, path, env, quick=False):
         # section directly rather than downloading the whole match then cutting it.
         base+=['--download-sections',f'*{skip}-{skip+12}','-f','b[ext=mp4][vcodec^=avc1][height<=720]/bv[ext=mp4][vcodec^=avc1][height<=720]/b[ext=mp4][height<=720]/bv[ext=mp4][height<=720]']
     else:
-        # Five minutes of gameplay after the intro (also keeps out end screens and stays under the size limit).
-        base+=['--download-sections',f'*{skip}-{skip+300}','-f','bv[ext=mp4][vcodec^=avc1][height<=1080]/b[ext=mp4][height<=1080]/bv[ext=mp4][height<=1080]']
+        # Five minutes of gameplay after the intro (also keeps out end screens). 720p: gameplay fills half of a
+        # 1080x1920 Short, so 1080p only doubled the size (often past the 180 MB limit) and the wait.
+        base+=['--download-sections',f'*{skip}-{skip+300}','-f','bv[ext=mp4][vcodec^=avc1][height<=720]/b[ext=mp4][height<=720]/bv[ext=mp4][height<=720]']
     return base+['-o',str(path),'--',entry['source']]
 
 class Handler(SimpleHTTPRequestHandler):
@@ -219,7 +220,11 @@ class Handler(SimpleHTTPRequestHandler):
                 if entry.get('youtube'):
                     env = downloader_env(require_ffmpeg=True)
                     cmd=gameplay_command(entry,path,env,quick)
-                    result=self.gameplay_process(cmd,env,120,path)
+                    # Full length (5 minutes) can take over 2 minutes on a normal connection.
+                    result=self.gameplay_process(cmd,env,90 if quick else 420,path)
+                    if result.returncode and re.search(r'not a bot|sign in to confirm',(result.stderr or b'').decode('utf-8','replace'),re.I):
+                        # YouTube's bot check is usually a one-off: try once more.
+                        time.sleep(3); path.unlink(missing_ok=True); result=self.gameplay_process(cmd,env,90 if quick else 420,path)
                     if result.returncode or not path.is_file():
                         raise RuntimeError(ext.kick_error(result,'Gameplay download')+' Use Source / file for a permitted MP4.')
                 else:

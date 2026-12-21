@@ -13,9 +13,9 @@ const extPost = async (url, data, raw = false, allowSetup = true, signal, activi
   if (!r.ok) {
     let msg;
     try {
-      msg = (await r.json()).error;
+      msg = String((await r.json()).error||"").replace(/\s*\(Details:[\s\S]*\)\s*$/,""); // show the plain message, keep details in the engine log
     } catch {}
-    throw Error(msg || (r.status===409 ? "Another media download is running. Wait for it to finish and retry." : r.status===428 ? "Media tools are not ready. Restart NStudio using START-NSTUDIO.bat." : "Local service returned " + r.status));
+    throw Error(msg || (r.status===409 ? "Another media download is running. Wait for it to finish and retry." : r.status===428 ? "Media tools are not ready. Close NStudio and open it again." : "Local service returned " + r.status));
   }
   return r;
 };
@@ -467,7 +467,7 @@ $("kickUpdateImporter").onclick = async () => {
   $("kickStatus").textContent = "Updating media importer… This can take a few minutes on first setup.";
   try {
     const r = await fetch('/api/importer/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({consent:true,update:true})});
-    if (!r.ok) {let detail;try{detail=(await r.json()).error}catch{}throw Error(detail||'Importer update failed. Close NStudio and run START-NSTUDIO.bat.');}
+    if (!r.ok) {let detail;try{detail=(await r.json()).error}catch{}throw Error(detail||'Media tools update failed. Close NStudio and open it again.');}
     $("kickStatus").textContent = "Media importer updated.";
   } catch(e) { $("kickStatus").textContent=e.message; }
   finally {kickFeedBusy=false; $("kickUpdateImporter").disabled=false;}

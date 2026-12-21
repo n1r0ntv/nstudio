@@ -5,12 +5,13 @@
 (() => {
   const select = $("canvasRatio");
   if (!select) return;
-  let xMode = false;
+  let xMode = false, before = null;   // what the layout was before X, so 9:16 can put it back
   const opt = new Option("X (Twitter) · 1:1 · banner at bottom", "x");
   select.insertBefore(opt, select.querySelector('option[value="1:1"]'));
 
   function applyX() {
     if (busy) return;
+    if (!xMode) before = { split, views: views.map(v => v.slice()), width: $("width").value, bannerScale: $("bannerScale").value };
     if (split) mode(false);                 // square X clips use one video, not a split screen
     setCanvasRatio("1:1", { refresh: false });
     $("width").value = W;                   // banner spans the full width
@@ -27,8 +28,19 @@
     const was = xMode; xMode = false;
     setCanvasRatio(key);
     // Back to a vertical format: let the banner snap to the split line again.
-    if (was && key !== "1:1") { bar = null; draw(); }
+    if (was && key !== "1:1") restoreBefore();
     syncButtons();
+  }
+  // Leaving X for a vertical format: bring back the split screen (gameplay) and sizes the user had.
+  function restoreBefore() {
+    const b = before; before = null; bar = null;
+    if (b) {
+      if (b.split && media[1] && !split) mode(true);
+      b.views.forEach((v, i) => { if (views[i]) views[i] = v; });
+      $("width").value = b.width; $("bannerScale").value = b.bannerScale;
+      if (typeof estimate === "function") estimate();
+    }
+    clearFinished(); draw();
   }
   function syncButtons() {
     document.querySelectorAll("#clipRatioChoices button[data-ratio]").forEach(b => b.classList.toggle("active", xMode ? b.dataset.ratio === "x" : b.dataset.ratio === canvasRatio));
@@ -45,7 +57,7 @@
     b.append(shape, document.createTextNode("X 1:1"));
     b.onclick = applyX;
     grid.insertBefore(b, grid.querySelector('button[data-ratio="1:1"]'));
-    for (const other of grid.querySelectorAll("button[data-ratio]")) if (other !== b) other.addEventListener("click", () => { if (xMode) { xMode = false; if (other.dataset.ratio !== "1:1") { bar = null; draw(); } } syncButtons(); });
+    for (const other of grid.querySelectorAll("button[data-ratio]")) if (other !== b) other.addEventListener("click", () => { if (xMode) { xMode = false; if (other.dataset.ratio !== "1:1") restoreBefore(); } syncButtons(); });
   }
 
   // Keep the label honest when the ratio changes somewhere else (reset, project load, presets).
