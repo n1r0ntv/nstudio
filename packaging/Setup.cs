@@ -127,6 +127,7 @@ class SetupForm : Form
     [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int msg, int w, int l);
     static readonly Color Bg = Color.FromArgb(15, 17, 21), Side = Color.FromArgb(10, 12, 15), Text1 = Color.FromArgb(240, 244, 248),
         Text2 = Color.FromArgb(160, 170, 182), Faint = Color.FromArgb(110, 120, 132), Accent = Color.FromArgb(13, 216, 221), Line = Color.FromArgb(32, 38, 46);
+    const string SizeText = "about 800 MB";
     const string Terms =
         "NSTUDIO - TERMS OF USE\r\n\r\n" +
         "NStudio is free software made by n1r0ntv. You may install and use it on any number of your own computers, free of charge.\r\n\r\n" +
@@ -275,7 +276,7 @@ class SetupForm : Form
 
     void UpdateSpace()
     {
-        string text = "Space required: about 1.6 GB";
+        string text = "Space required: " + SizeText;
         try
         {
             var root = Path.GetPathRoot(Path.GetFullPath(folder.Text));
@@ -305,7 +306,7 @@ class SetupForm : Form
     void PaintFeatures(object sender, PaintEventArgs e)
     {
         var g = e.Graphics; g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-        string[] rows = { "Cut clips, gameplay and streams into shorts", "AI captions that run on your PC, offline", "Python, FFmpeg and AI models included", "Free, with free updates" };
+        string[] rows = { "Cut clips, gameplay and streams into shorts", "AI captions that run on your PC, offline", "Python, FFmpeg and a fast caption model included", "Free, with free updates" };
         using (var f = new Font("Segoe UI", 10.5f))
         using (var tick = new Pen(Accent, 2f))
         using (var ring = new SolidBrush(Color.FromArgb(18, 52, 58)))

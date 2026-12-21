@@ -9,10 +9,11 @@ class GameplayV27(unittest.TestCase):
         with patch.object(server.ext,'yt_command',return_value=['yt-dlp']):
             quick=server.gameplay_command(entry,Path('out.mp4'),{'NSTUDIO_FFMPEG':'ffmpeg'},True)
             full=server.gameplay_command(entry,Path('out.mp4'),{},False)
-        self.assertEqual(quick[quick.index('--download-sections')+1],'*0-12')
-        self.assertNotIn('--download-sections',full)
+        self.assertEqual(quick[quick.index('--download-sections')+1],'*60-72')
+        self.assertEqual(full[full.index('--download-sections')+1],'*60-360')
         self.assertNotIn('--max-filesize',quick)
-        self.assertIn('--max-filesize',full)
+        # The full import is a 5-minute section; the 180 MiB output cap in gameplay_process still applies.
+        self.assertNotIn('filesize',full[full.index('-f')+1])
         self.assertNotIn('filesize',quick[quick.index('-f')+1])
         self.assertEqual(quick[-2:],['--',entry['source']])
         self.assertEqual(full[-2:],['--',entry['source']])

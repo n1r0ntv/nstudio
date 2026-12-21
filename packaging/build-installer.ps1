@@ -4,7 +4,9 @@
 # 2. Compiles NStudio.exe (Launcher.cs) and the setup program (Setup.cs) with csc.exe.
 # 3. Zips the app files + NStudio.exe and appends the ZIP to the setup exe.
 #   Add -Lite for a small installer that downloads Python, tools and models on first start instead.
-param([switch]$Lite)
+#   -FfmpegDir picks the FFmpeg build to bundle. The "essentials" build (about 100 MB per exe) has every codec and
+#   filter NStudio uses and is half the size of the "full" build; it is used automatically when found.
+param([switch]$Lite, [string]$FfmpegDir = (Join-Path $env:USERPROFILE 'Desktop\ffmpeg-9.0.2-essentials_build\bin'))
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $root 'release'
@@ -87,18 +89,20 @@ try {
     }
     # 2. FFmpeg + FFprobe (GPL build; licence in dist\ffmpeg-license.txt) and Deno.
     foreach ($t in 'ffmpeg', 'ffprobe') {
-      $exe = (& python -c "import sys;sys.path.insert(0,r'$root');import integrations;print(integrations.find_tool('$t') or '')").Trim()
+      $exe = Join-Path $FfmpegDir "$t.exe"
+      if (!(Test-Path $exe)) { $exe = (& python -c "import sys;sys.path.insert(0,r'$root');import integrations;print(integrations.find_tool('$t') or '')").Trim() }
       if (!$exe) { throw "$t not found on this PC." }
       & $add $exe ".nstudio-bin\$t.exe"
     }
     & $add (Join-Path $root '.nstudio-bin\deno.exe') '.nstudio-bin\deno.exe'
     # 3. Python tools (yt-dlp, faster-whisper, OpenCV...) and 4. AI models.
     #    yolo11n.onnx is AGPL-3.0, so it is not bundled; NStudio downloads it from Ultralytics only if auto-reframe needs it.
+    #    Only the fast "tiny" speech model is bundled (75 MB). Bigger models (small 480 MB and up) download the first time they are picked.
     foreach ($d in '.nstudio-tools', '.nstudio-models') {
       $base = Join-Path $root $d
       Get-ChildItem $base -Recurse -File -Force | ForEach-Object {
         $rel = $_.FullName.Substring($root.Length + 1)
-        if ($rel -match '\\__pycache__\\|\.pyc$|\\\.locks\\|yolo11n') { return }
+        if ($rel -match '\\__pycache__\\|\.pyc$|\\\.locks\\|yolo11n|faster-whisper-(?!tiny)') { return }
         & $add $_.FullName $rel
       }
     }

@@ -69,15 +69,21 @@ def downloader_env(install=False, require_ffmpeg=False, update=False, verbose=Fa
         if _FFMPEG: env['NSTUDIO_FFMPEG']=_FFMPEG
         return env
 
+GAMEPLAY_SKIP = 60
+
 def gameplay_command(entry, path, env, quick=False):
     base=ext.yt_command(env)+['--ignore-config','--no-playlist','--no-part','--socket-timeout','15','--retries','1','--fragment-retries','1','--abort-on-unavailable-fragments','--concurrent-fragments','4','--no-hls-use-mpegts']
     if env.get('NSTUDIO_FFMPEG'): base+=['--ffmpeg-location',env['NSTUDIO_FFMPEG']]
+    # Creators put a channel intro (logo, "subscribe" screen) at the start of their videos,
+    # so every clip starts SKIP seconds in, where the actual gameplay is. v1.0
+    skip=max(0,int(entry.get('skip',GAMEPLAY_SKIP)))
     if quick:
         # A whole football match frequently exceeds the limit. Ask for a short
         # section directly rather than downloading the whole match then cutting it.
-        base+=['--download-sections','*0-12','-f','b[ext=mp4][vcodec^=avc1][height<=720]/bv[ext=mp4][vcodec^=avc1][height<=720]/b[ext=mp4][height<=720]/bv[ext=mp4][height<=720]']
+        base+=['--download-sections',f'*{skip}-{skip+12}','-f','b[ext=mp4][vcodec^=avc1][height<=720]/bv[ext=mp4][vcodec^=avc1][height<=720]/b[ext=mp4][height<=720]/bv[ext=mp4][height<=720]']
     else:
-        base+=['--max-filesize','175M','-f','bestvideo[ext=mp4][vcodec^=avc1][height<=1080][filesize<=?175M][filesize_approx<=?175M]/best[ext=mp4][height<=1080][filesize<=?175M][filesize_approx<=?175M]']
+        # Five minutes of gameplay after the intro (also keeps out end screens and stays under the size limit).
+        base+=['--download-sections',f'*{skip}-{skip+300}','-f','bv[ext=mp4][vcodec^=avc1][height<=1080]/b[ext=mp4][height<=1080]/bv[ext=mp4][height<=1080]']
     return base+['-o',str(path),'--',entry['source']]
 
 class Handler(SimpleHTTPRequestHandler):
