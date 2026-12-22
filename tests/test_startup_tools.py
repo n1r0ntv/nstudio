@@ -32,6 +32,14 @@ class StartupTests(unittest.TestCase):
             pip.assert_not_called()
             native.assert_not_called()
 
+    def test_tool_updates_once_a_day(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(s,'BIN',Path(tmp)), patch.object(s,'TOOL_CHECK',Path(tmp)/'last'):
+            self.assertFalse(s.tools_checked_today())
+            s.mark_tools_checked()
+            self.assertTrue(s.tools_checked_today())
+            old=s.time.time()-90000; s.os.utime(s.TOOL_CHECK,(old,old))
+            self.assertFalse(s.tools_checked_today())
+
     def test_up_to_date_does_not_reinstall(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(s,'ROOT',Path(tmp)), patch.object(s,'python_tools_version',return_value='2026.12.1'):
             def resolve(args, **kw):

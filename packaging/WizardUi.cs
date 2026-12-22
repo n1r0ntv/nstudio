@@ -28,10 +28,10 @@ class PillButton : Control
 // A slim progress line with a moving glow while waiting.
 class SlimBar : Control
 {
-    int value; float shift; readonly System.Windows.Forms.Timer tick = new System.Windows.Forms.Timer { Interval = 16 };
+    readonly System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew(); int value; float shift; readonly System.Windows.Forms.Timer tick = new System.Windows.Forms.Timer { Interval = 16 };
     public bool Busy;
     public int Value { get { return value; } set { this.value = Math.Max(0, Math.Min(100, value)); Invalidate(); } }
-    public SlimBar() { SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true); tick.Tick += delegate { shift = (shift + 0.012f) % 1.4f; Invalidate(); }; tick.Start(); }
+    public SlimBar() { SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true); tick.Tick += delegate { if (!Busy || value != 0) return; shift = (float)(clock.Elapsed.TotalSeconds * 0.75 % 1.4); Invalidate(); }; tick.Start(); }
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics; g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias; g.Clear(Parent.BackColor);

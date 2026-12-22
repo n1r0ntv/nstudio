@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 ROOT = Path(__file__).resolve().parent
 IMPORT_DIR = ROOT / '.nstudio-tools'
@@ -255,6 +256,25 @@ def ai_tools_report(directory=IMPORT_DIR):
     return False
 
 
+TOOL_CHECK = BIN / 'last-update-check'
+
+
+def tools_checked_today():
+    """Looking online for tool updates takes several seconds, so it happens once a day."""
+    try:
+        return 0 <= time.time() - TOOL_CHECK.stat().st_mtime < 86400
+    except OSError:
+        return False
+
+
+def mark_tools_checked():
+    try:
+        BIN.mkdir(exist_ok=True)
+        TOOL_CHECK.write_text('', encoding='utf-8')
+    except OSError:
+        pass
+
+
 def update_deno():
     """Keep NStudio's own Deno copy (YouTube needs a JS runtime) on the latest release.
     A Deno installed elsewhere by the user is left alone."""
@@ -306,7 +326,8 @@ def main(check_only=False):
         except Exception as exc:
             print(f'  {package} check failed: {exc}', flush=True)
             complete = False
-    if not check_only:
+    fresh = not check_only and complete and tools_checked_today()
+    if not check_only and not fresh:
         update_deno()
     try:
         if check_only:
@@ -314,8 +335,12 @@ def main(check_only=False):
             print('  yt-dlp:', current or 'not available')
             complete = bool(current) and complete
         else:
-            print('  Checking yt-dlp for updates...', flush=True)
-            print('  yt-dlp '+str(ensure_python_tools(update=True, include_ffmpeg=False))+': up to date and verified.', flush=True)
+            if fresh:
+                print('  yt-dlp '+str(ensure_python_tools())+': already checked today.', flush=True)
+            else:
+                print('  Checking yt-dlp for updates...', flush=True)
+                print('  yt-dlp '+str(ensure_python_tools(update=True, include_ffmpeg=False))+': up to date and verified.', flush=True)
+                mark_tools_checked()
     except Exception as exc:
         print('  Update failed:', exc, flush=True)
         current = python_tools_version() or existing_ytdlp_executable()
