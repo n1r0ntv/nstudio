@@ -16,7 +16,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/price-free-53fc18?style=flat-square" alt="Free">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2d8cff?style=flat-square" alt="Windows 10 and 11">
-  <a href="https://discord.gg/Msd2rzTsbt"><img src="https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white" alt="Join the Discord"></a>
+  <a href="https://discord.gg/d6G5gt9ejQ"><img src="https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white" alt="Join the Discord"></a>
   <a href="https://ko-fi.com/n1r0ntv"><img src="https://img.shields.io/badge/Ko--fi-support-ff5e5b?style=flat-square&logo=kofi&logoColor=white" alt="Support on Ko-fi"></a>
 </p>
 
@@ -204,7 +204,7 @@ Only use content you're allowed to use. Many streamers are happy to be clipped, 
 
 ## Ideas and Bugs
 
-Join the **[NStudio Discord](https://discord.gg/Msd2rzTsbt)** to suggest features, report bugs or get help. The **REPORT A BUG** button in the app takes you there too.
+Join the **[NStudio Discord](https://discord.gg/d6G5gt9ejQ)** to suggest features, report bugs or get help. The **REPORT A BUG** button in the app takes you there too.
 
 ## For Developers
 
