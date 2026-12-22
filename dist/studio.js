@@ -525,7 +525,7 @@ async function openSavedProject(k) {
     if (!v) throw Error("Project not found");
     if (!(await load(0, v.files[0], v.labels?.[0] || "Main clip"))) return;
     $("remove").click();
-    if (v.files[1] && !(await load(1, v.files[1], v.labels?.[1] || "Secondary", {silent:v.secondarySilent,credit:v.secondaryCredit}))) return;
+    if (v.files[1] && !(await load(1, v.files[1], v.labels?.[1] || "Secondary", {silent:v.secondarySilent,credit:v.secondaryCredit,restore:true}))) return;
     setCanvasRatio(v.canvasRatio||"9:16",{remap:false,refresh:false});
     mode(v.split);
     setBlur(v.blurEnabled);

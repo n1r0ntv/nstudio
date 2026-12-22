@@ -1173,7 +1173,7 @@ $("quickSwap").onclick=async()=>{
   if(busy||!media[0]?.file||!media[1]?.file)return showStatus("Add a main clip and gameplay to swap them.");
   const a=media[0].file,b=media[1].file,la=$("file0").textContent,lb=$("file1").textContent;
   if(!(await load(0,b,lb)))return;
-  if(!(await load(1,a,la,{silent:true}))){showStatus("Gameplay could not be swapped back.");return;}
+  if(!(await load(1,a,la,{silent:true,restore:true}))){showStatus("Gameplay could not be swapped back.");return;}
   $("file0").textContent=lb;$("file1").textContent=la;mix();sync();draw();showStatus("Main video and gameplay swapped.");
 };
 function syncQuickStart(){
