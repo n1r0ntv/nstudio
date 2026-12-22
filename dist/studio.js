@@ -188,12 +188,14 @@ async function makeBanner(n) {
 function paintBanner(c, box) {
   if (!logo?.creator) { c.drawImage(logo,...box); return; }
   c.save(); c.translate(box[0],box[1]); c.scale(box[2]/1080,box[3]/112);
-  c.fillStyle="#000"; c.fillRect(0,37,1080,75);
+  const pick=(id,d)=>$(id)?.value||d, barColour=pick("bannerBg","#000000");
+  c.fillStyle=barColour; c.fillRect(0,37,1080,75);
   c.save(); c.translate(49,0); c.scale(274/270,96/100);
-  c.fillStyle="#000";c.fill(kickBlack);c.fillStyle="#53fc18";c.fill(kickGreen);c.restore();
+  c.fillStyle=barColour;c.fill(kickBlack);c.fillStyle=pick("bannerLogo","#53fc18");c.fill(kickGreen);c.restore();
   c.font="37px Barlow"; c.textAlign="center";c.textBaseline="middle";
-  c.fillStyle="#fff";c.fillText("KICK.COM/"+logo.creator.toUpperCase(),720,75,650);c.restore();
+  c.fillStyle=pick("bannerText","#ffffff");c.fillText("KICK.COM/"+logo.creator.toUpperCase(),720,75,650);c.restore();
 }
+for(const id of ["bannerBg","bannerLogo","bannerText"])$(id)?.addEventListener("input",()=>draw());
 // Two-finger preview zoom uses the same persistent transform as the inspector.
 // Lock the gesture to the first touched video and visible main split. Never
 // reinterpret the remaining finger as a drag when the other finger lifts.
@@ -680,7 +682,7 @@ Promise.all(
 ).then(draw);
 draw();
 
-const editInputs = new Set(["headlineCustomColors","headlineInk","headlinePaper","headlineEdge","cueAccent1","cueAccent2","cueAccent3","cueEmoji","ratio","fit","sharp","bandY","begin","end","mute0","mute1","vol0","vol1","offset","zoom","look","font","ink","edge","paper","pt","stroke","visible","cues","text","size","style","below","intro","creator","custom","mark","width","blue","neon","linePos","thick","span","power","tint","hex","res","fps","rate","panX","panY","bannerScale","headlineWidth"]);
+const editInputs = new Set(["headlineCustomColors","headlineInk","headlinePaper","headlineEdge","cueAccent1","cueAccent2","cueAccent3","cueEmoji","ratio","fit","sharp","bandY","begin","end","mute0","mute1","vol0","vol1","offset","zoom","look","font","ink","edge","paper","pt","stroke","visible","cues","text","size","style","below","intro","creator","custom","mark","width","bannerBg","bannerLogo","bannerText","blue","neon","linePos","thick","span","power","tint","hex","res","fps","rate","panX","panY","bannerScale","headlineWidth"]);
 const editButtons = new Set(["split","normal","fill","middle","blurBtn","switchGameplay","reset","preset","less","more","centre","markIn","markOut","whole","only0","only1","both","align","follow","snap","socialPreset","mobilePreset","masterPreset","transcribe","referenceSingle","referenceSplit","bannerSnap","bannerReset","headlineReset","headlineTop"]);
 for (const ev of ["input","change"]) document.addEventListener(ev, e=>{if(editInputs.has(e.target.id)) clearFinished();});
 document.addEventListener("click", e=>{if(editButtons.has(e.target.closest("button")?.id)) clearFinished();});

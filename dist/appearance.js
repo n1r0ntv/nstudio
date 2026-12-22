@@ -10,12 +10,12 @@
     light:   { name: "Light",          accent: "#0a9ea4", bg: "#eef0f3", round: 8,  note: "Bright, for daytime" },
     kick:    { name: "Kick",           accent: "#53fc18", bg: "#0b0b0b", round: 0,  note: "Black, square, bold" },
     glass:   { name: "Midnight Glass", accent: "#7aa2ff", bg: "#0b1020", round: 14, note: "Frosted glass panels" },
-    neon:    { name: "Neon",           accent: "#ff3fbf", bg: "#0a0910", round: 8,  note: "Pink and violet" },
+    neon:    { name: "Neon",           accent: "#ff3fbf", accent2: "#8f6bff", bg: "#0a0910", round: 8,  note: "Pink and violet" },
     minimal: { name: "Minimal",        accent: "#e8e8e8", bg: "#1b1b1b", round: 3,  note: "Flat, no borders" },
     pro:     { name: "Pro Studio",     accent: "#2d8cff", bg: "#232323", round: 2,  note: "Compact, more room" },
-    sunset:  { name: "Sunset",         accent: "#ff8a3d", bg: "#1a1310", round: 12, note: "Warm, soft" },
+    sunset:  { name: "Sunset",         accent: "#ff8a3d", accent2: "#ff3d6e", bg: "#1a1310", round: 12, note: "Warm, soft" },
   };
-  const DEFAULT = { theme: "teal", accent: "#0dd8dd", bg: "#191919", round: 8 };
+  const DEFAULT = { theme: "teal", accent: "#0dd8dd", bg: "#191919", round: 8, accent2: "", text: "" };
   const load = () => { try { const l = (({ scale, ...l }) => l)(Object.assign({}, DEFAULT, JSON.parse(localStorage.getItem(KEY)) || {})); if (!THEMES[l.theme] && l.theme !== "custom") l.theme = "custom"; return l; } catch { return { ...DEFAULT }; } };
   let look = load();
 
@@ -25,7 +25,7 @@
   const light = c => { const [r, g, b] = hex(c); return (r * 299 + g * 587 + b * 114) / 1000; };
 
   const PROPS = ["--blue","--blue-2","--blue-soft","--blue-ink","--clip","--clip-2","--accent37","--bg","--panel","--panel-2","--panel-3","--raise","--stroke","--stroke-2","--stroke-3","--radius","--radius-sm","--text","--text-2","--muted","--faint",
-    "--t37-bg0","--t37-bg","--t37-p1","--t37-p2","--t37-p3","--t37-line","--t37-muted","--t37-text2","--t37-text","--t37-white","--t37-round"];
+    "--t37-bg0","--t37-bg","--t37-p1","--t37-p2","--t37-p3","--t37-line","--t37-muted","--t37-text2","--t37-text","--t37-white","--t37-round","--accent2"];
   const isDefault = l => Object.keys(DEFAULT).every(k => l[k] === DEFAULT[k]);
   function apply(l) {
     const root = document.documentElement, s = root.style, a = l.accent, bg = l.bg;
@@ -71,6 +71,9 @@
     set("--text-2", isLight ? "#3a4049" : surf(.80));
     set("--muted", isLight ? "#5f6670" : surf(.62));
     set("--faint", isLight ? "#7a818b" : surf(.55));
+    // Your own text colour and second colour (used by two-colour themes like Neon and Sunset).
+    if (l.text) { set("--t37-text", l.text); set("--t37-white", l.text); set("--text", l.text); set("--t37-text2", mix(l.text, bg, .18)); set("--text-2", mix(l.text, bg, .18)); }
+    set("--accent2", l.accent2 || THEMES[l.theme]?.accent2 || a);
     set("--t37-round", l.round + "px");
     set("--radius", l.round + "px");
     set("--radius-sm", Math.max(0, Math.round(l.round * .62)) + "px");
@@ -94,13 +97,15 @@
   d.id = "look37";
   d.innerHTML = `<div class="look37">
     <div class="lookHead37"><h3>Appearance</h3><button type="button" id="lookClose37" class="quietButton" aria-label="Close">✕</button></div>
-    <p class="lookHint37">Each theme changes the whole program: colours, panels, corners, fonts and effects. Changes show straight away and are saved on this PC.</p>
+    <p class="lookHint37">Pick a theme, then change any of its colours below. Saved on this PC.</p>
     <h4>Themes</h4>
     <div id="lookThemes37" class="lookThemes37"></div>
     <h4>Make it yours</h4>
     <div class="lookGrid37">
       <label>Accent colour <input type="color" id="lookAccent37"></label>
       <label>Background <input type="color" id="lookBg37"></label>
+      <label>Second colour <input type="color" id="lookAccent2_37"></label>
+      <label>Text <input type="color" id="lookText37"></label>
       <label class="wide37">Rounded corners <span><input type="range" id="lookRound37" min="0" max="16" step="1"> <b id="lookRoundV37"></b></span></label>
     </div>
     <div class="lookFoot37">
@@ -115,17 +120,22 @@
     const b = document.createElement("button");
     b.type = "button"; b.dataset.theme = id; b.className = "lookTheme37";
     b.innerHTML = `<i style="background:${t.bg}"><em style="background:${t.accent}"></em></i><span>${t.name}<small>${t.note}</small></span>`;
-    b.onclick = () => { look = { ...look, theme: id, accent: t.accent, bg: t.bg, round: t.round }; refresh(); };
+    b.onclick = () => { look = { ...look, theme: id, accent: t.accent, bg: t.bg, round: t.round, accent2: "", text: "" }; refresh(); };
     themes.append(b);
   }
   function refresh() {
     apply(look); save();
     el("lookAccent37").value = look.accent; el("lookBg37").value = look.bg;
+    el("lookAccent2_37").value = look.accent2 || THEMES[look.theme]?.accent2 || look.accent;
+    el("lookText37").value = look.text || (light(look.bg) > 140 ? "#14171c" : "#eeeeee");
     el("lookRound37").value = look.round; el("lookRoundV37").textContent = look.round + "px";
     for (const b of themes.children) b.classList.toggle("on", b.dataset.theme === look.theme);
   }
-  el("lookAccent37").oninput = e => { look = { ...look, theme: "custom", accent: e.target.value }; refresh(); };
-  el("lookBg37").oninput = e => { look = { ...look, theme: "custom", bg: e.target.value }; refresh(); };
+  const own = () => (THEMES[look.theme] ? look.theme : "custom");
+  el("lookAccent37").oninput = e => { look = { ...look, theme: own(), accent: e.target.value }; refresh(); };
+  el("lookAccent2_37").oninput = e => { look = { ...look, theme: own(), accent2: e.target.value }; refresh(); };
+  el("lookText37").oninput = e => { look = { ...look, theme: own(), text: e.target.value }; refresh(); };
+  el("lookBg37").oninput = e => { look = { ...look, theme: own(), bg: e.target.value }; refresh(); };
   el("lookRound37").oninput = e => { look = { ...look, round: +e.target.value }; refresh(); };
   el("lookReset37").onclick = () => { look = { ...DEFAULT }; refresh(); };
   el("lookDone37").onclick = el("lookClose37").onclick = () => d.close();

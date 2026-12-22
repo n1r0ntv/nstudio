@@ -97,7 +97,7 @@ function resetSection(id,quiet=false){
     case "library": val("gameFilter","Minecraft");val("gameSearch","");$("gameStatus").textContent="";renderGameplay();break;
     case "trim": $("whole").click();if($("showSplitRatio"))$("showSplitRatio").checked=false;break;
     case "mixer": if(typeof stopAllAudioPreviews === "function") stopAllAudioPreviews();normalMuted=splitMuted=false;check("mute0",false);check("mute1",true);val("vol0",100);val("vol1",100);val("offset",0);mix();sync();break;
-    case "brand": check("blue",false);val("width",1080);val("bannerScale",100);bar=null;check("mark",!!logo);break;
+    case "brand": check("blue",false);val("width",1080);val("bannerBg","#000000");val("bannerLogo","#53fc18");val("bannerText","#ffffff");val("bannerScale",100);bar=null;check("mark",!!logo);break;
     case "headline": check("headlineCustomColors",false);val("headlineInk","#ffffff");val("headlinePaper","#171717");val("headlineEdge","#000000");cap=null;val("size",55);val("headlineWidth",62);val("style","card");val("intro",0);check("below",true);break;
     case "words": val("cueAccent1","#ffda39");val("cueAccent2","#52b3ff");val("cueAccent3","#ff79c6");val("cueEmoji","🔥");cuePos=null;val("look","Streamer");$("look").onchange();check("visible",true);val("accuracy","base");val("lang","auto");break;
     case "glow": check("neon",false);val("tint","#168aff");val("hex","#168AFF");val("power",70);val("thick",10);val("span",100);manualY=null;manualX=540;pinned=false;$("neon").onchange();break;

@@ -14,3 +14,8 @@ html.themed37 .quickTile.loaded{border-color:color-mix(in srgb,currentColor 22%,
 /* Status line at the bottom: quiet grey text instead of accent colour */
 #msg,html.themed37 #msg{color:#9aa1ab!important}
 html.lightTheme37 #msg{color:#5d6470!important}
+
+/* Banner colour pickers */
+.bannerColours{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px}
+.bannerColours label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2,#c9ccd1)}
+.bannerColours input[type=color]{width:100%;height:30px;padding:2px;border-radius:6px;cursor:pointer}
