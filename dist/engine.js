@@ -135,7 +135,7 @@ async function analysis(action, extra, duration, task) {
         headers:{"Content-Type":"application/octet-stream","X-Caption-Model":extra.accuracy,"X-Caption-Language":extra.lang}
       });
       const body=await response.json().catch(()=>({}));
-      if(!response.ok||!Array.isArray(body.words))throw Error(body.error||"Local captions unavailable. Restart NStudio or choose Inside NStudio captions.");
+      if(!response.ok||!Array.isArray(body.words))throw Error(body.error||"Local captions unavailable. Restart NStudio or choose the Backup engine.");
       return body.words;
     }catch(e){
       if(controller.signal.aborted)throw Error("Caption processing cancelled.");

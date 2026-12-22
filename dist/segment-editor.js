@@ -138,7 +138,7 @@ function hasEditorSelection(){return selectedLayer!==null||selectedPiece>=0||sel
 function keepsEditorSelection(target){
   if(target.closest('#lookBrowser,#toptab_effects,#toptab_adjustment,#toptab_filters,#toptab_transitions,#visualEffects,#tab_visualEffects'))return true;
   // The canvas owns hit-testing, including empty pixels and resize handles.
-  if(target.closest("#inspector34,#bin34,.overlayRow,#cv,.segment,.audioSegment,.captionSegment"))return true;
+  if(target.closest("#inspector34,#bin34,.overlayRow,.fxClip37,.cut37,#cv,.segment,.audioSegment,.captionSegment"))return true;
   if(target.closest("#bottomTrack")&&media[1]&&split)return true;
   if(target.closest("dialog[open]"))return true;
   // AI Clips is a browse surface like Streamers: its controls never clear a selection.

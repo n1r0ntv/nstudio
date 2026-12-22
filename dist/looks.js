@@ -46,7 +46,7 @@
  // Keep the existing panel usable when the desktop shelf is collapsed.
  function select(id,value){
   const control=$(id);
-  if(busy||value===control.value)return;
+  if(busy||value===control.value&&!window.boxSelect37?.mixed(controlsFx[id]))return;
   control.value=value;
   control.dispatchEvent(new Event('input',{bubbles:true}));
   control.dispatchEvent(new Event('change',{bubbles:true}));

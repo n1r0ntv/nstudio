@@ -89,7 +89,7 @@
    };
    grid.append(row);
    for(const x of lane.items){
-   const b=document.createElement('button');row.lastChild.append(b);
+   const b=document.createElement('button');b.dataset.layer=x.id;row.lastChild.append(b);
    b.classList.toggle('selected34',selected===x.id);b.title=label(x);
    position(b,x,d);
    const select=()=>{
@@ -247,5 +247,12 @@
   }
   if(lastDuration!==previewDuration())rows();
  };
- window.composition={save,restore,paint,image,releaseOverlay};
+ // Group edits from the box selection. The caller owns the undo step.
+ function removeMany(ids){clips=clips.filter(x=>!ids.has(x.id));if(ids.has(selected))selected=null;changed();}
+ function moveMany(ids,delta){
+  const d=previewDuration();
+  for(const x of clips)if(ids.has(x.id))x.at=clamp(x.at+delta,0,Math.max(0,d-x.length));
+  changed();
+ }
+ window.composition={save,restore,paint,image,releaseOverlay,removeMany,moveMany,selectedId:()=>selected};
 })();
