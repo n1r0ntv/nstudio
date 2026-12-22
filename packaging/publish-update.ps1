@@ -10,8 +10,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 $git = (Get-Command git -ErrorAction SilentlyContinue).Source
-if (-not $git) { $git = Join-Path $env:USERPROFILE '.cache\codex-runtimes\codex-primary-runtime\dependencies\native\git\cmd\git.exe' }
-if (-not (Test-Path $git)) { throw 'Git was not found. Install Git for Windows first.' }
+if (-not $git) { throw 'Git was not found. Install Git for Windows first.' }
 if (-not (Test-Path .git)) { throw 'This folder is not connected to GitHub yet.' }
 $current = (Get-Content dist\version.json -Raw | ConvertFrom-Json).version
 $parse = { param($v) [version](($v.TrimStart('v') + '.0.0').Split('.')[0..2] -join '.') }
