@@ -1,4 +1,4 @@
-﻿; NStudio-Setup.exe - installs NStudio for the current Windows user (no admin needed).
+; NStudio-Setup.exe - installs NStudio for the current Windows user (no admin needed).
 ; Built by build-installer.ps1 with Inno Setup 6.7 (https://jrsoftware.org).
 ;   /TESTCOPY=1  installs a test copy: no shortcuts and no entry in Installed apps, so the real install is untouched.
 [Setup]
@@ -99,6 +99,87 @@ Root: HKCU; Subkey: "{#Un}"; ValueType: dword; ValueName: "EstimatedSize"; Value
 Filename: "{app}\NStudio.exe"; WorkingDir: "{app}"; Description: "Launch NStudio now"; Flags: postinstall nowait skipifsilent
 
 [Code]
+{ Browse opens the normal Windows folder window instead of Inno's old folder list. }
+type
+  IShellItem = interface(IUnknown)
+    '{43826D1E-E718-42EE-BC55-A1E261C37BFE}'
+    procedure BindToHandler;
+  end;
+  IFileOpenDialog = interface(IUnknown)
+    '{D57C7288-D4AD-4768-BE02-9D969532D960}'
+    function Show(Owner: HWND): HRESULT;
+    procedure SetFileTypes;
+    procedure SetFileTypeIndex;
+    procedure GetFileTypeIndex;
+    procedure Advise;
+    procedure Unadvise;
+    function SetOptions(Options: DWORD): HRESULT;
+    function GetOptions(out Options: DWORD): HRESULT;
+    procedure SetDefaultFolder;
+    function SetFolder(Item: IShellItem): HRESULT;
+    procedure GetFolder;
+    procedure GetCurrentSelection;
+    procedure SetFileName;
+    procedure GetFileName;
+    function SetTitle(Title: String): HRESULT;
+    function SetOkButtonLabel(Text: String): HRESULT;
+    procedure SetFileNameLabel;
+    function GetResult(out Item: IShellItem): HRESULT;
+  end;
+
+function SHCreateItemFromParsingName(Path: String; Bind: DWORD; const Id: TGUID; out Item: IShellItem): HRESULT;
+  external 'SHCreateItemFromParsingName@shell32.dll stdcall';
+function SHGetIDListFromObject(Item: IUnknown; out List: DWORD): HRESULT;
+  external 'SHGetIDListFromObject@shell32.dll stdcall';
+function SHGetPathFromIDList(List: DWORD; Path: String): BOOL;
+  external 'SHGetPathFromIDListW@shell32.dll stdcall';
+procedure CoTaskMemFree(P: DWORD);
+  external 'CoTaskMemFree@ole32.dll stdcall';
+
+var
+  OldBrowse: TNotifyEvent;
+
+procedure BrowseClick(Sender: TObject);
+var
+  Dialog: IFileOpenDialog;
+  Item: IShellItem;
+  Options: DWORD;
+  List: DWORD;
+  Path: String;
+begin
+  try
+    Dialog := IFileOpenDialog(CreateComObject(StringToGUID('{DC1C5A9C-E88A-4DDE-A5A1-60F82A20AEF7}')));
+    OleCheck(Dialog.GetOptions(Options));
+    OleCheck(Dialog.SetOptions(Options or $20 or $40)); { pick folders, only real ones on this PC }
+    Dialog.SetTitle('Choose where to install NStudio');
+    Dialog.SetOkButtonLabel('Select folder');
+    { Start next to the NStudio folder, or in the nearest folder that exists. }
+    Path := ExtractFileDir(RemoveBackslashUnlessRoot(WizardForm.DirEdit.Text));
+    while (Path <> '') and not DirExists(Path) and (ExtractFileDir(Path) <> Path) do Path := ExtractFileDir(Path);
+    if DirExists(Path) and (SHCreateItemFromParsingName(Path, 0, StringToGUID('{43826D1E-E718-42EE-BC55-A1E261C37BFE}'), Item) = 0) then
+      Dialog.SetFolder(Item);
+    if Dialog.Show(WizardForm.Handle) <> 0 then Exit; { cancelled }
+    OleCheck(Dialog.GetResult(Item));
+    OleCheck(SHGetIDListFromObject(Item, List));
+    SetLength(Path, 1024);
+    if SHGetPathFromIDList(List, Path) then begin
+      Path := RemoveBackslashUnlessRoot(Copy(Path, 1, Pos(#0, Path) - 1));
+      { NStudio always gets a folder of its own. }
+      if CompareText(ExtractFileName(Path), 'NStudio') <> 0 then Path := AddBackslash(Path) + 'NStudio';
+      WizardForm.DirEdit.Text := Path;
+    end;
+    CoTaskMemFree(List);
+  except
+    OldBrowse(Sender); { very old or broken Windows: the simple list still works }
+  end;
+end;
+
+procedure InitializeWizard;
+begin
+  OldBrowse := WizardForm.DirBrowseButton.OnClick;
+  WizardForm.DirBrowseButton.OnClick := @BrowseClick;
+end;
+
 function RealInstall: Boolean;
 begin
   Result := ExpandConstant('{param:TESTCOPY|0}') <> '1';

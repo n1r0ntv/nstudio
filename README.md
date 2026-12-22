@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Made by a Clipper for a Clipper.</b><br>
-  The free editor for Kick clippers. TikTok, Reels, Shorts and X, done in minutes.
+  The free editor for clippers. TikTok, Reels, Shorts and X, done in minutes.
 </p>
 
 <p align="center">
@@ -16,7 +16,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/price-free-53fc18?style=flat-square" alt="Free">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2d8cff?style=flat-square" alt="Windows 10 and 11">
-  <a href="https://discord.gg/N8Xb7F5Gm3"><img src="https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white" alt="Join the Discord"></a>
+  <a href="https://discord.gg/Msd2rzTsbt"><img src="https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white" alt="Join the Discord"></a>
   <a href="https://ko-fi.com/n1r0ntv"><img src="https://img.shields.io/badge/Ko--fi-support-ff5e5b?style=flat-square&logo=kofi&logoColor=white" alt="Support on Ko-fi"></a>
 </p>
 
@@ -28,7 +28,7 @@
 
 ## What Is NStudio?
 
-I clip Kick streams, and every editor I tried was too slow, too expensive or put a watermark on everything. So I made my own.
+I'm a clipper, and every editor I tried was too slow, too expensive or put a watermark on everything. So I made my own.
 
 Grab a Kick or Twitch clip, put gameplay under it, add a banner, a headline and captions, then export and post. It all happens in one place, with no subscription, no watermark and no account. Your videos stay on your PC.
 
@@ -69,7 +69,7 @@ The editor stays the same for everyone.<br><br>
 <table>
 <tr>
 <td colspan="2" valign="top">
-<img src="docs/screenshots/feature-streamers.gif" alt="Searching for a Kick streamer and browsing their clips inside NStudio">
+<img src="docs/screenshots/feature-streamers.gif" alt="Switching between Kick and Twitch and browsing streamer clips inside NStudio">
 <h3>Kick and Twitch Clips Inside the App</h3>
 Pick Kick or Twitch, search for a streamer and browse their latest clips with views and length. Sort them, filter them, save your favourite streamers, then press Edit to open a clip in the editor.
 </td>
@@ -204,7 +204,7 @@ Only use content you're allowed to use. Many streamers are happy to be clipped, 
 
 ## Ideas and Bugs
 
-Join the **[NStudio Discord](https://discord.gg/N8Xb7F5Gm3)** to suggest features, report bugs or get help. The **REPORT A BUG** button in the app takes you there too.
+Join the **[NStudio Discord](https://discord.gg/Msd2rzTsbt)** to suggest features, report bugs or get help. The **REPORT A BUG** button in the app takes you there too.
 
 ## For Developers
 

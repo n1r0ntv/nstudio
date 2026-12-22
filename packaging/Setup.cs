@@ -14,7 +14,7 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 
 [assembly: AssemblyTitle("NStudio Setup")]
-[assembly: AssemblyDescription("Installs NStudio, the free video editor for Kick clippers")]
+[assembly: AssemblyDescription("Installs NStudio, the free video editor for clippers")]
 [assembly: AssemblyCompany("n1r0ntv")]
 [assembly: AssemblyProduct("NStudio")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 n1r0ntv")]

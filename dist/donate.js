@@ -14,7 +14,7 @@
   d.innerHTML = `<div class="don37">
     <div class="donHead37"><span class="heart37">♥</span><div><h3>Enjoying NStudio?</h3><small>Made by a Clipper for a Clipper · free and made by n1r0ntv</small></div></div>
     <div class="donText37">
-      <p>I'm a Kick clipper myself, and I built NStudio to make clipping easier for people like me, free, with no paywalls or subscriptions.</p>
+      <p>I'm a clipper myself, and I built NStudio to make clipping easier for people like me, free, with no paywalls or subscriptions.</p>
       <p>If it's helping you out, a small donation keeps it free and online and funds new features. No pressure at all, and if you can't, no worries, keep clipping! 🎬</p>
     </div>
     <button type="button" id="donateGo37" class="primary">DONATE</button>
