@@ -149,6 +149,11 @@ This does **not** mean Windows found a virus. It appears for new programs that a
 - **Checked on VirusTotal:** 62 of 64 antivirus engines found nothing, including Avast, AVG, BitDefender and Google. Two (Arctic Wolf and Trapmine) flagged it, which I believe are false alarms. [See the full result](https://www.virustotal.com/gui/file/8a8a865a916323d5838b007db0b9df2d7521a4a19eac9f79d0f22b90caa6a90b).
 - Microsoft Defender found no threats when I scanned it. You can scan it yourself too.
 
+<p align="center">
+  <a href="https://www.virustotal.com/gui/file/8a8a865a916323d5838b007db0b9df2d7521a4a19eac9f79d0f22b90caa6a90b"><img src="docs/screenshots/virustotal.png" width="760" alt="VirusTotal result for NStudio-Setup.exe: 2 of 64 engines flagged it, the rest found nothing"></a><br>
+  <sub>The VirusTotal result for the v1.0 installer. I've reported both flags as false alarms.</sub>
+</p>
+
 Only download NStudio from the [releases page](../../releases/latest).
 
 ## Shortcuts
