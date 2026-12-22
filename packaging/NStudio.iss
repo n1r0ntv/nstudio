@@ -34,6 +34,8 @@ LicenseFile={#Work}\terms.txt
 Compression=lzma2/max
 SolidCompression=yes
 LZMAUseSeparateProcess=yes
+; ffmpeg.exe and ffprobe.exe are 100 MB each and almost the same: a 256 MB window packs the second one to nearly nothing.
+LZMADictionarySize=262144
 WizardStyle=modern dark hidebevels
 WizardSizePercent=120,115
 WizardBackColor=#0f1115
