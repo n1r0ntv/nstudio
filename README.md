@@ -38,6 +38,15 @@ Grab a Kick clip, put gameplay under it, add a banner, a headline and captions, 
 <h3>❤️ Keep NStudio Free</h3>
 NStudio is free and always will be. No ads, no watermark, no paywall.<br>
 If it saves you time, a small donation helps me keep it running and keep the updates coming.<br><br>
+<b>What Supporters Get</b><br>
+The Supporter role on Discord<br>
+A private supporters chat<br>
+A first look at new features<br>
+A vote on what gets added next<br>
+Priority help<br>
+Your name on the supporters list here, if you want it<br><br>
+Any amount counts. Put your Discord username in the Ko-fi message to get your role.<br>
+The editor stays the same for everyone.<br><br>
 <a href="https://ko-fi.com/n1r0ntv"><img src="docs/screenshots/donate-button.png" height="48" alt="Donate on Ko-fi"></a>
 </td>
 </tr>
