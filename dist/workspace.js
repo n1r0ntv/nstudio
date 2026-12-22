@@ -38,7 +38,7 @@ function drawSelection(){
   const c=previewContext, scale=W/Math.max(1,cv.getBoundingClientRect().width), d=8*scale;
   const lw=Math.max(3,scale*2.5), inset=lw/2+1;
   // Inset the outline so it is completely visible at canvas and split boundaries.
-  c.save();c.lineWidth=lw;c.strokeStyle="#438fff";
+  c.save();c.lineWidth=lw;c.strokeStyle=window.nstudioTheme?.accent||"#438fff";
   c.strokeRect(r[0]+inset,r[1]+inset,Math.max(0,r[2]-2*inset),Math.max(0,r[3]-2*inset));c.fillStyle="#fff";
   if(previewClock()?.paused!==false&&!safeGuideEnabled)for(const [x,y] of handles(r,selectedLayer)){c.fillRect(x-d/2,y-d/2,d,d);c.strokeRect(x-d/2,y-d/2,d,d);}
 

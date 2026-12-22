@@ -701,7 +701,7 @@ function paintSplitRatios(c) {
     c.fillStyle = "#fff";
     c.fillText(label, W / 2, y);
   }
-  c.strokeStyle = "#87baff";
+  c.strokeStyle = window.nstudioTheme?.accent || "#87baff";
   c.lineWidth = 4;
   c.setLineDash([16, 10]);
   c.beginPath();

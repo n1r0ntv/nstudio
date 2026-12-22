@@ -151,7 +151,7 @@ function footageBounds(n){
 }
 function paintAlignmentGuides(){
  if(!alignmentGuides||!drag||previewClean()||busy)return;
- const c=previewContext;c.save();c.strokeStyle='#26e4e9';c.lineWidth=2*W/Math.max(1,cv.getBoundingClientRect().width);c.beginPath();
+ const c=previewContext;c.save();c.strokeStyle=window.nstudioTheme?.accent||'#26e4e9';c.lineWidth=2*W/Math.max(1,cv.getBoundingClientRect().width);c.beginPath();
  if(alignmentGuides.x){c.moveTo(W/2,0);c.lineTo(W/2,H);}
  if(alignmentGuides.y!=null){c.moveTo(0,alignmentGuides.y);c.lineTo(W,alignmentGuides.y);}
  c.stroke();c.restore();
@@ -481,11 +481,11 @@ function draw() {
   drawCue(ctx);
   if (safeGuideEnabled && !previewClean()) paintSafeGuide(ctx);
   if (split && previewClock()?.paused !== false && !previewClean() && !safeGuideEnabled) {
-    ctx.fillStyle = "#398cff";
+    ctx.fillStyle = window.nstudioTheme?.accent || "#398cff";
     ctx.beginPath();
     ctx.roundRect(W-136, h - 24, 118, 48, 24);
     ctx.fill();
-    ctx.fillStyle = "#071020";
+    ctx.fillStyle = window.nstudioTheme?.ink || "#071020";
     ctx.fillRect(W-104, h - 7, 54, 4);
     ctx.fillRect(W-104, h + 4, 54, 4);
   }

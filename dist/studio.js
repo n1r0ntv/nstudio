@@ -143,19 +143,20 @@ $("exportTab").onclick = () => tab("quality");
 tab("frame");
 function placeholder(n, y, h) {
   const c = ctx,
-    accent = n ? "#8cb9ff" : "#398cff",
+    T = window.nstudioTheme,
+    accent = T ? T.accent : n ? "#8cb9ff" : "#398cff",
     cy = y + h / 2;
   c.save();
   c.beginPath();
   c.rect(0, y, W, h);
   c.clip();
-  c.fillStyle = n ? "#10151d" : "#181c23";
+  c.fillStyle = T ? (n ? T.bg : T.panel) : n ? "#10151d" : "#181c23";
   c.fillRect(0,y,W,h);
-  c.strokeStyle="#36404c";c.lineWidth=2;c.strokeRect(1,y+1,W-2,h-2);
+  c.strokeStyle=T?T.line:"#36404c";c.lineWidth=2;c.strokeRect(1,y+1,W-2,h-2);
   c.translate(540, cy);
   const z = Math.min(1, h / 400);
   c.scale(z, z);
-  c.fillStyle = "#253347";
+  c.fillStyle = T ? T.soft : "#253347";
   c.beginPath();
   c.roundRect(-66, -165, 132, 132, 10);
   c.fill();
@@ -171,7 +172,7 @@ function placeholder(n, y, h) {
   c.textAlign = "center";
   c.textBaseline = "middle";
   c.font = "bold 60px system-ui";
-  c.fillStyle = "#ffffff";
+  c.fillStyle = T ? T.text : "#ffffff";
   c.fillText(n ? "Add secondary" : "Add main clip", 0, 47);
   c.fillStyle = accent;
   c.font = "44px system-ui";

@@ -31,7 +31,9 @@
     const root = document.documentElement, s = root.style, a = l.accent, bg = l.bg;
     root.dataset.theme37 = l.theme;
     // The default look is exactly the stylesheet, untouched.
-    if (isDefault(l)) { PROPS.forEach(p => s.removeProperty(p)); root.classList.remove("themed37", "lightTheme37"); return; }
+    if (isDefault(l)) { PROPS.forEach(p => s.removeProperty(p)); root.classList.remove("themed37", "lightTheme37");
+      // NStudio default: the stylesheet's own teal and greys.
+      window.nstudioTheme = { accent: "#0dd8dd", soft: "#183b40", ink: "#0b1a30", text: "#eceef2", muted: "#a2a2a2", bg: "#191919", panel: "#252525", panel2: "#303030", panel3: "#383838", line: "#353535" }; try { window.draw?.(); } catch {} return; }
     root.classList.add("themed37");
     const isLight = light(bg) > 140;
     root.classList.toggle("lightTheme37", isLight);
@@ -72,6 +74,12 @@
     set("--t37-round", l.round + "px");
     set("--radius", l.round + "px");
     set("--radius-sm", Math.max(0, Math.round(l.round * .62)) + "px");
+    // Colours for what NStudio draws on the preview itself (empty-slot cards, selection, handles).
+    // Editor-only marks: they are never part of an exported video.
+    const v = k => s.getPropertyValue(k).trim();
+    window.nstudioTheme = { accent: v("--blue-2"), soft: v("--blue-soft"), ink: v("--blue-ink"), text: v("--t37-text"), muted: v("--t37-muted"),
+      bg: v("--t37-bg"), panel: v("--t37-p1"), panel2: v("--t37-p2"), panel3: v("--t37-p3"), line: v("--t37-line") };
+    try { window.draw?.(); } catch {}
   }  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(look)); } catch {} };
   apply(look);
 
