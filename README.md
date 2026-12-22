@@ -146,7 +146,8 @@ This does **not** mean Windows found a virus. It appears for new programs that a
 - It installs only for you and doesn't need an admin password.
 - It doesn't start with Windows or run after you close it.
 - You can uninstall it from Settings → Apps.
-- You can scan it yourself with Microsoft Defender or [VirusTotal](https://www.virustotal.com).
+- **Checked on VirusTotal:** 62 of 64 antivirus engines found nothing, including Avast, AVG, BitDefender and Google. Two (Arctic Wolf and Trapmine) flagged it, which I believe are false alarms. [See the full result](https://www.virustotal.com/gui/file/8a8a865a916323d5838b007db0b9df2d7521a4a19eac9f79d0f22b90caa6a90b).
+- Microsoft Defender found no threats when I scanned it. You can scan it yourself too.
 
 Only download NStudio from the [releases page](../../releases/latest).
 
@@ -207,7 +208,7 @@ Join the **[NStudio Discord](https://discord.gg/N8Xb7F5Gm3)** to suggest feature
 
 - The editor is plain HTML and JavaScript in `dist/`, with no build step. The local engine is `local_server.py`.
 - Run the tests: `python -m unittest discover -s tests -p "test_*.py"`
-- Build the installer: `powershell -ExecutionPolicy Bypass -File packaging\build-installer.ps1` (creates `release\NStudio-Setup.exe`)
+- Build the installer: `powershell -ExecutionPolicy Bypass -File packaging\build-installer.ps1` (creates `release\NStudio-Setup.exe`, needs the free [Inno Setup](https://jrsoftware.org/isdl.php))
 - Publish an update: `powershell -ExecutionPolicy Bypass -File packaging\publish-update.ps1 -Version 1.1 -Notes "What changed"`. Installed copies update from this repository.
 </details>
 

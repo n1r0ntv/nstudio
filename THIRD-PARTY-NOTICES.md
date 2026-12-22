@@ -38,3 +38,6 @@ Minecraft, GTA, Fortnite, Rocket League, EA SPORTS FC, TikTok, Instagram, YouTub
 
 ## Microsoft WebView2 SDK
 NStudio.exe shows the editor in its own window using the Microsoft Edge WebView2 runtime that ships with Windows 10/11. The SDK files in packaging/webview2 (Microsoft.Web.WebView2.Core.dll, Microsoft.Web.WebView2.WinForms.dll, WebView2Loader.dll; version 1.0.4402.50) are Copyright (C) Microsoft Corporation and redistributed under their BSD-style licence: packaging/webview2/LICENSE.txt.
+
+## Inno Setup
+NStudio-Setup.exe is made with Inno Setup, Copyright (C) 1997-2026 Jordan Russell, portions Copyright (C) 2000-2026 Martijn Laan. Licence: https://jrsoftware.org/files/is/license.txt
