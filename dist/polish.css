@@ -33,14 +33,14 @@ html.lightTheme37 #msg{color:#5d6470!important}
 button.primary,button.active,.primary:hover,#exportTab,#tabs .subChip.active,.publishPlatformTabs button[aria-pressed="true"],.publishedTabs button[aria-pressed="true"],.quickLinks button.primary{border-color:var(--blue);box-shadow:none}
 #topTabs .topTab.active,#leftPanel #tabs .subChip.active,#dock34 button.active{box-shadow:none}
 .ratioChoices button.active,.blurChoices button.active{outline:0}
-.bufferSteps37 .primaryLink37{background:var(--blue);color:#fff;border-color:var(--blue)}
+.bufferSteps37 .primaryLink37{background:var(--blue);color:var(--on-blue,#fff);border-color:var(--blue)}
 #preset{display:none!important} /* same as "50/50 split" above it */
 
 /* Boxes, steps and drop areas use the same greys as the rest of the program */
 html:not(.themed37) .steps37 button{background:var(--panel-2);border-color:var(--stroke-2);color:var(--text-2)}
 html:not(.themed37) .steps37 button i{background:var(--panel-3);color:var(--text)}
 html:not(.themed37) .steps37 button.on{background:var(--blue-soft);border-color:var(--blue);color:#fff}
-html:not(.themed37) .steps37 button.on i{background:var(--blue);color:#fff}
+html:not(.themed37) .steps37 button.on i{background:var(--blue);color:var(--on-blue,#fff)}
 html:not(.themed37) .steps37 button:not(.on):hover{border-color:#5a5a5a;color:var(--text)}
 html:not(.themed37) .group37,html:not(.themed37) .bufferSteps37{background:var(--panel-2);border-color:var(--stroke-2)}
 html:not(.themed37) .group37 .label37{color:var(--muted)}
@@ -114,7 +114,7 @@ body:not(.large) main.fullWidth:not(.publishingWorkspace) #tools{grid-row:1/-1!i
 /* Light theme: step numbers and the "not connected" note were dark boxes */
 html.lightTheme37 .steps37 button{border-color:var(--t37-line)}
 html.lightTheme37 .steps37 button i{background:var(--t37-p3)}
-html.lightTheme37 .steps37 button.on i{background:var(--blue);color:#fff}
+html.lightTheme37 .steps37 button.on i{background:var(--blue);color:var(--on-blue,#fff)}
 html.lightTheme37 .pick{border-color:var(--t37-muted)}
 html.lightTheme37 .warn37{background:#fff3d6!important;border-color:#e0b354!important}
 html.lightTheme37 .warn37 small{color:#6b4700!important}
@@ -155,3 +155,7 @@ main.empty34 #stage:not(.previewFull) #start37{display:flex;flex-direction:colum
 #start37 p b{color:var(--text);font-weight:600}
 .steps37 li{display:flex}
 .steps37 button{min-height:38px}
+/* Messages keep their contrast on the light theme */
+html.lightTheme37 .publishWorkspaceStatus{color:color-mix(in srgb,var(--blue-2) 80%,#000)}
+html.lightTheme37 #aiClips #aiClipStatus[data-kind="error"]{color:#a8321c}
+html.themed37 #gameCards .gameCard button:is(:nth-of-type(2),:hover):not(:disabled){color:var(--on-blue,#fff)}

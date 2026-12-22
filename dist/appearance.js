@@ -24,7 +24,12 @@
   const mix = (a, b, t) => toHex(hex(a).map((v, i) => v + (hex(b)[i] - v) * t));
   const light = c => { const [r, g, b] = hex(c); return (r * 299 + g * 587 + b * 114) / 1000; };
 
-  const PROPS = ["--blue","--blue-2","--blue-soft","--blue-ink","--clip","--clip-2","--accent37","--bg","--panel","--panel-2","--panel-3","--raise","--stroke","--stroke-2","--stroke-3","--radius","--radius-sm","--text","--text-2","--muted","--faint",
+  // Readable text whatever colour is picked: contrast, and a shade that can be read on every given background.
+  const lum = c => { const f = hex(c).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const readable = (c, toward, ...on) => { for (let t = 0; t <= 1; t += .05) { const k = t ? mix(c, toward, t) : c; if (on.every(b => contrast(k, b) >= 4)) return k; } return toward; };
+
+  const PROPS = ["--on-blue","--blue","--blue-2","--blue-soft","--blue-ink","--clip","--clip-2","--accent37","--bg","--panel","--panel-2","--panel-3","--raise","--stroke","--stroke-2","--stroke-3","--radius","--radius-sm","--text","--text-2","--muted","--faint",
     "--t37-bg0","--t37-bg","--t37-p1","--t37-p2","--t37-p3","--t37-line","--t37-muted","--t37-text2","--t37-text","--t37-white","--t37-round","--accent2"];
   const isDefault = l => Object.keys(DEFAULT).every(k => l[k] === DEFAULT[k]);
   function apply(l) {
@@ -40,8 +45,12 @@
     const set = (k, v) => s.setProperty(k, v);
     // Accent (the app calls it "blue" for historic reasons).
     set("--blue", mix(a, isLight ? "#000000" : "#000000", .32));
-    set("--blue-2", isLight && light(a) > 170 ? mix(a, "#000000", .35) : a);
     set("--blue-soft", mix(bg, a, isLight ? .16 : .22));
+    const chip = mix(bg, isLight ? "#000000" : "#ffffff", isLight ? .08 : .17);
+    // A colour the person picked stays exactly that colour; only the built-in themes are tuned.
+    const own = THEMES[l.theme]?.accent !== a || THEMES[l.theme]?.bg !== bg;
+    set("--blue-2", own ? (isLight && light(a) > 170 ? mix(a, "#000000", .35) : a) : readable(a, isLight ? "#000000" : "#ffffff", mix(bg, a, isLight ? .16 : .22), chip));
+    set("--on-blue", contrast("#ffffff", mix(a, "#000000", .32)) >= 4 ? "#ffffff" : "#0b0f14");
     set("--blue-ink", light(a) > 150 ? "#0b0f14" : "#ffffff");
     set("--clip", mix(a, "#000000", .45));
     set("--clip-2", a);

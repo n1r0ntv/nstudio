@@ -165,7 +165,7 @@ main[data-page="quality"] #close34{display:block;order:99}
  .identity{gap:6px}.identity small{display:none}
  .identity strong{font-size:14px}.brandLogo{width:23px;height:23px}
  .actions button,#exportTab{min-height:24px;padding:3px 9px;font-size:11.5px;border-radius:5px}
- #exportTab,#import34,#quality #save{background:#00b7c4;color:#fff}
+ #exportTab,#import34,#quality #save{background:#00b7c4;color:var(--on-blue,#04282b)}
  .headerCenter{position:absolute;left:50%;transform:translateX(-50%);z-index:2}
  header:has(#topTabs) .headerCenter{position:static;transform:none}
  header #topTabs .topTab{padding-inline:8px}
@@ -365,7 +365,7 @@ main[data-page="quality"]:not(.foldR) #tools{width:560px}
 .doneChoices37 button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:13px 14px;border-radius:11px;min-height:76px;white-space:normal}
 .doneChoices37 button b{font-size:14.5px}
 .doneChoices37 button small{font-weight:400;opacity:.85;line-height:1.3}
-.doneChoices37 #doneDownload37{background:#00b7c4;color:#fff;border:0}
+.doneChoices37 #doneDownload37{background:#00b7c4;color:var(--on-blue,#04282b);border:0}
 .doneChoices37 #donePost37{background:#1f252d;border:1px solid #3a4450}
 .saved37{color:#7fe3c4}
 #doneEdit37{align-self:center;background:none;border:0;color:#aab4bf;text-decoration:underline}

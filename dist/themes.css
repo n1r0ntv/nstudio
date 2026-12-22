@@ -68,7 +68,7 @@ html[data-theme37=sunset] button.primary,html[data-theme37=sunset] #exportTab{ba
 
 /* Light theme: a few controls use tinted text made for dark backgrounds */
 html.lightTheme37 :is(.stageTop #previewBlur,.preset,#timelineDuration){color:var(--blue)!important}
-html.lightTheme37 #ver37{background:var(--blue)!important;color:#fff!important}
+html.lightTheme37 #ver37{background:var(--blue)!important;color:var(--on-blue,#fff)!important}
 html.lightTheme37 .reportBug37{color:#c62828;border-color:#e57373}
 html.lightTheme37 :is(button.active,button.primary,#split.active){color:#fff!important}
 html.lightTheme37 :is(#tabs .subChip.active,#leftPanel #tabs .subChip.active,#dock34 button.active,.topTab.active){color:var(--blue)!important}
