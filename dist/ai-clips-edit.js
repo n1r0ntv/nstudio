@@ -180,7 +180,7 @@
     try {
       for (const clip of clips) {
         if (stopJob) break;
-        const task = taskProgress.begin("AI Clips", "Cutting clip " + clip.index + " from the source…");
+        const task = taskProgress.begin("AI Studio", "Cutting clip " + clip.index + " from the source…");
         let local;
         try { local = await window.nstudioLoadClipSource(clip, sourceId, safe + ".mp4", (sourceName || "Long video") + " · clip " + clip.index, task); }
         finally { task.end(); }

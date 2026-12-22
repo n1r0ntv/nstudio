@@ -31,7 +31,7 @@ const pages = {
   published: ["Published", "M3 4H21V20H3Z M7 12L10 15L17 8"],
   bufferSettings: ["Buffer", "M9 3H15V6L19 8L22 7L23 12L20 14L19 18L20 21H15L13 19H9L7 21H3L4 17L3 13L1 11L3 7L6 8L9 6Z M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"],
   projects: ["Projects", "M2 6H10L12 8H22V20H2Z"],
-  aiClips: ["AI Clips", "M3 5H21V19H3Z M8 9L15 12L8 15Z M12 2V4 M12 20V22"],
+  aiClips: ["AI Studio", "M3 5H21V19H3Z M8 9L15 12L8 15Z M12 2V4 M12 20V22"],
 };
 // CapCut-style top tabs. Each tab owns a set of pages; the pages become chips under the panel header.
 // Pages marked `inspector: true` open in the right-hand inspector (contextual) instead of the left panel.

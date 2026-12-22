@@ -1,80 +1,148 @@
 <p align="center">
-  <img src="dist/nstudio-profile.png" width="96" alt="NStudio logo">
+  <img src="dist/nstudio-profile.png" width="110" alt="NStudio logo">
 </p>
 
 <h1 align="center">NStudio</h1>
-<p align="center"><b>v1.0 · MADE BY n1r0ntv</b></p>
-<p align="center"><i>Made by a Clipper for a Clipper.</i></p>
-<p align="center"><a href="https://discord.gg/N8Xb7F5Gm3"><b>Join the NStudio Discord</b></a> · suggestions, bug reports and help</p>
-<p align="center">A free desktop video editor made for clippers, mainly Kick clippers.<br>Turn stream clips into Shorts, TikToks, Reels and X posts in minutes.<br>Everything runs on your own PC: nothing is uploaded unless you choose to publish.</p>
+
+<p align="center">
+  <b>Made by a Clipper for a Clipper.</b><br>
+  The free video editor for clippers. Turn stream clips into Shorts, TikToks, Reels and X posts in minutes.
+</p>
+
+<p align="center">
+  <a href="../../releases/latest"><img src="https://img.shields.io/badge/Download-NStudio%20for%20Windows-0dd8dd?style=for-the-badge&logo=windows&logoColor=white" alt="Download NStudio for Windows"></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/version-1.0-0dd8dd?style=flat-square" alt="Version 1.0">
+  <img src="https://img.shields.io/badge/price-free-53fc18?style=flat-square" alt="Free">
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2d8cff?style=flat-square" alt="Windows 10 and 11">
+  <a href="https://discord.gg/N8Xb7F5Gm3"><img src="https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white" alt="Join the Discord"></a>
+  <a href="https://ko-fi.com/n1r0ntv"><img src="https://img.shields.io/badge/Ko--fi-support-ff5e5b?style=flat-square&logo=kofi&logoColor=white" alt="Support on Ko-fi"></a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/editor.jpg" width="900" alt="The NStudio editor with a split-screen short">
+</p>
 
 ---
 
-## What it does
+## Why NStudio
 
-- **Split-screen shorts in minutes.** Put your stream clip on top and gameplay underneath, in 9:16, 1:1, 4:5 or 16:9.
-- **A real timeline.** Split, trim, delete left/right of the playhead (Q / W), reorder clips, frame-by-frame stepping, undo/redo, snapping, zoom with Ctrl+wheel and a right-click menu. Audio waveforms and video thumbnails are shown on the tracks.
-- **Gameplay library.** Built-in gameplay (Minecraft, parkour, GTA, Fortnite, Rocket League, FC 27 and more) or your own file. The gameplay track can be split and parts hidden too.
-- **Streamers.** Browse a Kick channel's clips and drop one straight into the editor.
-- **Audio.** Music, detachable clip audio, extra audio tracks with fades and loops, volume per track, and a searchable library of reaction sounds.
-- **Captions.** Automatic captions made on your PC (Whisper), editable, styled, with optional swear-word masking.
-- **AI Studio.** Paste a long video link or drop a file. NStudio finds the best short clips, scores them, writes titles, hashtags and captions, can follow the speaker in 9:16, and sends any clip to the timeline.
-- **Text and looks.** Headlines, banners, neon line, watermark, filters, transitions and safe-zone guides.
-- **Join videos.** Add more videos after your main video (+ Add video). Each one becomes its own clip on the timeline, and your edits are kept.
-- **Export.** MP4 with audio, made on your PC. Optional publishing tools are included but never post anything on their own.
-- **Projects.** Saved on your PC, with automatic recovery of your last edit and backup/restore to a file.
-- **Themes.** Eight full looks for the whole program (Light, Kick, Midnight Glass, Neon and more) or your own colours.
+Clipping should be quick. NStudio puts everything a clipper needs in one place: grab a Kick clip, drop gameplay underneath, add a headline and captions, and export a vertical video ready to post. No subscription, no watermark, no account.
 
-## Getting started (Windows)
+Everything runs on your own PC. Your videos are never uploaded anywhere unless you choose to post them.
 
-1. Download **`NStudio-Setup.exe`** from the [Releases](../../releases) page.
-2. Run it. Windows may show "Windows protected your PC" because the installer is new and not signed yet: press **More info**, then **Run anyway**.
-3. Follow the installer. NStudio opens in its own window and puts a shortcut on your desktop and in the Start menu.
+## Features
 
-The first start sets up NStudio's media tools (FFmpeg, yt-dlp) in the background. Your projects are saved inside NStudio on your PC.
-To remove it, use **Settings → Apps → Installed apps → NStudio → Uninstall**. You can choose to keep or delete your projects.
+| | |
+|---|---|
+| ✂️ **Split-screen shorts** | Your clip on top, gameplay underneath. 9:16 for TikTok, Reels and Shorts, 1:1 for X, plus 4:5 and 16:9. |
+| 🎬 **A real timeline** | Split, trim, reorder, delete left or right of the playhead (Q / W), undo and redo, snapping, zoom, waveforms and thumbnails. |
+| ➕ **Join videos** | Add more videos after your main video. Each one becomes its own clip, and your edits stay. |
+| 🎮 **Gameplay library** | Minecraft parkour, GTA, Fortnite, Rocket League, FC 27, Subway Surfers and more, or paste any YouTube link. |
+| 🟢 **Kick clips built in** | Search a streamer, browse their latest clips and drop one straight into the editor. |
+| 🤖 **AI Studio** | Give it a long stream or video. It finds the best moments, scores them and writes titles, hashtags and captions. It can also follow the speaker in 9:16. |
+| 💬 **Automatic captions** | Made on your PC, word by word, in many languages. Edit them, style them and hide swear words. |
+| 🏷️ **Banners and text** | Streamer banners, headlines, watermark, neon line, filters, transitions and safe-zone guides. |
+| 🔊 **Audio** | Music, sound effects, extra audio tracks with fades, and volume for every track. |
+| 📤 **Save or post** | Export an MP4, then save it or post it to TikTok, YouTube, Instagram and more through your own free Buffer account. |
+| 🎨 **Themes** | Eight full looks for the whole program, from Light to Neon, or your own colours. |
+| 💾 **Projects** | Saved on your PC, with automatic recovery and backup to a file. |
+| 🔄 **Automatic updates** | NStudio updates itself when a new version comes out. Your projects stay as they are. |
 
-**Requirements:** Windows 10 or 11 (64-bit), about 1 GB of free space, and an internet connection for the first setup and for downloading clips.
-## Updates
+## Screenshots
 
-NStudio updates itself. Every time you start it, it:
+<p align="center">
+  <img src="docs/screenshots/themes.jpg" width="900" alt="Four NStudio themes: Light, Midnight Glass, Kick and Neon"><br>
+  <sub>Themes change the whole program. Light, Midnight Glass, Kick and Neon shown here.</sub>
+</p>
 
-- checks this repository for a newer version, downloads it, installs it and restarts;
-- keeps your projects, media, AI models and settings exactly as they were (replaced files are backed up in `.nstudio-update-backup`);
-- updates yt-dlp and NStudio's own Deno to their latest versions.
+<p align="center">
+  <img src="docs/screenshots/ai-studio.jpg" width="440" alt="AI Studio">
+  <img src="docs/screenshots/export.jpg" width="440" alt="Save video page"><br>
+  <sub>AI Studio finds clips in long videos. Export has one-click presets for every platform.</sub>
+</p>
 
-If you are offline it simply opens your current version.
-To turn automatic updates off, set the environment variable `NSTUDIO_NO_UPDATE=1`.
+## Install
+
+1. Download **NStudio-Setup.exe** from the [latest release](../../releases/latest).
+2. Open it. If Windows shows **"Windows protected your PC"**, press **More info**, then **Run anyway**. This appears because NStudio is new and the installer is not signed yet.
+3. Follow the installer. NStudio opens in its own window, with shortcuts on your desktop and in the Start menu.
+
+The first start sets up NStudio's media tools in the background. After that it is ready to go.
+
+**You need:** Windows 10 or 11 (64-bit), about 1 GB of free space, and internet for the first setup and for downloading clips.
+
+**To uninstall:** Settings → Apps → Installed apps → NStudio → Uninstall. You can choose to keep or delete your projects.
 
 ## Keyboard shortcuts
 
 | Action | Key |
 |---|---|
 | Play / pause | Space |
-| Split at playhead | Ctrl+B |
-| Delete left / right of playhead | Q / W |
-| Delete selection | Delete |
+| Split at the playhead | Ctrl+B |
+| Delete left / right of the playhead | Q / W |
+| Delete the selection | Delete |
 | Undo / redo | Ctrl+Z / Ctrl+Y |
 | Previous / next frame | Shift+Left / Shift+Right |
-| Zoom timeline | Ctrl+wheel, Ctrl+= / Ctrl+- / Ctrl+0 |
+| Zoom the timeline | Ctrl+wheel, Ctrl+= / Ctrl+- / Ctrl+0 |
 
-All shortcuts can be changed in the editor under **Shortcuts**.
+You can change every shortcut in NStudio under **Shortcuts**.
+
+## FAQ
+
+<details>
+<summary><b>Is NStudio really free?</b></summary>
+
+Yes. No subscription, no watermark and no account. You can use it for videos you earn money from, and the videos you make are yours. If you want to help keep it going, you can [support it on Ko-fi](https://ko-fi.com/n1r0ntv).
+</details>
+
+<details>
+<summary><b>Are my videos uploaded anywhere?</b></summary>
+
+No. Editing, captions, AI Studio and exporting all happen on your PC. Something only leaves your PC when you download a clip or choose to post a video.
+</details>
+
+<details>
+<summary><b>Why does Windows warn me when I install it?</b></summary>
+
+Windows shows that warning for new programs that are not signed with a paid certificate yet. Press **More info**, then **Run anyway**. The full source code is here on GitHub, so anyone can check what it does.
+</details>
+
+<details>
+<summary><b>How do I post to TikTok, YouTube or Instagram?</b></summary>
+
+Make a free [Buffer](https://buffer.com) account, connect your channels there, and paste your Buffer key into NStudio under **Export → Connect accounts**. NStudio shows you the three steps. It never posts anything unless you press the button.
+</details>
+
+<details>
+<summary><b>Where are my projects saved?</b></summary>
+
+Inside NStudio on your PC. Use **Projects → Back up** to save them to a file you can keep or move to another PC.
+</details>
+
+<details>
+<summary><b>Can I use any clip or gameplay I find?</b></summary>
+
+Only use videos you have the right to use. Many streamers allow clipping, and the gameplay library uses footage creators share for this, but always check. NStudio is not affiliated with Kick, TikTok, YouTube, Instagram, Buffer or any game publisher.
+</details>
 
 ## Suggestions and bug reports
 
-Join the **[NStudio Discord](https://discord.gg/N8Xb7F5Gm3)** to suggest features, report bugs and get help. Inside the app, the **REPORT A BUG** button at the top opens the same server.
-
-## Privacy
-
-NStudio runs a small server on your own computer (`localhost` only). Your videos, projects and captions stay on your PC. Clip downloads and publishing only happen when you start them. Only download videos you have the right to use.
+Join the **[NStudio Discord](https://discord.gg/N8Xb7F5Gm3)** to suggest features, report bugs or get help. In the app, the **REPORT A BUG** button takes you to the same place.
 
 ## For developers
 
-- The editor is plain HTML/JS in `dist/` (no build step). The local server is `local_server.py`.
-- Tests: `python -m unittest discover -s tests -p "test_*.py"` and the Node checks in `tests/run-tests.bat`.
-- Release a new version: `powershell -ExecutionPolicy Bypass -File packaging\publish-update.ps1 -Version 1.1 -Notes "What changed"`. It pushes to this repo; installed copies update from it. The installer (`NStudio-Setup.exe`) goes on the Releases page.
+<details>
+<summary>Build and test</summary>
+
+- The editor is plain HTML and JavaScript in `dist/` (no build step). The engine on your PC is `local_server.py`.
+- Tests: `python -m unittest discover -s tests -p "test_*.py"`.
 - Build the installer: `powershell -ExecutionPolicy Bypass -File packaging\build-installer.ps1` (writes `release\NStudio-Setup.exe`).
+- Publish an update: `powershell -ExecutionPolicy Bypass -File packaging\publish-update.ps1 -Version 1.1 -Notes "What changed"`. Installed copies update from this repository.
+</details>
 
-## Credits
+## Licence
 
-Made by **n1r0ntv**. **The code is public to read, but it is not free to reuse:** you can use NStudio for free (including for videos you earn money from), but you may not sell, copy, redistribute, modify or rebrand it. See [LICENSE](LICENSE). Third-party components and media keep their own licences; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). NStudio is not affiliated with or endorsed by TikTok, Instagram, YouTube, Kick, Buffer or any game publisher.
+Made by **n1r0ntv**. NStudio is free to use, and its code is public so you can see how it works. That does not make it free to reuse: you may not sell, copy, redistribute, change or rebrand it. See [LICENSE](LICENSE). Third-party parts keep their own licences, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
