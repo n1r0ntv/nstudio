@@ -27,6 +27,19 @@
 
 ---
 
+## See it in action
+
+<p align="center">
+  <img src="docs/screenshots/demo-split-screen.gif" width="900" alt="Making a split-screen short: main clip, gameplay underneath, Kick banner, then playback"><br>
+  <sub><b>A split-screen short in seconds.</b> Add your clip, drop gameplay underneath, add a banner and play it back.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/demo-timeline.gif" width="440" alt="Splitting a clip on the timeline">
+  <img src="docs/screenshots/demo-themes.gif" width="440" alt="Switching between NStudio themes"><br>
+  <sub><b>Left:</b> split and cut on the timeline. <b>Right:</b> themes restyle the whole program.</sub>
+</p>
+
 ## Why NStudio
 
 Clipping should be quick. NStudio puts everything a clipper needs in one place: grab a Kick clip, drop gameplay underneath, add a headline and captions, and export a vertical video ready to post. No subscription, no watermark, no account.
@@ -54,20 +67,37 @@ Everything runs on your own PC. Your videos are never uploaded anywhere unless y
 ## Screenshots
 
 <p align="center">
+  <img src="docs/screenshots/gameplay.jpg" width="440" alt="The gameplay library with ready-to-use clips">
+  <img src="docs/screenshots/banner.jpg" width="440" alt="A Kick streamer banner on the split line"><br>
+  <sub><b>Left:</b> the gameplay library, ready to drop under your clip. <b>Right:</b> a Kick banner on the split line.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/headline.jpg" width="440" alt="A headline on top of the video">
+  <img src="docs/screenshots/timeline.jpg" width="440" alt="One clip split into three parts on the timeline"><br>
+  <sub><b>Left:</b> headlines with your own text and emoji. <b>Right:</b> one clip split into three on the timeline.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/x-square.jpg" width="440" alt="The square 1:1 layout for X with the banner along the bottom">
+  <img src="docs/screenshots/ai-studio.jpg" width="440" alt="AI Studio"><br>
+  <sub><b>Left:</b> the square 1:1 layout for X. <b>Right:</b> AI Studio finds the best moments in long videos.</sub>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/themes.jpg" width="900" alt="Four NStudio themes: Light, Midnight Glass, Kick and Neon"><br>
   <sub>Themes change the whole program. Light, Midnight Glass, Kick and Neon shown here.</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/ai-studio.jpg" width="440" alt="AI Studio">
-  <img src="docs/screenshots/export.jpg" width="440" alt="Save video page"><br>
-  <sub>AI Studio finds clips in long videos. Export has one-click presets for every platform.</sub>
+  <img src="docs/screenshots/export.jpg" width="900" alt="The Save video page"><br>
+  <sub>Export has one-click presets for every platform. Save the MP4 or post it straight from NStudio.</sub>
 </p>
 
 ## Install
 
 1. Download **NStudio-Setup.exe** from the [latest release](../../releases/latest).
-2. Open it. If Windows shows **"Windows protected your PC"**, press **More info**, then **Run anyway**. This appears because NStudio is new and the installer is not signed yet.
+2. Open it. If Windows says **"Windows protected your PC"**, press **More info**, then **Run anyway**. This is normal for new programs, see [why below](#about-the-windows-warning).
 3. Follow the installer. NStudio opens in its own window, with shortcuts on your desktop and in the Start menu.
 
 The first start sets up NStudio's media tools in the background. After that it is ready to go.
@@ -75,6 +105,30 @@ The first start sets up NStudio's media tools in the background. After that it i
 **You need:** Windows 10 or 11 (64-bit), about 1 GB of free space, and internet for the first setup and for downloading clips.
 
 **To uninstall:** Settings → Apps → Installed apps → NStudio → Uninstall. You can choose to keep or delete your projects.
+
+### About the Windows warning
+
+<p align="center">
+  <img src="docs/screenshots/windows-warning.png" width="760" alt="The Windows protected your PC screen: press More info, then Run anyway"><br>
+  <sub>What the screen looks like. Press <b>More info</b>, then <b>Run anyway</b>.</sub>
+</p>
+
+The first time you open the installer, Windows may show a blue screen that says **"Windows protected your PC"**. This does **not** mean a virus was found. It is Microsoft Defender SmartScreen saying it does not know this program yet.
+
+Windows shows this for new programs that:
+
+- **are not signed with a paid code-signing certificate.** These certificates cost hundreds of dollars a year, so many free and independent programs start without one.
+- **have not been downloaded by many people yet.** SmartScreen trusts a program more as more people use it, so the warning can go away over time.
+
+Why you can trust NStudio:
+
+- **The code is public.** Everything NStudio does is in this repository for anyone to read.
+- **It installs only for you.** It goes into your own user folder and does not need an admin password.
+- **Nothing runs in the background.** NStudio only runs while its window is open, and it does not start with Windows.
+- **It uninstalls cleanly** from Settings → Apps, like any other program.
+- **You can check it yourself.** Right-click the installer and scan it with Microsoft Defender, or upload it to [VirusTotal](https://www.virustotal.com).
+
+Only download NStudio from the [Releases](../../releases/latest) page here. If you got it anywhere else, delete it.
 
 ## Keyboard shortcuts
 
@@ -107,7 +161,7 @@ No. Editing, captions, AI Studio and exporting all happen on your PC. Something 
 <details>
 <summary><b>Why does Windows warn me when I install it?</b></summary>
 
-Windows shows that warning for new programs that are not signed with a paid certificate yet. Press **More info**, then **Run anyway**. The full source code is here on GitHub, so anyone can check what it does.
+Windows shows that warning for new programs that are not signed with a paid certificate yet. It does not mean anything is wrong. Press **More info**, then **Run anyway**. See [About the Windows warning](#about-the-windows-warning) for the full explanation.
 </details>
 
 <details>
