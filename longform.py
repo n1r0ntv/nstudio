@@ -1051,8 +1051,10 @@ def ai_tools_status():
     """Report which optional local AI packages are importable right now."""
     missing = []
     for module, package in (('numpy', 'numpy'), ('cv2', 'opencv-python-headless'), ('ctranslate2', 'ctranslate2'),
-                            ('faster_whisper', 'faster-whisper'), ('tokenizers', 'tokenizers'), ('av', 'av')):
+                            ('faster_whisper', 'faster-whisper'), ('tokenizers', 'tokenizers')):
         try:
+            if module == 'faster_whisper':
+                _av_shim()
             __import__(module)
         except Exception:
             missing.append(package)
@@ -1063,7 +1065,8 @@ def ai_tools_status():
 # faster-whisper is installed without dependencies because two of its pins
 # (onnxruntime, older av) have no wheel for the newest Python; the pieces that
 # matter here are installed explicitly instead.
-AI_PACKAGES = ['numpy', 'opencv-python-headless', 'ctranslate2', 'tokenizers<1,>=0.13', 'av', 'huggingface-hub']
+# PyAV ('av') is not needed: NStudio always hands faster-whisper decoded samples (see _av_shim).
+AI_PACKAGES = ['numpy', 'opencv-python-headless', 'ctranslate2', 'tokenizers<1,>=0.13', 'huggingface-hub']
 AI_NO_DEPS = ['faster-whisper']
 
 
@@ -1094,7 +1097,8 @@ def install_ai_tools(progress=None):
         raise LongformError('Speech engine installation failed: ' + (result.stderr or result.stdout)[-300:])
     # Verify by importing from the tools folder in a fresh process (what the server does).
     code = ('import sys; sys.path.insert(0, sys.argv[1]); '
-            'import numpy, cv2, ctranslate2, tokenizers, av, faster_whisper; '
+            'import importlib.util as _u, types as _t; "av" in sys.modules or _u.find_spec("av") or sys.modules.setdefault("av", _t.ModuleType("av")); '
+            'import numpy, cv2, ctranslate2, tokenizers, faster_whisper; '
             'print("ok")')
     probe = subprocess.run([sys.executable, '-I', '-c', code, str(base)], capture_output=True, text=True,
                            encoding='utf-8', errors='replace', timeout=120)
@@ -1105,6 +1109,16 @@ def install_ai_tools(progress=None):
 
 
 _MODEL_CACHE = {}
+
+
+def _av_shim():
+    """faster-whisper imports PyAV when it loads, but only uses it to decode audio files.
+    NStudio always passes 16 kHz samples it already decoded, so the 80 MB PyAV build is not
+    shipped; an empty stand-in lets faster-whisper load. A real PyAV, if present, is used as is."""
+    import importlib.util
+    import types
+    if 'av' not in sys.modules and importlib.util.find_spec('av') is None:
+        sys.modules.setdefault('av', types.ModuleType('av'))
 
 
 def caption_samples(data, model, lang, cancel):
@@ -1130,6 +1144,7 @@ def transcribe(samples, model_name=DEFAULT_MODEL, language=None, progress=None, 
     loaded for the session so re-analysing the same video is instant.
     """
     try:
+        _av_shim()
         from faster_whisper import WhisperModel
     except ImportError:
         raise LongformError('Local speech recognition is not installed. Open AI Studio and install the free AI tools once.') from None

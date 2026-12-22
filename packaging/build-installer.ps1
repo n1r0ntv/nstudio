@@ -97,7 +97,7 @@ try {
     if ($tag -and $tag -notmatch "cp$pyVer-") { throw "Bundled packages ($tag) do not match Python $pyVer." }
     Get-ChildItem $pyHome -Recurse -File -Force | ForEach-Object {
       $rel = $_.FullName.Substring($pyHome.Length).TrimStart('\')
-      if ($rel -match '^(Doc|tcl|include)\\|\\__pycache__\\|^Lib\\(test|idlelib|tkinter|turtledemo)\\|^Lib\\site-packages\\(?!pip)') { return }
+      if ($rel -match '^(Doc|tcl|include)\\|\\__pycache__\\|^Lib\\(test|idlelib|tkinter|turtledemo|ensurepip)\\|^Lib\\site-packages\\(?!pip)|^NEWS\.txt$|^DLLs\\(tcl|tk)[^\\]*\.dll$|^DLLs\\_tkinter\.pyd$') { return }
       & $add $_.FullName ('.nstudio-python\' + $rel)
     }
     # 2. FFmpeg + FFprobe (GPL build; licence in dist\ffmpeg-license.txt) and Deno.
@@ -115,7 +115,12 @@ try {
       $base = Join-Path $root $d
       Get-ChildItem $base -Recurse -File -Force | ForEach-Object {
         $rel = $_.FullName.Substring($root.Length + 1)
+        # Left out to keep the install small, none of it is used by NStudio:
+        #   PyAV (av, av.libs: 80 MB of FFmpeg DLLs; faster-whisper gets decoded samples, see longform._av_shim),
+        #   OpenCV's video-reading FFmpeg DLL (40 MB; vision.py only runs face detection on frames it is given),
+        #   packages' own test suites, type stubs and C headers.
         if ($rel -match '\\__pycache__\\|\.pyc$|\\\.locks\\|yolo11n|faster-whisper-(?!tiny)') { return }
+        if ($rel -match '^\.nstudio-tools\\(av|av\.libs|av-[^\\]+\.dist-info)\\|opencv_videoio_ffmpeg|\\tests?\\|\.pyi$|\\include\\') { return }
         & $add $_.FullName $rel
       }
     }

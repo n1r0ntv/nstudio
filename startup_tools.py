@@ -244,6 +244,7 @@ def ai_tools_report(directory=IMPORT_DIR):
     launcher whether they are importable, so a missing set is visible at startup.
     """
     code = ('import sys; sys.path.insert(0, sys.argv[1]); '
+            'import importlib.util as _u, types as _t; "av" in sys.modules or _u.find_spec("av") or sys.modules.setdefault("av", _t.ModuleType("av")); '
             'import numpy, cv2, ctranslate2, faster_whisper; print("ok")')
     try:
         result = run([sys.executable, '-I', '-c', code, str(directory)], timeout=30)

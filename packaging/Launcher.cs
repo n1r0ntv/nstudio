@@ -719,6 +719,15 @@ class AppForm : Form
     readonly string url;
     FormWindowState before = FormWindowState.Maximized;
 
+    // Throwaway caches the window builds up (web cache, compiled scripts, GPU shaders, crash dumps).
+    // Projects, settings and saved logins (IndexedDB, Local Storage, cookies) are never touched.
+    static void CleanCaches()
+    {
+        var web = Path.Combine(DataFolder, "EBWebView");
+        foreach (var rel in new[] { @"Default\Cache", @"Default\Code Cache", @"Default\GPUCache", @"Default\DawnGraphiteCache", @"Default\DawnWebGPUCache",
+                                    "GrShaderCache", "ShaderCache", "GraphiteDawnCache", @"Crashpad\reports" })
+            try { var d = Path.Combine(web, rel); if (Directory.Exists(d)) Directory.Delete(d, true); } catch { }
+    }
     public static string DataFolder { get { return Environment.GetEnvironmentVariable("NSTUDIO_WEBVIEW_DATA") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NStudio", "WebView2"); } }
 
     public static bool Available()
@@ -745,7 +754,10 @@ class AppForm : Form
         {
             try
             {
-                var env = await Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateAsync(null, DataFolder);
+                CleanCaches();
+                // A small web cache: NStudio's pages come from this PC, so a big one only fills the disk.
+                var options = new Microsoft.Web.WebView2.Core.CoreWebView2EnvironmentOptions("--disk-cache-size=33554432");
+                var env = await Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateAsync(null, DataFolder, options);
                 await web.EnsureCoreWebView2Async(env);
                 var core = web.CoreWebView2;
                 core.Settings.IsStatusBarEnabled = false;
