@@ -1158,7 +1158,7 @@ $("saveCover").onclick=async()=>{
   }catch{showStatus("Could not save cover image.");}
   finally{canvas.width=canvas.height=1;}
 };
-$("masterPreset").onclick=()=>{$("res").value="2160";$("fps").value="60";$("rate").value="65";estimate();clearFinished()};
+$("masterPreset").onclick=()=>{$("res").value="2160";$("fps").value="120";bestRate=true;estimate();clearFinished()};
 
 // Quick-start tiles: the two things every edit needs, one click each.
 $("quickMain").onclick=()=>{if(busy)return;$("f0").click();};

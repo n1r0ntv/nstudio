@@ -263,6 +263,6 @@
  });
  $('close34').onclick=()=>tab('frame');
  for(const [id,ratio,rate] of [['short34','9:16',12],['tube34','16:9',20]])$(id).onclick=()=>{
-  setCanvasRatio(ratio);$('res').value='1080';$('fps').value='30';$('rate').value=rate;estimate();draw()
+  bestRate=false;setCanvasRatio(ratio);$('res').value='1080';$('fps').value='30';$('rate').value=rate;estimate();draw()
  };
 })();

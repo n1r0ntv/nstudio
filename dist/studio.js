@@ -346,7 +346,17 @@ async function updateSource(file) {
     input?.dispose();
   }
 }
+// Master keeps the highest bitrate that stays inside the 1.5 GB export limit.
+let bestRate = false;
+const MAX_RATE = 240;
+function fitRate(seconds) {
+  return Math.max(1, Math.min(MAX_RATE, Math.floor(1.45e9 * 8 / Math.max(seconds, .1) / 1e6 - .16)));
+}
 function estimate() {
+  if (bestRate) {
+    const best = fitRate(typeof editedDuration === "function" ? editedDuration() : end()-start());
+    if (Number.isFinite(best)) $("rate").value = best;
+  }
   const {width:w,height:hOut}=exportDimensions(),
     rate = +$("rate").value,
     f = +$("fps").value || sourceRate;
@@ -370,14 +380,16 @@ function estimate() {
     if(factor>1.05)$("qualityHint").textContent+=`${n?"Gameplay":"Your clip"} is upscaled ${factor.toFixed(1)}×, so it can look softer. `;
   }
 }
-for (const id of ["res", "fps", "rate"]) $(id).oninput = estimate;
+for (const id of ["res", "fps", "rate"]) $(id).oninput = () => { if (id !== "fps") bestRate = false; estimate(); };
 $("socialPreset").onclick = () => {
+  bestRate = false;
   $("res").value = 1080;
   $("fps").value = 60;
   $("rate").value = 20;
   estimate();
 };
 $("mobilePreset").onclick = () => {
+  bestRate = false;
   $("res").value = 720;
   $("fps").value = 30;
   $("rate").value = 6;

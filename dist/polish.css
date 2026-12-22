@@ -26,3 +26,101 @@ html.lightTheme37 #msg{color:#5d6470!important}
 #tools{overflow-x:clip!important}
 #tools :is(label,.row):has(> .exactValue) > input[type="range"]{flex:0 1 170px!important;min-width:56px}
 #tools .styleOptions > :not(summary){margin-top:10px}
+
+/* ---- One look for every section ---- */
+
+/* Main buttons and picked options: flat, no glow and no pale blue edge */
+button.primary,button.active,.primary:hover,#exportTab,#tabs .subChip.active,.publishPlatformTabs button[aria-pressed="true"],.publishedTabs button[aria-pressed="true"],.quickLinks button.primary{border-color:var(--blue);box-shadow:none}
+#topTabs .topTab.active,#leftPanel #tabs .subChip.active,#dock34 button.active{box-shadow:none}
+.ratioChoices button.active,.blurChoices button.active{outline:0}
+.bufferSteps37 .primaryLink37{background:var(--blue);color:#fff;border-color:var(--blue)}
+#preset{display:none!important} /* same as "50/50 split" above it */
+
+/* Boxes, steps and drop areas use the same greys as the rest of the program */
+html:not(.themed37) .steps37 button{background:var(--panel-2);border-color:var(--stroke-2);color:var(--text-2)}
+html:not(.themed37) .steps37 button i{background:var(--panel-3);color:var(--text)}
+html:not(.themed37) .steps37 button.on{background:var(--blue-soft);border-color:var(--blue);color:#fff}
+html:not(.themed37) .steps37 button.on i{background:var(--blue);color:#fff}
+html:not(.themed37) .steps37 button:not(.on):hover{border-color:#5a5a5a;color:var(--text)}
+html:not(.themed37) .group37,html:not(.themed37) .bufferSteps37{background:var(--panel-2);border-color:var(--stroke-2)}
+html:not(.themed37) .group37 .label37{color:var(--muted)}
+html:not(.themed37) .pick{background:var(--panel-2);border-color:#5a5a5a}
+html:not(.themed37) .pick:hover{background:var(--panel-3);border-color:var(--blue-2)}
+.steps37 button,.group37,.bufferSteps37{border-radius:8px}
+.info37,html.themed37 .info37{background:none;border:0;padding:2px 0 0;color:var(--muted)}
+.group37 .label37{font-size:13px;letter-spacing:0;text-transform:none;font-weight:600;color:inherit!important}
+.presetLabel{font-size:13px!important;letter-spacing:0!important;text-transform:none!important}
+
+/* Page titles: same size, line and buttons on every page */
+.panelHeading h2{margin-right:auto}
+.panelHeading button{white-space:nowrap;flex:none}
+.panelHeading .backBtn37,.panelHeading #close34,.panelHeading #kickBrowserToggle{min-height:32px;padding:5px 12px}
+#bufferSettings > h2{padding-bottom:10px;border-bottom:1px solid var(--stroke-2);font-size:16px}
+#topTabs .topTab{white-space:nowrap}
+
+/* Full pages: the side menu runs all the way down */
+@media(min-width:761px){
+body:not(.large) main.kickBrowsing:not(.publishingWorkspace) #leftPanel,
+body:not(.large) main.publishingWorkspace #leftPanel{grid-row:1/-1;align-self:stretch;max-height:none}
+}
+
+/* Colour boxes: one style */
+#tools input[type="color"]{appearance:none;-webkit-appearance:none;width:100%;min-width:44px;height:32px!important;min-height:32px;padding:3px!important;border:1px solid var(--stroke-2);border-radius:6px;background:var(--panel-2);cursor:pointer}
+#tools input[type="color"]::-webkit-color-swatch-wrapper{padding:0}
+#tools input[type="color"]::-webkit-color-swatch{border:0;border-radius:3px}
+#tools label:has(> input[type="color"]){display:flex;flex-direction:column;align-items:stretch;gap:5px}
+
+/* Sliders: name on the left, slider and number on the right, one per line */
+#tools .row:has(> label > input[type="range"]) > button{flex:1 1 100%}
+#trim label:has(> .exactValue),#trim .row:has(> .exactValue){flex-wrap:nowrap!important}
+#watermark .wmBody .wmGrid{grid-template-columns:minmax(0,1fr)}
+#watermark .wmGrid label:has(> input[type="range"]){display:flex;align-items:center;justify-content:space-between;gap:10px;grid-column:1/-1;flex-wrap:nowrap}
+#watermark .wmGrid label:has(> input[type="range"]) > input{flex:0 1 170px;width:170px;min-width:56px;margin-left:auto;height:26px;min-height:26px}
+#watermark .wmGrid label:has(> input[type="range"]) > output{flex:0 0 46px;text-align:right;margin:0}
+
+/* Forms: same gap between a field, its buttons and its note */
+#published,#bufferManage,#bufferPanel,#bufferSetup{display:flex;flex-direction:column;gap:10px}
+#published[hidden],#bufferSetup[hidden],#bufferManage[hidden]{display:none}
+#aiClips label:has(> input[type="checkbox"]){display:flex;align-items:center;gap:9px}
+#aiClips label > input[type="checkbox"]{margin:0;flex:none}
+
+/* Music list: the source is a small link, not a big button */
+#creatorMusicList .soundRow > a{grid-column:1/-1;grid-row:2;justify-self:start;min-height:0;padding:0;border:0;background:none;color:var(--muted);font-size:11px;font-weight:450;text-decoration:underline;text-underline-offset:2px}
+#creatorMusicList .soundRow > a:hover{color:var(--text)}
+
+/* Preview speaker: a drawn icon that follows the theme */
+#monitorMute{font-size:0!important;display:inline-grid;place-items:center;color:inherit}
+#monitorMute::before{content:"";width:16px;height:16px;background:currentColor;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9H4z' fill='%23000'/%3E%3Cpath d='M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12'/%3E%3C/svg%3E");-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+#monitorMute.off37::before{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9H4z' fill='%23000'/%3E%3Cpath d='M17 9.5l5 5M22 9.5l-5 5'/%3E%3C/svg%3E")}
+
+/* Light theme: the Publish shortcut was white on white */
+html.lightTheme37 #quickStart .quickLinks button{color:var(--t37-text)!important}
+
+/* Page details */
+#publishWorkspaceHeader{background:none!important}
+.publishComposer > .pick{align-content:center;place-content:center}
+.socialSourceSwitch button[aria-pressed="true"]{border-color:var(--blue)!important}
+#ratioSummary{color:var(--blue-2)!important}
+#tools .exactValue{appearance:textfield;-moz-appearance:textfield;text-align:center;padding-inline:4px}
+#tools .exactValue::-webkit-inner-spin-button{display:none}
+#tools .row:has(> label > input[type="range"]){row-gap:12px}
+#neonTools{display:flex;flex-direction:column;gap:12px}
+#neonTools[hidden]{display:none}
+#neonTools .neonGap{margin:0}
+.kickFilters{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+.kickFilters label,.kickFilters select{width:100%}
+body:not(.large) main.fullWidth:not(.publishingWorkspace) #tools{grid-row:1/-1!important}
+
+/* Light theme: step numbers and the "not connected" note were dark boxes */
+html.lightTheme37 .steps37 button{border-color:var(--t37-line)}
+html.lightTheme37 .steps37 button i{background:var(--t37-p3)}
+html.lightTheme37 .steps37 button.on i{background:var(--blue);color:#fff}
+html.lightTheme37 .pick{border-color:var(--t37-muted)}
+html.lightTheme37 .warn37{background:#fff3d6!important;border-color:#e0b354!important}
+html.lightTheme37 .warn37 small{color:#6b4700!important}
+
+/* Empty project list says so */
+.listWrap37{position:relative}
+.listWrap37 select{width:100%}
+.listWrap37 span{display:none;position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12.5px;pointer-events:none}
+.listWrap37 select:not(:has(option)) + span{display:block}

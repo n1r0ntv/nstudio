@@ -305,6 +305,7 @@ async function exportVideo(duration) {
   if(typeof stopAllAudioPreviews==="function")stopAllAudioPreviews();
   $("play").textContent="Play";
   clearFinished();
+  if(bestRate)estimate();
   const {width,height}=exportDimensions(),
     fps = +$("fps").value || sourceRate,
     bitrate = +$("rate").value * 1e6;

@@ -89,7 +89,7 @@
   // Header button.
   const btn = document.createElement("button");
   btn.id = "lookButton37"; btn.type = "button"; btn.title = "Change how NStudio looks"; btn.setAttribute("aria-label", "Appearance");
-  btn.innerHTML = '<span aria-hidden="true">🎨</span> Look';
+  btn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg> Look';
   const projects = document.getElementById("project");
   projects?.parentNode.insertBefore(btn, projects);
 

@@ -59,7 +59,7 @@
   const text=none?'No audio':!audible?'Audio muted':'Audio enabled';
   const icon=$('monitorMute');
   const silent=none||monitorMuted||!+$('monitorVolume').value||(loaded&&!audible);
-  write(icon,silent?'🔇':'🔊');
+  write(icon,silent?'🔇':'🔊');icon.classList.toggle('off37',!!silent);
   const title=none?'No audio':monitorMuted?'Unmute preview':'Mute preview';
   if(icon.title!==title){icon.title=title;icon.setAttribute('aria-label',title)}
   if(notice.hidden!==!none)notice.hidden=!none;

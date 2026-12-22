@@ -50,7 +50,7 @@
   const heading = section.querySelector(".panelHeading") || section.querySelector("h2");
   const intro = el("p", "panelIntro", "Find highlights in a stream or recording. Your video is analysed locally on this PC.");
   const linkPanel = el("div", "kickSearchPanel");
-  linkPanel.append(el("b", null, "01   Source video"));
+  linkPanel.append(el("b", null, "Source video"));
   const linkRow = el("div", "kickSearchRow");
   const linkInput = el("input"); linkInput.id = "aiClipLink"; linkInput.type = "url"; linkInput.placeholder = "https://youtube.com/watch?v=… · Kick · Twitch · Vimeo · Zoom…";
   linkInput.setAttribute("aria-label", "Long video link"); linkInput.autocomplete = "off"; linkInput.spellcheck = false; linkInput.enterKeyHint = "go";
@@ -87,7 +87,7 @@
   linkPanel.append(toolsNote, installButton);
 
   const settingsPanel = el("div", "kickSearchPanel");
-  settingsPanel.append(el("b", null, "02   Choose your clips"));
+  settingsPanel.append(el("b", null, "Choose your clips"));
   const presets=el("div","studioPresets");
   const countPresets=el("div","studioPresets");
   const range=el("div","studioRange");
@@ -152,7 +152,7 @@
   const sourceLabel = el("small"); sourceLabel.id = "aiClipSource";
 
   const listHead = el("div", "aiClipListHead");
-  const listTitle = el("b", null, "03   Highlights");
+  const listTitle = el("b", null, "Highlights");
   const sort=el("select");sort.id="aiClipSort";sort.setAttribute("aria-label","Sort clips");
   for(const [key,label] of [["score","Highest score"],["start","Timeline order"],["length","Shortest first"]])sort.add(new Option(label,key));
   sort.onchange=()=>renderClips();
@@ -578,7 +578,7 @@
     const clips = (Array.isArray(result?.clips) ? result.clips : []).map(normaliseClip);
     clips.sort((a,b)=>sort.value==="score"?b.score-a.score:a[sort.value]-b[sort.value]);
     sort.hidden=clips.length<2;
-    listTitle.textContent=clips.length?"Highlights · "+clips.length:"03   Highlights";
+    listTitle.textContent=clips.length?"Highlights · "+clips.length:"Highlights";
     state.clips = clips;
     if (!clips.length) { exportButton.hidden = true; selectAllBox.checked = false; selectAllBox.disabled = true; return; }
     state.selected = new Set([...state.selected].filter((id) => clips.some((c) => c.id === id)));

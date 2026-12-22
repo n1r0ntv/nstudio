@@ -48,9 +48,9 @@
     const label = (id, text, title) => { const b = $(id); if (!b) return; b.textContent = text; b.title = title; grid.append(b); };
     label("short34", "TikTok / Reels / Shorts", "9:16 vertical, 1080p, 30 fps");
     label("tube34", "YouTube", "16:9 landscape, 1080p, 30 fps");
-    label("socialPreset", "Best quality · 60 fps", "Smooth 60 fps for social apps");
-    label("mobilePreset", "Faster · 30 fps", "Quicker export, good for slower PCs");
-    label("masterPreset", "Master · 4K", "Highest quality archive copy");
+    label("socialPreset", "1080p · 60 fps", "Smooth 60 fps for social apps");
+    label("mobilePreset", "Faster · 720p 30 fps", "Quicker export, good for slower PCs");
+    label("masterPreset", "Master · 4K 120 fps", "Best quality: 4K, 120 fps and the highest bitrate that fits");
     const firstRow = q.querySelector("#res")?.closest(".row");
     const settings = document.createElement("div");
     settings.className = "group37";
@@ -79,7 +79,7 @@
       if (hint) { hint.textContent = "Keep NStudio open while it exports. When it finishes, press Post online to share it."; done.append(hint); }
     }
     const back = $("close34");
-    if (back) { back.textContent = "Return to NStudio"; q.querySelector(".panelHeading")?.append(back) || q.querySelector("h2")?.after(back); }
+    if (back) { back.textContent = "Back to editor"; q.querySelector(".panelHeading")?.append(back) || q.querySelector("h2")?.after(back); }
   }
 
   // ---- Post online (Publish) ----
@@ -109,7 +109,7 @@
     const finished = $("finished");
     if (finished && /Export your edit or choose/.test(finished.textContent)) finished.textContent = "Choose an MP4 you saved, or use the video you are editing.";
   }
-  set($("publishBack"), "Return to NStudio");
+  set($("publishBack"), "Back to editor");
   set(document.querySelector("#publishWorkspaceHeader .publishHeading"), "Post online");
 
   // ---- My posts (Published) ----
@@ -129,6 +129,18 @@
     const setup = $("bufferSetup")?.querySelector("small");
     if (setup && /Connect using an API key/.test(setup.textContent)) setup.innerHTML = "<b>1.</b> Press <b>Get an API key</b> and copy your key from Buffer. <b>2.</b> Paste it below. <b>3.</b> Press <b>Connect Buffer</b>. The key is stored encrypted on this PC only.";
     set($("openPublish"), "Go to Post online");
+  }
+
+  // Every full page has the same way back, next to Reset.
+  for (const id of ["published", "aiClips", "streamers"]) {
+    const row = $(id)?.querySelector(".panelHeading"), reset = row?.querySelector(".sectionReset");
+    if (!row || row.querySelector(".backBtn37")) continue;
+    const kick = $(id).querySelector(".kickBrowserHeader");
+    const back = document.createElement("button");
+    back.type = "button"; back.className = "backBtn37"; back.textContent = "Back to editor";
+    back.onclick = () => tab("frame");
+    row.insertBefore(back, reset);
+    if (kick) { row.insertBefore($("kickBrowserToggle"), reset); kick.remove(); }
   }
 
   // ---- After an export: "Your video is ready" choice ----

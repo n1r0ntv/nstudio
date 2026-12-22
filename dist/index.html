@@ -208,7 +208,7 @@
               </div>
 </section>
           <section id="trim">
-            <b>Split-screen proportions</b><label><input type="checkbox" id="showSplitRatio"> Show main / secondary percentages on preview</label><div class="row splitPresetRow"><button id="split5050" type="button">50 / 50</button><button id="split6535" type="button">65 / 35</button><button id="split3565" type="button">35 / 65</button></div><label> Main / Secondary <output id="ratioSummary">50% / 50%</output></label><input id="ratioTrim" aria-label="Main video percentage" type="range" min="10" max="90" step="1" value="50"><small>Drag the divider in the preview or adjust this slider. The percentage overlay is preview-only.</small><hr><b>Trim clip</b>
+            <b>Split-screen proportions</b><label><input type="checkbox" id="showSplitRatio"> Show main / secondary percentages on preview</label><div class="row splitPresetRow"><button id="split5050" type="button">50 / 50</button><button id="split6535" type="button">65 / 35</button><button id="split3565" type="button">35 / 65</button></div><label> Main share <output id="ratioSummary">50% / 50%</output><input id="ratioTrim" aria-label="Main video percentage" type="range" min="10" max="90" step="1" value="50"></label><small>Drag the divider in the preview or adjust this slider. The percentage overlay is preview-only.</small><hr><b>Trim clip</b>
             <div class="row">
               <label
                 >Start (seconds)<input
@@ -237,7 +237,7 @@
             >
           </section>
           <section id="mixer">
-            <b>Audio</b><label class="pick">+ Import MP3 / WAV<input id="audioImport" type="file" accept="audio/*,.mp3,.wav,.m4a"></label><div class="row"><button id="audioAt">Move to playhead</button><button id="audioRemove">Delete audio</button></div><label>Selected audio volume<input id="extraVolume" type="range" min="0" max="100" value="65"></label><label><input type="checkbox" id="audioLoop"> Loop selected audio to end</label><small id="audioSelected">No audio selected</small><b>Music</b><a href="https://ads.tiktok.com/business/creativecenter/music/playList/pc/en" target="_blank" rel="noopener noreferrer">Browse TikTok music &amp; trends</a><a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer">Browse TikTok sounds &amp; memes</a><small>Import an audio file you have rights to use. TikTok-only licences may not cover other platforms.</small><label>TikTok sound or video link<input id="tiktokAudioLink" type="url" placeholder="https://www.tiktok.com/…"></label><button id="tiktokAudioImport">Import sound</button><small id="tiktokAudioStatus" role="status">Use audio you have permission to reuse.</small><b>Cross-platform creator music</b><small>Creator tracks: CC BY 4.0, attribution required. TikTok / Reels / Shorts reuse permitted under the licence; automated claims cannot be guaranteed away.</small><input id="musicSearch" placeholder="Search track or mood"><button id="musicStop">Stop all sound previews</button><div id="creatorMusicList"></div><small id="musicStatus" role="status"></small><details><summary>Original instrumental beds (offline)</summary><div id="musicList"></div></details><details><summary>More music sources</summary><a href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube Audio Library (check off-platform rights)</a><a href="https://pixabay.com/music/" target="_blank" rel="noopener noreferrer">Pixabay music (check licence and Content ID)</a></details><b>Sound effects</b><input id="sfxSearch" placeholder="Search sounds"><div id="sfxList"></div><details><summary>More free sound libraries</summary><a href="https://sfxmint.com/sets/youtube-shorts" target="_blank" rel="noopener noreferrer">Short-form CC0 effects</a><a href="https://freesound.org/" target="_blank" rel="noopener noreferrer">Freesound · check individual licences</a></details><b>Clip audio</b>
+            <b>Your sounds</b><label class="pick">+ Import MP3 / WAV<input id="audioImport" type="file" accept="audio/*,.mp3,.wav,.m4a"></label><div class="row"><button id="audioAt">Move to playhead</button><button id="audioRemove">Delete audio</button></div><label>Selected audio volume<input id="extraVolume" type="range" min="0" max="100" value="65"></label><label><input type="checkbox" id="audioLoop"> Loop selected audio to end</label><small id="audioSelected">No audio selected</small><b>Music</b><a href="https://ads.tiktok.com/business/creativecenter/music/playList/pc/en" target="_blank" rel="noopener noreferrer">Browse TikTok music &amp; trends</a><a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer">Browse TikTok sounds &amp; memes</a><small>Import an audio file you have rights to use. TikTok-only licences may not cover other platforms.</small><label>TikTok sound or video link<input id="tiktokAudioLink" type="url" placeholder="https://www.tiktok.com/…"></label><button id="tiktokAudioImport">Import sound</button><small id="tiktokAudioStatus" role="status">Use audio you have permission to reuse.</small><b>Cross-platform creator music</b><small>Creator tracks: CC BY 4.0, attribution required. TikTok / Reels / Shorts reuse permitted under the licence; automated claims cannot be guaranteed away.</small><input id="musicSearch" placeholder="Search track or mood"><button id="musicStop">Stop all sound previews</button><div id="creatorMusicList"></div><small id="musicStatus" role="status"></small><details><summary>Original instrumental beds (offline)</summary><div id="musicList"></div></details><details><summary>More music sources</summary><a href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube Audio Library (check off-platform rights)</a><a href="https://pixabay.com/music/" target="_blank" rel="noopener noreferrer">Pixabay music (check licence and Content ID)</a></details><b>Sound effects</b><input id="sfxSearch" placeholder="Search sounds"><div id="sfxList"></div><details><summary>More free sound libraries</summary><a href="https://sfxmint.com/sets/youtube-shorts" target="_blank" rel="noopener noreferrer">Short-form CC0 effects</a><a href="https://freesound.org/" target="_blank" rel="noopener noreferrer">Freesound · check individual licences</a></details><b>Clip audio</b>
             <div class="row">
               <label><input type="checkbox" id="mute0" /> Mute main</label
               ><input
@@ -288,7 +288,7 @@
             </div>
           </section>
           <section id="brand">
-            <small>Reference style: raised Kick logo, thin black strip and centered channel name.</small>
+            <small>Kick logo, a thin strip and the channel name in the middle.</small>
             <label>Banner height<input id="bannerScale" type="range" min="55" max="180" value="100"></label>
             <div class="row"><button id="bannerSnap">Snap to video edge</button><button id="bannerReset">Reset size</button></div>
             <label><input type="checkbox" id="blue" /> Blue border</label
@@ -531,7 +531,7 @@
                 type="number"
                 value="20"
                 min="1"
-                max="200"
+                max="240"
                 step="1"
             /></label>
             <small id="estimate"></small>
@@ -551,7 +551,7 @@
             >
           </section>
           <section id="streamers" hidden>
-<b>Streamer clip feed</b><small>Browse recent viewer-created Kick clips. Refreshes while NStudio is open; source availability may change.</small>
+<small>Find recent Kick clips from any streamer and open them in the editor.</small>
 <div class="kickSearchPanel"><label for="kickSlug">Find a streamer</label><div class="kickSearchRow"><input id="kickSlug" type="search" value="clavicular" maxlength="61" placeholder="Search Kick username" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"><button id="kickSearch" type="button" class="primary">Search clips</button></div><div class="kickSuggestionArea"><b>Suggestions</b><div id="kickSuggestionButtons" class="kickChips"></div><small id="kickSuggestionHint" role="status"></small></div><div class="kickSuggestionArea"><b>Quick search</b><div id="kickQuickPicks" class="kickChips"></div></div></div>
 <label>Saved streamers<select id="kickSaved"></select></label><div class="row"><button id="kickAdd">Save streamer</button><button id="kickRemove">Remove</button></div>
 
@@ -620,7 +620,7 @@
             ><button id="saveProject" class="primary">
               Save on this device
             </button>
-            <select id="projectsList" aria-label="Saved projects"></select>
+            <div class="listWrap37"><select id="projectsList" aria-label="Saved projects"></select><span>No saved projects yet</span></div>
             <div class="row">
               <button id="openProject">Open</button
               ><button id="deleteProject">Delete</button>

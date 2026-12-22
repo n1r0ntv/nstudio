@@ -1243,7 +1243,7 @@ function openPublished(){
   if(!tabs.children.length)for(const [key,name] of [['tiktok','TikTok'],['instagram','Instagram'],['youtube','YouTube'],['twitter','X']]){const b=document.createElement('button');b.textContent=name;b.type='button';b.dataset.platformTab=key;b.onclick=()=>{if(bufferListBusy)return;historyPlatform=key;openPublished();};tabs.append(b);}
   for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.platformTab===historyPlatform));
   $('publishedHosted').hidden=!hosted;$('bufferManage').hidden=hosted;if(hosted)return;
-  const select=$('bufferManageChannel'),last=select.value;select.replaceChildren();for(const c of bufferChannels.filter(c=>String(c.service).toLowerCase()===historyPlatform)){const o=new Option(c.displayName||c.name||c.id,c.id);select.append(o);}
+  const select=$('bufferManageChannel'),last=select.value;select.replaceChildren();for(const c of bufferChannels.filter(c=>String(c.service).toLowerCase()===historyPlatform)){const o=new Option(c.displayName||c.name||c.id,c.id);select.append(o);}if(!select.options.length)select.append(new Option('No account connected yet',''));
   if([...select.options].some(o=>o.value===last))select.value=last;
   clearBufferPosts();if(select.value&&!bufferBusy&&!bufferListBusy)loadBufferPosts(false);else if(!select.value){$('bufferManageStatus').textContent='No connected account for this platform.';$('bufferRefresh').disabled=true;}
 }

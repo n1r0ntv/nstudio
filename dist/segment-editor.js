@@ -196,7 +196,7 @@ function applyPreviewGain(){
  }
 }
 const originalMix=mix;mix=function(){originalMix();applyPreviewGain();};
-$("monitorMute").onclick=()=>{monitorMuted=!monitorMuted;$("monitorMute").textContent=monitorMuted?"🔇":"🔊";$("monitorMute").setAttribute("aria-label",monitorMuted?"Unmute preview":"Mute preview");applyPreviewGain();syncExtraAudio();};
+$("monitorMute").onclick=()=>{monitorMuted=!monitorMuted;$("monitorMute").textContent=monitorMuted?"🔇":"🔊";$("monitorMute").classList.toggle("off37",monitorMuted);$("monitorMute").setAttribute("aria-label",monitorMuted?"Unmute preview":"Mute preview");applyPreviewGain();syncExtraAudio();};
 $("monitorVolume").oninput=()=>{applyPreviewGain();syncExtraAudio();};
 // Stereo PCM WAV extraction from a decoded video, only for the selected span.
 function segmentWav(buf,a,b,name){
