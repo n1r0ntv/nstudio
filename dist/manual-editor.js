@@ -78,6 +78,12 @@ async function dropTimelineFile(kind, file) {
   )
     return showStatus("Drop a video file onto this track.");
   const n = kind === "secondary" ? 1 : 0;
+  // A second video on Main: add it after the main video (like CapCut), or replace the main video.
+  // Escape or closing the box picks "Add after", which keeps everything.
+  if (!n && media[0]?.videoWidth && !file.type.startsWith("image/") && window.nstudioJoinVideos) {
+    const replace = await nConfirm("You already have a main video. Add " + file.name + " after it, or replace it?", { ok: "Replace main video", cancel: "Add after" });
+    if (!replace) { await window.nstudioJoinVideos([file]); return true; }
+  }
   return load(n, file, file.name);
 }
 for (const row of document.querySelectorAll(".timelineTracks .track")) {

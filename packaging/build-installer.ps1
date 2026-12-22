@@ -6,7 +6,7 @@
 #   Add -Lite for a small installer that downloads Python, tools and models on first start instead.
 #   -FfmpegDir picks the FFmpeg build to bundle. The "essentials" build (about 100 MB per exe) has every codec and
 #   filter NStudio uses and is half the size of the "full" build; it is used automatically when found.
-param([switch]$Lite, [switch]$LauncherOnly, [string]$FfmpegDir = (Join-Path $env:USERPROFILE 'Desktop\ffmpeg-9.0.2-essentials_build\bin'))
+param([switch]$Lite, [switch]$LauncherOnly, [string]$OutName = 'NStudio-Setup.exe', [string]$FfmpegDir = (Join-Path $env:USERPROFILE 'Desktop\ffmpeg-9.0.2-essentials_build\bin'))
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $root 'release'
@@ -123,7 +123,7 @@ try {
 } finally { $archive.Dispose() }
 
 # --- Setup exe = stub + zip + length + marker ---
-$final = Join-Path $out 'NStudio-Setup.exe'
+$final = Join-Path $out $OutName
 $o = [IO.File]::Create($final)
 foreach ($part in $setup, $zip) { $b = [IO.File]::OpenRead($part); $b.CopyTo($o); $b.Dispose() }
 $len = (Get-Item $zip).Length

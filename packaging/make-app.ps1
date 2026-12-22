@@ -8,7 +8,7 @@ $app = Join-Path $root 'release\app'
 if (Test-Path $app) { Remove-Item $app -Recurse -Force }
 New-Item -ItemType Directory -Force $app | Out-Null
 Copy-Item (Join-Path $root 'dist') $app -Recurse
-$py = @('app_update', 'credential_store', 'integrations', 'local_server', 'longform', 'startup_tools', 'vision')
+$py = @('app_update', 'credential_store', 'integrations', 'joiner', 'local_server', 'longform', 'startup_tools', 'vision')
 foreach ($m in $py) { Copy-Item (Join-Path $root "$m.py") $app }
 foreach ($f in 'START-NSTUDIO.bat', 'README.md', 'THIRD-PARTY-NOTICES.md', 'LICENSE') {
   $p = Join-Path $root $f

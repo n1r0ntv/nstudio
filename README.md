@@ -20,23 +20,24 @@
 - **Captions.** Automatic captions made on your PC (Whisper), editable, styled, with optional swear-word masking.
 - **AI Studio.** Paste a long video link or drop a file. NStudio finds the best short clips, scores them, writes titles, hashtags and captions, can follow the speaker in 9:16, and sends any clip to the timeline.
 - **Text and looks.** Headlines, banners, neon line, watermark, filters, transitions and safe-zone guides.
-- **Export.** MP4 with audio, made in the browser. Optional publishing tools are included but never post anything on their own.
-- **Projects.** Saved on your PC, with automatic recovery of your last edit.
+- **Join videos.** Add more videos after your main video (+ Add video). Each one becomes its own clip on the timeline, and your edits are kept.
+- **Export.** MP4 with audio, made on your PC. Optional publishing tools are included but never post anything on their own.
+- **Projects.** Saved on your PC, with automatic recovery of your last edit and backup/restore to a file.
+- **Themes.** Eight full looks for the whole program (Light, Kick, Midnight Glass, Neon and more) or your own colours.
 
 ## Getting started (Windows)
 
-1. Download this repository (**Code → Download ZIP**) and extract the whole folder.
-2. Double-click **`START-NSTUDIO.bat`**.
-3. The first start installs anything missing (Python if needed, FFmpeg, yt-dlp, Deno) into the NStudio folder, then opens the editor at **http://localhost:8765/**.
+1. Download **`NStudio-Setup.exe`** from the [Releases](../../releases) page.
+2. Run it. Windows may show "Windows protected your PC" because the installer is new and not signed yet: press **More info**, then **Run anyway**.
+3. Follow the installer. NStudio opens in its own window and puts a shortcut on your desktop and in the Start menu.
 
-Keep the launcher window open while you edit. Close it to stop NStudio.
-Always use the same browser and the address `localhost:8765`, because that is where your projects are stored.
+The first start sets up NStudio's media tools (FFmpeg, yt-dlp) in the background. Your projects are saved inside NStudio on your PC.
+To remove it, use **Settings → Apps → Installed apps → NStudio → Uninstall**. You can choose to keep or delete your projects.
 
-**Requirements:** Windows 10 or 11, a modern Chrome or Edge, and an internet connection for the first setup and for downloading clips. Python 3.11+ is installed locally by the launcher if you do not have it.
-
+**Requirements:** Windows 10 or 11 (64-bit), about 1 GB of free space, and an internet connection for the first setup and for downloading clips.
 ## Updates
 
-NStudio updates itself. Every time you start it, the launcher:
+NStudio updates itself. Every time you start it, it:
 
 - checks this repository for a newer version, downloads it, installs it and restarts;
 - keeps your projects, media, AI models and settings exactly as they were (replaced files are backed up in `.nstudio-update-backup`);

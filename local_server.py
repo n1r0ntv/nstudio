@@ -6,6 +6,7 @@ from urllib.request import urlopen, Request
 import json, math, os, re, sys, tempfile, subprocess, shutil, threading, webbrowser, select, socket, time, uuid
 import integrations as ext
 import longform
+import joiner
 from urllib.parse import urlsplit, parse_qs, quote
 
 ROOT = Path(__file__).resolve().parent
@@ -159,6 +160,8 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if not self.valid_host(): return self.send_error(403, 'Local editor only')
+        if self.path.startswith('/api/join/'):
+            return self.join_get()
         if self.path.startswith('/api/longform/clip/'):
             return self.longform_clip()
         if self.path.startswith('/api/longform/media/'):
@@ -182,6 +185,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self.setup_importer()
         if self.path.startswith(('/api/kick/','/api/buffer/','/api/tiktok/')):
             return self.integration_post()
+        if self.path.startswith('/api/join/'):
+            return self.join_post()
         if self.path.startswith('/api/longform/'):
             return self.longform_post()
         if self.path == '/api/gameplay-link':
@@ -515,6 +520,45 @@ class Handler(SimpleHTTPRequestHandler):
                 shutil.copyfileobj(f,self.wfile,1024*512)
         except (ConnectionError, TimeoutError):
             pass
+    def join_post(self):
+        """Join several videos into one main video: upload parts, start, cancel."""
+        path=self.path.split('?')[0]
+        try:
+            length=int(self.headers.get('Content-Length','0'))
+            if path=='/api/join/part':
+                name=self.headers.get('X-NStudio-Name','video.mp4')[:120]
+                return self._json({'ok':True,'part':joiner.save_part(self.rfile,length,name)})
+            if not 0<=length<=8192: raise ValueError('Request too large')
+            data=json.loads(self.rfile.read(length) or b'{}')
+            if not isinstance(data,dict): raise ValueError('Expected a JSON object.')
+            if path=='/api/join/start':
+                return self._json({'ok':True,'job':joiner.start(data.get('parts'))})
+            if path=='/api/join/cancel':
+                joiner.cancel(str(data.get('job','')))
+                return self._json({'ok':True})
+            return self.send_error(404,'Unknown join route')
+        except (joiner.JoinError, longform.LongformError, ValueError, TypeError) as exc:
+            return self._json({'ok':False,'error':str(exc)[:400]},400)
+        except (ConnectionError, TimeoutError):
+            pass
+    def join_get(self):
+        path=self.path.split('?')[0]
+        job_id=path.rsplit('/',1)[-1]
+        if not re.fullmatch(r'[0-9a-f]{32}', job_id): return self.send_error(404,'Unknown join')
+        try:
+            if path.startswith('/api/join/job/'):
+                return self._json({'ok':True,'job':joiner.status(job_id)})
+            if path.startswith('/api/join/media/'):
+                out=joiner.output_path(job_id)
+                size=out.stat().st_size
+                self.send_response(200); self.send_header('Content-Type','video/mp4'); self.send_header('Content-Length',str(size)); self.send_header('Cache-Control','no-store'); self.end_headers()
+                with out.open('rb') as f: shutil.copyfileobj(f,self.wfile,1024*512)
+                return
+            return self.send_error(404,'Unknown join route')
+        except joiner.JoinError as exc:
+            return self._json({'ok':False,'error':str(exc)},404)
+        except (ConnectionError, TimeoutError):
+            pass
     def longform_media(self):
         """Stream a stored long video with HTTP Range support so the editor can seek."""
         job_id=self.path.removeprefix('/api/longform/media/').split('?')[0]
@@ -604,6 +648,7 @@ def main():
     if not (DIST/'index.html').is_file(): raise SystemExit('Extract the entire ZIP first.')
     # Bring back the AI Clips history (imports + finished analyses) from the last session.
     try:
+        joiner.cleanup()  # leftover parts from a join that was interrupted
         restored = longform.load_history()
         if restored: print(f'AI Clips history: {restored} video(s) restored.', flush=True)
     except Exception as exc:
