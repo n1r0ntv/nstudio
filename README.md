@@ -6,11 +6,11 @@
 
 <p align="center">
   <b>Made by a Clipper for a Clipper.</b><br>
-  free editor for clippers. kick clip in, short out. tiktok, reels, shorts and X, done in minutes.
+  The free editor for Kick clippers. TikTok, Reels, Shorts and X, done in minutes.
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><img src="https://img.shields.io/badge/Download-NStudio%20for%20Windows-0dd8dd?style=for-the-badge&logo=windows&logoColor=white" alt="Download NStudio for Windows"></a>
+  <a href="../../releases/latest"><img src="docs/screenshots/download-button.png" height="52" alt="Download NStudio for Windows"></a>
 </p>
 
 <p align="center">
