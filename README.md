@@ -55,10 +55,13 @@ The editor stays the same for everyone.<br><br>
 ## Made With NStudio
 
 <p align="center">
-  <img src="docs/screenshots/output-short.gif" height="412" alt="A 9:16 split-screen short made in NStudio with a Kick banner and headline">
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/output-x.gif" height="412" alt="A 1:1 post for X made in NStudio with the Kick banner between the two clips"><br>
-  <sub><b>Left:</b> 9:16 for TikTok, Reels and Shorts. <b>Right:</b> 1:1 for X.</sub>
+  <img src="docs/screenshots/output-short.gif" height="370" alt="A 9:16 short made in NStudio with xQc on top, Minecraft gameplay below and a Kick banner between them">
+  &nbsp;
+  <img src="docs/screenshots/output-x.gif" height="370" alt="A 1:1 post for X made in NStudio with Clavicular on top and GTA gameplay below">
+  &nbsp;
+  <img src="docs/screenshots/output-blur.gif" height="370" alt="A 9:16 short made in NStudio with one xQc clip in the middle and blur above and below"><br>
+  <sub><b>Left:</b> streamer on top, gameplay below, 9:16. <b>Middle:</b> the same in 1:1 for X. <b>Right:</b> one clip with blur above and below.</sub><br>
+  <sub>Clips from <a href="https://kick.com/xqc">xQc</a> and <a href="https://kick.com/clavicular">Clavicular</a> on Kick. They don't sponsor or endorse NStudio. Gameplay by <a href="https://youtu.be/BXUA2FncVPI">No Copyright Gameplay</a> and <a href="https://youtu.be/weAUrmRLpnk">GTA Stunts CC</a>, CC BY 3.0.</sub>
 </p>
 
 ## Features
