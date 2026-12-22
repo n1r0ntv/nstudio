@@ -34,12 +34,16 @@ html[data-theme37=glass] button:not(.primary):not(#exportTab){background:#ffffff
 html[data-theme37=glass] button:hover{background:#ffffff1f}
 html[data-theme37=glass] dialog{background:color-mix(in srgb,var(--t37-p1) 80%,transparent);backdrop-filter:blur(22px);border:1px solid #ffffff1a}
 
-/* ---------- Neon: dark with glowing edges ---------- */
-html[data-theme37=neon] header{box-shadow:0 0 18px color-mix(in srgb,var(--blue-2) 45%,transparent);border-bottom:1px solid var(--blue-2)!important}
-html[data-theme37=neon] :is(#leftPanel,#toolsPanel,#projectDetails34,#dock34){border:1px solid color-mix(in srgb,var(--blue-2) 40%,transparent)!important;box-shadow:0 0 14px color-mix(in srgb,var(--blue-2) 18%,transparent),inset 0 0 22px color-mix(in srgb,var(--blue-2) 6%,transparent)}
-html[data-theme37=neon] :is(button.primary,#exportTab,.topTab.active,#dock34 button.active){box-shadow:0 0 12px color-mix(in srgb,var(--blue-2) 70%,transparent)}
-html[data-theme37=neon] :is(h3,h4,.topTab,#tabs .subChip){font-family:Consolas,"Cascadia Mono",ui-monospace,monospace;letter-spacing:.04em}
-html[data-theme37=neon] :is(input,select,textarea):focus{box-shadow:0 0 0 1px var(--blue-2),0 0 12px color-mix(in srgb,var(--blue-2) 50%,transparent);outline:0}
+/* ---------- Neon: near-black with pink and violet, used only where it matters ---------- */
+html[data-theme37=neon]{--neon-violet:#8f6bff}
+html[data-theme37=neon] header{position:relative;border-bottom:0!important;box-shadow:none!important}
+html[data-theme37=neon] header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--blue-2) 25%,var(--neon-violet) 75%,transparent);opacity:.55;pointer-events:none}
+html[data-theme37=neon] :is(#leftPanel,#toolsPanel,#projectDetails34,#dock34){border:1px solid #ffffff0d!important;box-shadow:none!important}
+html[data-theme37=neon] :is(button.primary,#exportTab){background:linear-gradient(135deg,var(--blue-2),var(--neon-violet))!important;color:#fff!important;border-color:transparent!important;box-shadow:0 2px 10px color-mix(in srgb,var(--blue-2) 22%,transparent)}
+html[data-theme37=neon] :is(button.primary,#exportTab):hover{filter:brightness(1.08)}
+html[data-theme37=neon] :is(.topTab.active,#dock34 button.active){box-shadow:none}
+html[data-theme37=neon] :is(input,select,textarea):focus{border-color:color-mix(in srgb,var(--blue-2) 70%,transparent)!important;box-shadow:none;outline:0}
+html[data-theme37=neon] .identity .ver37{background:linear-gradient(135deg,var(--blue-2),var(--neon-violet))!important;color:#fff!important}
 
 /* ---------- Minimal: flat, quiet, no borders ---------- */
 html[data-theme37=minimal] body{font-weight:400}

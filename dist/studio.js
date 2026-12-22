@@ -358,15 +358,14 @@ function estimate() {
     (((rate + 0.16) * Math.max(0, typeof editedDuration === "function" ? editedDuration() : end()-start())) / 8).toFixed(1) +
     " MB";
   $("qualityHint").textContent =
-    (f > 60 || f < 23 ? "Outside TikTok’s 23–60 fps API range. " : "") +
-    (+$("res").value > 1080 ? "4K and 1440p need more memory. " : "") +
-    "Higher FPS can duplicate frames. Platforms may recompress uploads.";
+    (f > 60 || f < 23 ? "TikTok only takes 23–60 fps. " : "") +
+    (+$("res").value > 1080 ? "4K and 1440p use more memory. " : "");
   const exportScale=w/W;
   for(const n of (split?[0,1]:[0])){
     const m=media[n]; if(!m)continue;
     const h=n?H-topH():(band()?.height||topH()), mw=m.videoWidth||m.naturalWidth||m.width,mh=m.videoHeight||m.naturalHeight||m.height;
     const factor=(n&&$("fit").checked?Math.min(W/mw,h/mh):Math.max(W/mw,h/mh)*views[n][2])*exportScale;
-    if(factor>1.05)$("qualityHint").textContent+=` ${n?"Bottom":"Main"} is enlarged ${factor.toFixed(1)}× from its source; fine detail cannot be recovered.`;
+    if(factor>1.05)$("qualityHint").textContent+=`${n?"Gameplay":"Your clip"} is upscaled ${factor.toFixed(1)}×, so it can look softer. `;
   }
 }
 for (const id of ["res", "fps", "rate"]) $(id).oninput = estimate;

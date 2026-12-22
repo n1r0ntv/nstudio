@@ -32,16 +32,30 @@ function handles(r,k){
   if(k==="line")return [[clamp(x+inset,inset,W-inset),y+h/2],[clamp(x+w-inset,inset,W-inset),y+h/2]];
   return [[x,y],[x+w,y],[x,y+h],[x+w,y+h]].map(([a,b])=>[clamp(a,inset,W-inset),clamp(b,inset,H-inset)]);
 }
+// The selection box only shows while the pointer is on the preview (or a finger is
+// dragging), so the video is never covered by an outline you did not ask for.
+let previewPointerOver=false,previewTouchTimer=0;
+cv.addEventListener("pointerenter",e=>{if(e.pointerType!=="touch"){previewPointerOver=true;draw();}});
+cv.addEventListener("pointerleave",e=>{if(e.pointerType!=="touch"&&!drag){previewPointerOver=false;draw();}});
+cv.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"){clearTimeout(previewTouchTimer);previewPointerOver=true;}});
+window.addEventListener("pointerup",e=>{
+  if(e.pointerType==="touch"){clearTimeout(previewTouchTimer);previewTouchTimer=setTimeout(()=>{previewPointerOver=false;draw();},1200);}
+  else if(!cv.matches(":hover")&&previewPointerOver){previewPointerOver=false;requestAnimationFrame(()=>draw());}
+});
 function drawSelection(){
-  if(previewClean() || busy)return;
+  if(previewClean() || busy || (!previewPointerOver && !drag))return;
   const r=selectionRect(); if(!r)return;
-  const c=previewContext, scale=W/Math.max(1,cv.getBoundingClientRect().width), d=8*scale;
-  const lw=Math.max(3,scale*2.5), inset=lw/2+1;
-  // Inset the outline so it is completely visible at canvas and split boundaries.
-  c.save();c.lineWidth=lw;c.strokeStyle=window.nstudioTheme?.accent||"#438fff";
-  c.strokeRect(r[0]+inset,r[1]+inset,Math.max(0,r[2]-2*inset),Math.max(0,r[3]-2*inset));c.fillStyle="#fff";
-  if(previewClock()?.paused!==false&&!safeGuideEnabled)for(const [x,y] of handles(r,selectedLayer)){c.fillRect(x-d/2,y-d/2,d,d);c.strokeRect(x-d/2,y-d/2,d,d);}
-
+  const c=previewContext, scale=W/Math.max(1,cv.getBoundingClientRect().width), d=4.5*scale;
+  const lw=Math.max(1,scale*1.25), inset=lw/2+1;
+  // Thin white outline with a soft dark edge so it reads on bright and dark footage alike.
+  c.save();
+  const box=()=>c.strokeRect(r[0]+inset,r[1]+inset,Math.max(0,r[2]-2*inset),Math.max(0,r[3]-2*inset));
+  c.lineWidth=lw*2.6;c.strokeStyle="rgba(0,0,0,.28)";box();
+  c.lineWidth=lw;c.strokeStyle="rgba(255,255,255,.92)";box();
+  if(previewClock()?.paused!==false&&!safeGuideEnabled)for(const [x,y] of handles(r,selectedLayer)){
+    c.beginPath();c.arc(x,y,d,0,Math.PI*2);c.fillStyle="#fff";c.fill();
+    c.lineWidth=lw;c.strokeStyle="rgba(0,0,0,.35)";c.stroke();
+  }
   c.restore();
 }
 function beginResize(e){

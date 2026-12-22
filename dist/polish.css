@@ -1,0 +1,16 @@
+/* Visual clean-up applied last, in every theme: fewer coloured outlines and bars,
+   so the accent colour only marks what is active or the main action. */
+
+/* Timeline track names: plain labels, no coloured bar down the side */
+.timelineTracks .track > span,
+html.themed37 .timelineTracks .track > span{border-left:0!important;padding-left:12px}
+
+/* Source slot cards: a filled slot gets a slightly lighter card, not a glowing outline */
+#quickStart .quickTile.loaded,
+html.themed37 #quickStart .quickTile.loaded,
+.quickTile.loaded,
+html.themed37 .quickTile.loaded{border-color:color-mix(in srgb,currentColor 22%,transparent)!important;background:color-mix(in srgb,currentColor 6%,transparent)!important}
+
+/* Status line at the bottom: quiet grey text instead of accent colour */
+#msg,html.themed37 #msg{color:#9aa1ab!important}
+html.lightTheme37 #msg{color:#5d6470!important}

@@ -10,7 +10,7 @@
     light:   { name: "Light",          accent: "#0a9ea4", bg: "#eef0f3", round: 8,  note: "Bright, for daytime" },
     kick:    { name: "Kick",           accent: "#53fc18", bg: "#0b0b0b", round: 0,  note: "Black, square, bold" },
     glass:   { name: "Midnight Glass", accent: "#7aa2ff", bg: "#0b1020", round: 14, note: "Frosted glass panels" },
-    neon:    { name: "Neon",           accent: "#ff3df2", bg: "#07060c", round: 6,  note: "Glowing edges" },
+    neon:    { name: "Neon",           accent: "#ff3fbf", bg: "#0a0910", round: 8,  note: "Pink and violet" },
     minimal: { name: "Minimal",        accent: "#e8e8e8", bg: "#1b1b1b", round: 3,  note: "Flat, no borders" },
     pro:     { name: "Pro Studio",     accent: "#2d8cff", bg: "#232323", round: 2,  note: "Compact, more room" },
     sunset:  { name: "Sunset",         accent: "#ff8a3d", bg: "#1a1310", round: 12, note: "Warm, soft" },
