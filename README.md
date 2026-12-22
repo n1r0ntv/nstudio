@@ -197,12 +197,6 @@ inside NStudio on your pc. use **Projects → Back up** to save them to a file y
 only use stuff youre allowed to use. lots of streamers are cool with clipping and the gameplay library uses footage creators share for this, but always check. NStudio isnt affiliated with kick, tiktok, youtube, instagram, buffer or any game publisher.
 </details>
 
-## support NStudio
-
-im making this on my own. if NStudio helps you clip faster, you can [donate on ko-fi](https://ko-fi.com/n1r0ntv). it goes straight into keeping it free, fixing bugs and adding new stuff.
-
-<a href="https://ko-fi.com/n1r0ntv"><img src="https://img.shields.io/badge/DONATE%20ON%20KO--FI-ff5e5b?style=for-the-badge&logo=kofi&logoColor=white" alt="Donate on Ko-fi"></a>
-
 ## ideas and bugs
 
 join the **[NStudio discord](https://discord.gg/N8Xb7F5Gm3)** to suggest stuff, report bugs or get help. the **REPORT A BUG** button in the app takes you there too.
