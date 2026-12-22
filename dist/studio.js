@@ -124,7 +124,7 @@ function tab(id) {
   const main = document.querySelector("main");
   main.classList.toggle("contextInspector", inspectorPages.has(id));
   main.classList.toggle("projectsOpen", id === "projects");
-  main.classList.toggle("fullWidth", id === "streamers" || id === "publish" || id === "published" || id === "aiClips");
+  main.classList.toggle("fullWidth", id === "streamers" || id === "publish" || id === "published" || id === "bufferSettings" || id === "aiClips");
   main.dataset.topTab = top;
   window.deskPage?.(id);
   $("tools").scrollTop = 0;

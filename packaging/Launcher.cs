@@ -626,72 +626,133 @@ static class Taskbar
     }
 }
 
-// "Uninstall NStudio" wizard, same look as NStudio Setup: Confirm -> Removing -> Done.
-class UninstallForm : WizardForm
+// Same buttons as NStudio Setup: small, flat, thin border; the main one is blue.
+class SetupButton : Button
 {
+    public bool Main; bool over;
+    public SetupButton() { SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true); Size = new Size(76, 24); Font = new Font("Segoe UI", 9f); }
+    protected override void OnMouseEnter(EventArgs e) { over = true; Invalidate(); base.OnMouseEnter(e); }
+    protected override void OnMouseLeave(EventArgs e) { over = false; Invalidate(); base.OnMouseLeave(e); }
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; g.Clear(Parent.BackColor);
+        bool main = Main && Enabled;
+        Color fill = main ? (over ? Color.FromArgb(33, 72, 92) : Color.FromArgb(25, 55, 71)) : over && Enabled ? Color.FromArgb(56, 56, 56) : Color.FromArgb(43, 43, 43);
+        using (var p = Ui.Round(new Rectangle(0, 0, Width - 1, Height - 1), 4))
+        using (var b = new SolidBrush(fill)) using (var pen = new Pen(main || Focused ? Color.FromArgb(60, 140, 190) : Color.FromArgb(62, 62, 62)))
+        { g.FillPath(b, p); g.DrawPath(pen, p); }
+        TextRenderer.DrawText(g, Text, Font, ClientRectangle, Enabled ? Color.White : Color.FromArgb(120, 120, 120), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | (ShowKeyboardCues ? 0 : TextFormatFlags.HidePrefix));
+    }
+}
+
+// Same check box as NStudio Setup.
+class SetupCheck : CheckBox
+{
+    public SetupCheck() { SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true); Font = new Font("Segoe UI", 9f); }
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics; g.Clear(Parent.BackColor); g.SmoothingMode = SmoothingMode.AntiAlias;
+        var box = new Rectangle(0, (Height - 13) / 2, 13, 13);
+        using (var p = Ui.Round(box, 3))
+        {
+            using (var b = new SolidBrush(Checked ? Color.FromArgb(76, 194, 255) : Color.FromArgb(32, 34, 38))) g.FillPath(b, p);
+            using (var pen = new Pen(Checked ? Color.FromArgb(76, 194, 255) : Color.FromArgb(150, 150, 150))) g.DrawPath(pen, p);
+        }
+        if (Checked) using (var pen = new Pen(Color.Black, 1.6f)) g.DrawLines(pen, new[] { new PointF(box.X + 3, box.Y + 6.5f), new PointF(box.X + 5.5f, box.Y + 9.5f), new PointF(box.X + 10, box.Y + 4) });
+        TextRenderer.DrawText(g, Text, Font, new Rectangle(18, 0, Width - 18, Height), Color.White, TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
+        if (Focused && ShowFocusCues) ControlPaint.DrawFocusRectangle(g, new Rectangle(17, 1, Width - 18, Height - 2));
+    }
+}
+
+// "Uninstall NStudio": same window, pages, picture and buttons as NStudio Setup.
+class UninstallForm : Form
+{
+    static readonly Color Bg = Color.FromArgb(15, 17, 21);
     readonly string root;
-    readonly TickBox wipe = new TickBox();
+    readonly SetupCheck wipe = new SetupCheck();
     readonly SlimBar bar = new SlimBar();
     readonly Label status = new Label();
-    bool removing, done;
+    readonly Panel page = new Panel();
+    readonly SetupButton next = new SetupButton { Main = true }, cancel = new SetupButton();
+    readonly Image logo = Ui.Logo();
+    int step; bool removing, done;
 
-    public UninstallForm(string root) : base("Uninstall NStudio")
+    public UninstallForm(string root)
     {
         this.root = root;
-        Steps = new[] { "Confirm", "Remove", "Done" };
-        wipe.Text = "Also delete my projects and editor settings"; wipe.ForeColor = Text1; wipe.BackColor = Bg; wipe.Size = new Size(440, 26);
-        cancel.Click += delegate { OnCloseButton(); };
-        back.Visible = false;
-        next.Click += delegate { if (step == 0) Start(); else if (done) Close(); };
+        Text = "Uninstall NStudio"; Icon = NStudioLauncher.AppIcon();
+        AutoScaleMode = AutoScaleMode.None; Font = new Font("Segoe UI", 9f); ForeColor = Color.White; BackColor = Bg; DoubleBuffered = true;
+        FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(596, 414);
+        HandleCreated += delegate { NStudioLauncher.DarkTitleBar(Handle); };
+        page.SetBounds(192, 0, 404, 368); page.BackColor = Bg;
+        next.Location = new Point(426, 381); cancel.Location = new Point(510, 381); cancel.Text = "Cancel";
+        wipe.Text = "Also delete my projects and editor settings"; wipe.Size = new Size(380, 20);
+        next.Click += delegate { if (done) Close(); else if (step == 0) Start(); };
+        cancel.Click += delegate { Close(); };
+        AcceptButton = next; CancelButton = cancel;
+        Controls.AddRange(new Control[] { page, next, cancel });
+        FormClosing += (o, e) => { if (removing) { e.Cancel = true; MessageBox.Show(this, "Please wait until NStudio has been removed.", "Uninstall NStudio", MessageBoxButtons.OK, MessageBoxIcon.Information); } };
         FormClosed += delegate { if (done) NStudioLauncher.DeleteFolderAfterExit(root); };
         GoTo(0);
     }
 
-    protected override void OnCloseButton()
+    Label Say(string text, int x, int y, int w, int h, Font f)
     {
-        if (done) { Close(); return; }
-        if (removing) { MessageBox.Show(this, "Please wait until NStudio has been removed.", "Uninstall NStudio", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
-        Close();
+        var l = new Label { Text = text, Font = f, ForeColor = Color.White, BackColor = Bg, AutoSize = false, Bounds = new Rectangle(x, y, w, h) };
+        page.Controls.Add(l); return l;
     }
 
     void GoTo(int n)
     {
-        step = n; ClearPage(); page.Paint -= PaintRemoveList;
-        stepLabel.Text = "Step " + (n + 1) + " of 3";
+        step = n; page.Controls.Clear();
+        // Middle page has no side picture, only the small logo, like the setup's inner pages.
+        page.Bounds = n == 1 ? new Rectangle(0, 0, 536, 368) : new Rectangle(192, 0, 404, 368);
+        var big = new Font("Segoe UI", 13.5f, FontStyle.Bold);
         if (n == 0)
         {
-            Heading("Uninstall NStudio", "This will remove NStudio v1.0 from your computer. Close any open NStudio windows first.");
-            page.Paint += PaintRemoveList;
-            Place(wipe, 21, 240);
-            Note("Your projects are saved inside NStudio. Leave this unticked to keep them in case you install NStudio again. Deleted projects cannot be recovered.", 270, Faint).Size = new Size(460, 52);
-            next.Text = "Uninstall"; next.Fill = Color.FromArgb(232, 84, 84); next.Hover = Color.FromArgb(244, 110, 110); next.Ink = Color.White; next.Enabled = true;
-            cancel.Visible = true;
+            Say("Uninstall NStudio", 9, 16, 386, 30, big);
+            Say("This will remove NStudio v1.0 from your computer.\n\n\u2022  The NStudio program, its tools and AI models\n\u2022  Desktop and Start menu shortcuts, taskbar pins\n\u2022  Settings, saved account key and temporary files\n\nClose any open NStudio windows before you continue.", 10, 67, 386, 122, Font);
+            wipe.Location = new Point(13, 200); page.Controls.Add(wipe);
+            Say("Leave this unticked to keep your projects in case you install NStudio again. Deleted projects cannot be recovered.", 28, 222, 362, 36, Font).ForeColor = Color.FromArgb(160, 166, 174);
+            Say("Click Uninstall to continue, or Cancel to keep NStudio.", 10, 272, 386, 20, Font);
+            next.Text = "Uninstall";
         }
         else if (n == 1)
         {
-            Heading("Removing NStudio", "Please wait while NStudio is removed from your computer.");
-            bar.Size = new Size(458, 8); bar.Busy = true; bar.Value = 0; Place(bar, 21, 136);
-            status.ForeColor = Text1; status.BackColor = Bg; status.AutoSize = false; status.Size = new Size(458, 22); status.Text = "Getting ready..."; Place(status, 21, 156);
-            next.Text = "Next"; next.Enabled = false; next.Fill = Accent; next.Hover = Color.FromArgb(80, 236, 232); next.Ink = Color.FromArgb(6, 22, 26);
-            cancel.Visible = false;
+            Say("Removing NStudio", 28, 8, 480, 17, new Font("Segoe UI", 9f, FontStyle.Bold));
+            Say("Please wait while NStudio is removed from your computer.", 45, 26, 460, 18, Font);
+            status.SetBounds(37, 72, 490, 20); status.ForeColor = Color.White; status.BackColor = Bg; status.Font = Font; status.Text = "Getting ready..."; page.Controls.Add(status);
+            bar.SetBounds(40, 96, 490, 8); bar.Busy = true; bar.Value = 0; page.Controls.Add(bar);
+            next.Visible = false; cancel.Enabled = false;
         }
         else
         {
-            Heading("NStudio has been removed", "NStudio and everything it added to this PC have been removed" + (wipe.Checked ? ", including your projects." : ". Your projects are still saved in NStudio."));
-            Note("Thanks for using NStudio. You can install it again any time from the NStudio website or GitHub.", 116, Text2);
-            var kofi = new LinkLabel { Text = "Enjoyed it? Support NStudio on Ko-fi", AutoSize = true, LinkColor = Accent, ActiveLinkColor = Color.White, BackColor = Bg, Font = new Font("Segoe UI", 10f), Location = new Point(21, 166) };
+            Say("NStudio has been removed", 9, 16, 386, 30, big);
+            Say("NStudio and everything it added to this PC have been removed" + (wipe.Checked ? ", including your projects." : ". Your projects are kept in case you install it again.") + "\n\nYou can install NStudio again any time from GitHub.\n\nClick Finish to close this window.", 10, 67, 386, 110, Font);
+            var kofi = new LinkLabel { Text = "Support NStudio on Ko-fi", AutoSize = true, LinkColor = Color.FromArgb(76, 194, 255), ActiveLinkColor = Color.White, BackColor = Bg, Location = new Point(10, 186) };
             kofi.LinkClicked += delegate { try { Process.Start("https://ko-fi.com/n1r0ntv"); } catch { } };
             page.Controls.Add(kofi);
-            stepLabel.Text = "";
-            next.Text = "Finish"; next.Enabled = true; cancel.Visible = false;
+            next.Text = "Finish"; next.Location = new Point(510, 381); next.Visible = true; cancel.Visible = false; next.Focus();
         }
         Invalidate(true); Update();
     }
 
-    void PaintRemoveList(object sender, PaintEventArgs e)
+    protected override void OnPaint(PaintEventArgs e)
     {
-        TextRenderer.DrawText(e.Graphics, "These will be removed:", new Font("Segoe UI", 9f), new Point(21, 104), Faint);
-        PaintList(e.Graphics, new[] { "The NStudio program, its tools and AI models", "Desktop and Start menu shortcuts, taskbar pins", "Settings, saved account key and temporary files" }, 126, Accent);
+        var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+        if (step == 1)
+        {
+            if (logo != null) using (var clip = Ui.Round(new Rectangle(538, 0, 58, 58), 10)) { g.SetClip(clip); g.DrawImage(logo, 538, 0, 58, 58); g.ResetClip(); }
+            return;
+        }
+        // The setup's side picture (build-installer.ps1 draws it at 656 x 1256), at the same place and size.
+        var side = new Rectangle(0, 0, 192, 368);
+        using (var b = new LinearGradientBrush(side, Color.FromArgb(8, 48, 54), Color.FromArgb(10, 12, 15), 90f)) g.FillRectangle(b, side);
+        if (logo != null) using (var clip = Ui.Round(new Rectangle(35, 73, 123, 123), 20)) { g.SetClip(clip); g.DrawImage(logo, 35, 73, 123, 123); g.ResetClip(); }
+        const TextFormatFlags mid = TextFormatFlags.HorizontalCenter;
+        using (var f = new Font("Segoe UI", 22f, FontStyle.Bold, GraphicsUnit.Pixel)) TextRenderer.DrawText(g, "NStudio", f, new Rectangle(0, 211, 192, 30), Color.FromArgb(240, 244, 248), mid);
+        using (var f = new Font("Segoe UI", 11f, FontStyle.Regular, GraphicsUnit.Pixel)) TextRenderer.DrawText(g, "v1.0  \u00b7  MADE BY n1r0ntv", f, new Rectangle(0, 242, 192, 18), Color.FromArgb(120, 214, 208), mid);
+        using (var f = new Font("Segoe UI", 11f, FontStyle.Italic, GraphicsUnit.Pixel)) TextRenderer.DrawText(g, WizardForm.Motto, f, new Rectangle(0, 261, 192, 18), Color.FromArgb(200, 214, 224), mid);
     }
 
     void Start()
