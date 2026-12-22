@@ -19,7 +19,7 @@
     // Fill the square with the video (no blurred bands or black bars), like Kick's square clips.
     setBlur(false);
     views[0] = [.5, .5, 1];
-    bar = [W / 2, H];                       // bottom edge of the frame (setBlur resets it, so set it after)
+    bar = null;                             // default spot: bottom edge alone, split line once a split screen is on (edit.js layers)
     xMode = true; select.value = "x"; syncButtons();
     clearFinished(); estimate(); draw();
     if (typeof showStatus === "function") showStatus("X layout: square 1:1 with the banner along the bottom.");

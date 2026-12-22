@@ -317,7 +317,8 @@ function layers(c, part = "preview") {
   const b = band(),
     low = 0,
     high = H;
-  const pos = bar || [W/2, b ? b.y + b.height + bh * .33 : split ? h + bh * .33 : H * .775];
+  // X 1:1 with one video: banner along the bottom edge. With a split screen it sits on the split line, like 9:16.
+  const pos = bar || [W/2, b ? b.y + b.height + bh * .33 : split ? h + bh * .33 : window.nstudioXLayout37?.on ? H : H * .775];
   const bottom = clamp(pos[1], low + bh, high);
   logoBox = bh
     ? [clamp(pos[0] - bw / 2, 0, W - bw), bottom - bh, bw, bh]
