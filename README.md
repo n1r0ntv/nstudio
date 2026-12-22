@@ -28,7 +28,7 @@
 
 ## What Is NStudio?
 
-I'm a clipper, and every editor I tried was too slow, too expensive or put a watermark on everything. So I made my own.
+I'm a clipper, and I made a free editor for clippers to help you get your clips out quicker.
 
 Grab a Kick or Twitch clip, put gameplay under it, add a banner, a headline and captions, then export and post. It all happens in one place, with no subscription, no watermark and no account. Your videos stay on your PC.
 
