@@ -151,6 +151,18 @@ async function refreshKickMedia(url,signal){
   return kickDetail(await res.json(),id,slug);
  }finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel);}
 }
+// Kick can refuse the single-clip lookup for a pasted link while its channel clip list still works.
+async function kickMediaFromChannel(url,signal){
+ const slug=new URL(url).pathname.split('/')[1];
+ for(const [sort,period] of [['date','all'],['view','month'],['view','all']]){
+  signal?.throwIfAborted();
+  try{await pcKickFeed({slug,sort,period,limit:100},false);}catch{}
+  signal?.throwIfAborted();
+  const found=pcKickAlternates.get(url)||[pcKickMedia.get(url)].filter(Boolean);
+  if(found.length)return found;
+ }
+ return [];
+}
 // Independent browser transfer for public provider media when the Windows path fails.
 async function browserKickTransfer(sources, task, signal){
  let last;
@@ -178,6 +190,7 @@ async function recentKickFile(url, task, signal) {
   task?.update("Fetching public Kick media · preparing MP4…");
   let sources=pcKickAlternates.get(url)||[pcKickMedia.get(url)].filter(Boolean);
   if(!sources.length){try{sources=await refreshKickMedia(url,signal)}catch{}signal?.throwIfAborted();}
+  if(!sources.length){task?.update('Looking for the clip on the channel…');sources=await kickMediaFromChannel(url,signal);}
   let blob;
   const request=rows=>extPost('/api/kick/import',{url,permission:true,media_url:rows[0]||null,media_urls:rows},false,true,signal,task);
   try{const response=await request(sources);blob=await taskProgress.blob(response,task,'Downloading clip',180*1024*1024,signal);}catch(first){
