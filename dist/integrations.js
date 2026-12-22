@@ -504,7 +504,19 @@ const platformLabel = (c) =>
     youtube: "YouTube Shorts",
     instagram: "Instagram Reels",
     tiktok: "TikTok",
+    twitter: "X",
   })[String(c.service).toLowerCase()] || c.service;
+// X counts every link as 23 characters and emoji or CJK characters as 2.
+const X_FREE_LIMIT = 280;
+function xPostLength(text) {
+  const plain = String(text || "").replace(/https?:\/\/\S+/g, "x".repeat(23));
+  let n = 0;
+  for (const { segment } of new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(plain))
+    n += /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(segment)
+      ? 2
+      : Array.from(segment).reduce((s, c) => s + (c.codePointAt(0) > 0x10ff && !/[\u2000-\u200d\u2010-\u201f\u2032-\u2037]/.test(c) ? 2 : 1), 0);
+  return n;
+}
 function autoShortTitle() {
   const custom = $("bufferTitle").value.trim();
   const override = [...document.querySelectorAll(".channelCaption")]
@@ -606,7 +618,7 @@ function resetBufferForm() {
 function resetVideoPublish() {
   resetBufferForm();
   for (const id of ["title", "desc", "tags"]) $(id).value = "";
-  $("site").value = window.nstudioPublishDrafts?.active() ? {tiktok:"TikTok",instagram:"Instagram",youtube:"YouTube"}[window.nstudioPublishDrafts.active()] : "TikTok";
+  $("site").value = window.nstudioPublishDrafts?.active() ? {tiktok:"TikTok",instagram:"Instagram",youtube:"YouTube",twitter:"X"}[window.nstudioPublishDrafts.active()] : "TikTok";
   updatePost();
 }
 $("bufferMode").onchange = () => {
@@ -875,9 +887,9 @@ $("bufferSend").onclick = async () => {
   if (!file || !ids.length)
     return ($("bufferPublishStatus").textContent =
       "Choose an exported video and at least one channel.");
-  if (ids.length > 3 || selected.length !== ids.length || new Set(selected.map((c) => c.org)).size !== 1)
+  if (ids.length > 4 || selected.length !== ids.length || new Set(selected.map((c) => c.org)).size !== 1)
     return ($("bufferPublishStatus").textContent =
-      "Choose up to three channels in one organization.");
+      "Choose up to four accounts from the same Buffer organization.");
   if (file.size > 1024 ** 3)
     return ($("bufferPublishStatus").textContent =
       "Video exceeds 1 GiB; reduce bitrate or use Buffer manually.");
@@ -897,12 +909,15 @@ $("bufferSend").onclick = async () => {
       return ($("bufferPublishStatus").textContent =
         "YouTube Shorts need a square or vertical video up to 3 minutes. Re-export or deselect YouTube.");
   }
+  if (video.readyState >= 1 && targets.includes("twitter") && (video.duration > 1200 || video.duration < 0.5))
+    return ($("bufferPublishStatus").textContent =
+      "X videos through Buffer need to be between half a second and 20 minutes. Trim it or deselect X.");
   const draftFor=service=>window.nstudioPublishDrafts?.get(service)||{desc:text,bufferTitle:title,bufferCover:$("bufferCover").value,bufferFeed:$("bufferFeed").checked,bufferFirstComment:$("bufferFirstComment").value,bufferKids:$("bufferKids").checked};
   const youtube=draftFor('youtube'),instagram=draftFor('instagram');
   const youtubeTitle=Array.from((youtube.bufferTitle||youtube.title||youtube.desc.split(/\r?\n/)[0]||'New Short').replace(/[<>]/g,'').trim()).slice(0,100).join('')||'New Short';
   const channelText={},channelCover={};
   for(const c of selected){const service=String(c.service).toLowerCase(),draft=draftFor(service);channelText[c.id]=draft.desc.trim();
-    if(service!=='youtube'&&draft.bufferCover!==''){const offset=Math.round(Number(draft.bufferCover)*1000);if(!Number.isFinite(offset)||offset<0||offset>3600000||(video.readyState>=1&&offset>=video.duration*1000))return ($("bufferPublishStatus").textContent="Choose a valid cover frame for "+platformLabel(c)+".");channelCover[c.id]=offset;}}
+    if(['tiktok','instagram'].includes(service)&&draft.bufferCover!==''){const offset=Math.round(Number(draft.bufferCover)*1000);if(!Number.isFinite(offset)||offset<0||offset>3600000||(video.readyState>=1&&offset>=video.duration*1000))return ($("bufferPublishStatus").textContent="Choose a valid cover frame for "+platformLabel(c)+".");channelCover[c.id]=offset;}}
   const summary = selected
     .map(
       (c) =>
@@ -910,7 +925,10 @@ $("bufferSend").onclick = async () => {
         " / " +
         c.name +
         "\n" +
-        (channelText[c.id] || "(no caption)").slice(0, 160),
+        (channelText[c.id] || "(no caption)").slice(0, 160) +
+        (String(c.service).toLowerCase() === "twitter" && xPostLength(channelText[c.id]) > X_FREE_LIMIT
+          ? "\nThis is " + xPostLength(channelText[c.id]) + " characters. X only allows " + X_FREE_LIMIT + " without X Premium, so this post may fail."
+          : ""),
     )
     .join("\n\n");
   if (
@@ -1209,7 +1227,7 @@ async function trackPublishing(results,channels,mode){
 let historyPlatform='tiktok';
 function openPublished(){
   const tabs=$('publishedTabs'),hosted=typeof webEdition!=='undefined'&&webEdition;
-  if(!tabs.children.length)for(const [key,name] of [['tiktok','TikTok'],['instagram','Instagram'],['youtube','YouTube']]){const b=document.createElement('button');b.textContent=name;b.type='button';b.dataset.platformTab=key;b.onclick=()=>{if(bufferListBusy)return;historyPlatform=key;openPublished();};tabs.append(b);}
+  if(!tabs.children.length)for(const [key,name] of [['tiktok','TikTok'],['instagram','Instagram'],['youtube','YouTube'],['twitter','X']]){const b=document.createElement('button');b.textContent=name;b.type='button';b.dataset.platformTab=key;b.onclick=()=>{if(bufferListBusy)return;historyPlatform=key;openPublished();};tabs.append(b);}
   for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.platformTab===historyPlatform));
   $('publishedHosted').hidden=!hosted;$('bufferManage').hidden=hosted;if(hosted)return;
   const select=$('bufferManageChannel'),last=select.value;select.replaceChildren();for(const c of bufferChannels.filter(c=>String(c.service).toLowerCase()===historyPlatform)){const o=new Option(c.displayName||c.name||c.id,c.id);select.append(o);}

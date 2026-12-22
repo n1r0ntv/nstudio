@@ -5,9 +5,9 @@
   const NAMES = { quality: "Save video", publish: "Post online", published: "My posts", bufferSettings: "Connect accounts" };
   const INFO = {
     quality: "Turn your edit into an MP4 on this PC. Pick a preset, then press Export MP4.",
-    publish: "Post a finished video to TikTok, Instagram and YouTube, now or on a schedule.",
+    publish: "Post a finished video to TikTok, Instagram, YouTube and X, now or on a schedule.",
     published: "Everything you posted from NStudio. Pick a platform and account, then press Refresh posts.",
-    bufferSettings: "NStudio posts through Buffer, a free service that links your TikTok, Instagram and YouTube. You only do this once.",
+    bufferSettings: "NStudio posts through Buffer, a free service that links your TikTok, Instagram, YouTube and X. You only do this once.",
   };
   const STEPS = [["quality", "1", "Save video"], ["publish", "2", "Post online"], ["published", "3", "My posts"]];
   const set = (el, text) => { if (el) el.textContent = text; };
@@ -87,7 +87,7 @@
   if (p) {
     $("publish").classList.add("out37");
     const intro = [...p.children].find(e => e.tagName === "SMALL" && /Choose a platform tab/.test(e.textContent));
-    if (intro) intro.textContent = "Use the TikTok / Instagram / YouTube tabs to write and preview each post. The preview on the right shows how it will look.";
+    if (intro) intro.textContent = "Use the TikTok / Instagram / YouTube / X tabs to write and preview each post. The preview on the right shows how it will look.";
     const heads = [...p.children].filter(e => e.tagName === "B");
     for (const b of heads) {
       if (/^1\.\s*Video/.test(b.textContent)) b.textContent = "1. Choose the video";
@@ -141,7 +141,7 @@
     <p class="doneAsk37">What do you want to do with it?</p>
     <div class="doneChoices37">
       <button type="button" id="doneDownload37" class="primary"><b>Download MP4</b><small>Save it to your PC (Downloads folder)</small></button>
-      <button type="button" id="donePost37"><b>Post online</b><small>Post to TikTok, Instagram or YouTube from NStudio</small></button>
+      <button type="button" id="donePost37"><b>Post online</b><small>Post to TikTok, Instagram, YouTube or X from NStudio</small></button>
     </div>
     <small id="doneSaved37" class="saved37" hidden>Saved to your Downloads folder.</small>
     <button type="button" id="doneEdit37" class="quietButton">Keep editing</button>

@@ -111,7 +111,7 @@ Each theme changes the whole program, and you can set your own colours for any o
 <td colspan="2" valign="top">
 <img src="docs/screenshots/feature-export.gif" alt="Exporting a video">
 <h3>Export and Post</h3>
-Use the presets for TikTok, Reels, Shorts and YouTube. Save the MP4, or post straight from NStudio with a free Buffer account.
+Use the presets for TikTok, Reels, Shorts and YouTube. Save the MP4, or post straight to TikTok, Instagram, YouTube and X with a free Buffer account.
 </td>
 </tr>
 </table>
@@ -176,9 +176,9 @@ No. Editing, captions, AI Studio and exporting all happen on your PC. A video on
 </details>
 
 <details>
-<summary><b>How do I post to TikTok, YouTube or Instagram?</b></summary>
+<summary><b>How do I post to TikTok, YouTube, Instagram or X?</b></summary>
 
-Make a free [Buffer](https://buffer.com) account and connect your channels there. Then paste your Buffer key in NStudio under **Export → Connect accounts**. Nothing is posted unless you press the button.
+Make a free [Buffer](https://buffer.com) account and connect your channels there (the free plan covers three). Then paste your Buffer key in NStudio under **Export → Connect accounts**. Nothing is posted unless you press the button.
 </details>
 
 <details>

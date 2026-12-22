@@ -60,7 +60,7 @@ def connect(key):
         # JSON string literals are safe here, including escaped quotes.
         rows = graphql('query { channels(input:{organizationId:'+json.dumps(oid)+'}) { id name displayName service isQueuePaused } }',{},key)['channels']
         for row in rows:
-            if str(row['service']).lower() in ('instagram','tiktok','youtube'):
+            if str(row['service']).lower() in ('instagram','tiktok','youtube','twitter'):
                 channels[row['id']] = {**row,'org':oid,'organization':org.get('name','')}
     STATE.update(key=key,channels=channels,asset=None,upload=None)
     return list(channels.values())
@@ -212,7 +212,7 @@ def publish(data):
     mode=data.get('mode'); selected=data.get('channels'); asset=STATE['asset']
     if data.get('assetId')!=asset['id']:
         raise ValueError('The upload changed in another window. Recheck your video and upload again.')
-    if mode not in ('shareNow','customScheduled') or not isinstance(selected,list) or not 1<=len(selected)<=3: raise ValueError('Choose channels and a posting mode.')
+    if mode not in ('shareNow','customScheduled') or not isinstance(selected,list) or not 1<=len(selected)<=4: raise ValueError('Choose channels and a posting mode.')
     if len(set(selected))!=len(selected) or any(i not in STATE['channels'] or STATE['channels'][i]['org']!=asset['org'] for i in selected): raise ValueError('Invalid channels or mixed organizations.')
     due=None
     if mode=='customScheduled':

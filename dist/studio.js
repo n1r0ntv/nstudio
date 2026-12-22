@@ -589,6 +589,7 @@ function updatePost() {
     TikTok: "https://www.tiktok.com/tiktokstudio/upload",
     Instagram: "https://www.instagram.com/",
     YouTube: "https://studio.youtube.com/",
+    X: "https://x.com/compose/post",
   }[site];
   $("platform").textContent = "Open " + site;
   if(typeof refreshPublishUI === "function") refreshPublishUI();
