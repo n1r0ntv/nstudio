@@ -61,26 +61,26 @@ SelectDirDesc=Where should NStudio be installed?
 SelectDirLabel3=NStudio will be installed in this folder.
 SelectDirBrowseLabel=To use a different folder, press Browse.
 WizardSelectTasks=Shortcuts
-SelectTasksDesc=Which shortcuts would you like?
-SelectTasksLabel2=Choose the shortcuts you want, then press Install.
+SelectTasksDesc=How would you like to open NStudio?
+SelectTasksLabel2=NStudio is always added to the Start menu, so you can find it by searching for NStudio.%n%nChoose if you also want it on your desktop, then press Install.
 WizardInstalling=Installing NStudio
 InstallingLabel=Please wait while NStudio is installed on your computer.
 FinishedHeadingLabel=NStudio is ready
-FinishedLabel=NStudio has been installed on your computer.
-FinishedLabelNoIcons=NStudio has been installed on your computer.
+FinishedLabel=NStudio has been installed on your computer.%n%nTo open it, press the Windows key and type NStudio.%n%nTo keep it at the top of the Start menu, right-click it there and choose Pin to Start.
+FinishedLabelNoIcons=NStudio has been installed on your computer.%n%nTo open it, press the Windows key and type NStudio.%n%nTo keep it at the top of the Start menu, right-click it there and choose Pin to Start.
 ClickFinish=Uninstall any time from Settings > Apps > Installed apps.
 ExitSetupTitle=NStudio Setup
 ExitSetupMessage=Are you sure you want to cancel NStudio Setup?
 
 [Tasks]
 Name: "desktop"; Description: "Create a desktop shortcut"; Check: RealInstall
-Name: "startmenu"; Description: "Add to the Start menu"; Check: RealInstall
 
 [Files]
 Source: "{#Stage}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{userprograms}\NStudio"; Filename: "{app}\NStudio.exe"; WorkingDir: "{app}"; Comment: "NStudio v1.0 - Made by a Clipper for a Clipper"; Tasks: startmenu
+; Always in the Start menu, so Windows search finds NStudio whatever is ticked. Windows only lets the user pin apps to the main Start page.
+Name: "{userprograms}\NStudio"; Filename: "{app}\NStudio.exe"; WorkingDir: "{app}"; Comment: "NStudio v1.0 - Made by a Clipper for a Clipper"; Check: RealInstall
 Name: "{userdesktop}\NStudio"; Filename: "{app}\NStudio.exe"; WorkingDir: "{app}"; Comment: "NStudio v1.0 - Made by a Clipper for a Clipper"; Tasks: desktop
 
 [Registry]
