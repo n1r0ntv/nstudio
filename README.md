@@ -36,7 +36,7 @@ NStudio is everything you need to clip in one place. grab a kick clip, throw gam
 <table align="center">
 <tr>
 <td align="center" width="760">
-<h3>❤️ keep NStudio free</h3>
+<h3>❤️ Keep NStudio Free</h3>
 NStudio is free and always will be. no ads, no watermark, no paywall.<br>
 if it saves you time, a small donation helps me keep it running and keep dropping updates.<br><br>
 <a href="https://ko-fi.com/n1r0ntv"><img src="https://img.shields.io/badge/DONATE%20ON%20KO--FI-ff5e5b?style=for-the-badge&logo=kofi&logoColor=white" height="44" alt="Donate on Ko-fi"></a><br>
