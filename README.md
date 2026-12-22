@@ -14,7 +14,6 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.0-0dd8dd?style=flat-square" alt="Version 1.0">
   <img src="https://img.shields.io/badge/price-free-53fc18?style=flat-square" alt="Free">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-2d8cff?style=flat-square" alt="Windows 10 and 11">
   <a href="https://discord.gg/N8Xb7F5Gm3"><img src="https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white" alt="Join the Discord"></a>
@@ -31,7 +30,7 @@
 
 i clip kick streams and every editor i tried was either too slow, too expensive or slapped a watermark on everything. so i made my own.
 
-NStudio is everything you need to clip in one place. grab a kick clip, throw gameplay under it, add a banner, a headline and captions, export and post. no subscription, no watermark, no account. it runs on your pc so your videos dont get uploaded anywhere unless you post them.
+grab a kick clip, throw gameplay under it, add a banner, a headline and captions, export and post. all in one place. no subscription, no watermark, no account, and your videos stay on your pc.
 
 <table align="center">
 <tr>
@@ -58,92 +57,85 @@ if it saves you time, a small donation helps me keep it running and keep droppin
 
 <table>
 <tr>
+<td colspan="2" valign="top">
+<img src="docs/screenshots/feature-streamers.gif" alt="Searching a Kick streamer and browsing their clips inside NStudio">
+<h3>🔴 kick clips inside the app</h3>
+search a streamer and all their latest clips show up with views and length. sort, filter, save your favourite streamers, press edit and its in the editor. no downloading stuff yourself.
+</td>
+</tr>
+<tr>
 <td width="50%" valign="top">
-<img src="docs/screenshots/still-gameplay.jpg" alt="The gameplay library">
-<h3>🎮 gameplay ready to go</h3>
-minecraft parkour, gta, fortnite, rocket league, fc 27, subway surfers ecc. pick one and its under your clip. got your own? paste a youtube link or drop a file.
+<img src="docs/screenshots/feature-gameplay.gif" alt="Adding gameplay under a clip">
+<h3>🎮 gameplay in one click</h3>
+minecraft parkour, gta, subway surfers, rocket league ecc. or paste a youtube link.
 </td>
 <td width="50%" valign="top">
-<img src="docs/screenshots/still-banner.jpg" alt="A Kick streamer banner on the split line">
+<img src="docs/screenshots/feature-banner.gif" alt="A Kick streamer banner on the split line">
 <h3>🟢 kick banners</h3>
-type the streamer, banner goes right on the split line. search kick clips inside the app and drop them straight in, no downloading stuff yourself.
+type the streamer and the banner sits right on the split. drag it, resize it.
 </td>
 </tr>
 <tr>
 <td valign="top">
 <img src="docs/screenshots/feature-headline.gif" alt="Typing a headline on the video">
 <h3>💬 headlines and captions</h3>
-type a headline and its on the video. captions get made on your pc word by word, in loads of languages, and you can hide swear words.
+headline in seconds. captions made on your pc, word by word, in loads of languages.
 </td>
 <td valign="top">
 <img src="docs/screenshots/feature-timeline.gif" alt="Cutting a clip on the timeline">
-<h3>✂️ an actual timeline</h3>
-split, trim, delete left or right with Q and W, undo, snapping, zoom, waveforms. join more videos after your clip and each one stays its own part.
+<h3>✂️ a real timeline</h3>
+split, trim, Q and W to cut fast, undo, snapping, waveforms.
 </td>
 </tr>
 <tr>
 <td valign="top">
-<img src="docs/screenshots/still-xsquare.jpg" alt="The 1:1 layout for X">
+<img src="docs/screenshots/feature-xsquare.gif" alt="Switching to the 1:1 layout for X">
 <h3>⬛ 1:1 for X</h3>
-one click and its square for X, banner moves where it should. 9:16, 4:5 and 16:9 are there too.
+one click and its square for X, banner moves with it.
 </td>
-<td valign="top">
-<img src="docs/screenshots/still-ai.jpg" alt="AI Studio">
-<h3>🤖 AI studio</h3>
-give it a long stream. it finds the best moments, scores them and writes titles, hashtags and captions for you. it can follow whoever is talking in 9:16 too.
-</td>
-</tr>
-<tr>
 <td valign="top">
 <img src="docs/screenshots/feature-themes.gif" alt="Switching NStudio themes">
-<h3>🎨 make it yours</h3>
-8 themes that change the whole program, not just a colour. light, neon, kick, sunset ecc, or pick your own colours.
+<h3>🎨 8 themes</h3>
+each one changes the whole program. or pick your own colours.
 </td>
-<td valign="top">
+</tr>
+<tr>
+<td colspan="2" valign="top">
 <img src="docs/screenshots/feature-export.gif" alt="Exporting a video">
 <h3>📤 export and post</h3>
-one click presets for every app. save the mp4 or post it to tiktok, youtube, instagram and more through your own free buffer account.
+presets for tiktok, reels, shorts and youtube. save the mp4 or post straight from NStudio with a free buffer account.
 </td>
 </tr>
 </table>
 
-also in there: music and sound effects, extra audio tracks with fades, watermark, neon line, filters, transitions, safe zone guides, projects that save on your pc with auto recovery, and it updates itself when theres a new version.
+<p align="center">
+  <img src="docs/screenshots/feature-more.gif" width="760" alt="Captions, music, effects, transitions, filters, colour, AI Studio and auto post in NStudio"><br>
+  <sub>plus music and sfx, effects, transitions, filters, colour grading, AI studio that finds the best moments in a long stream, auto recovery and auto updates.</sub>
+</p>
 
 ## install
 
 1. download **NStudio-Setup.exe** from the [latest release](../../releases/latest).
-2. open it. if windows says **"Windows protected your PC"** press **More info** then **Run anyway**. its normal for new programs, [here is why](#about-the-windows-warning).
-3. go through the installer. NStudio opens in its own window and you get shortcuts on your desktop and start menu.
+2. open it. if windows says **"Windows protected your PC"** press **More info** then **Run anyway** ([why](#about-the-windows-warning)).
+3. done. NStudio opens in its own window with shortcuts on your desktop and start menu.
 
-first time you open it, it sets up its media tools in the background. after that its ready.
-
-**you need:** windows 10 or 11 (64-bit), around 1 GB free, and internet for the first setup and for grabbing clips.
-
-**to uninstall:** settings → apps → installed apps → NStudio → uninstall. it asks if you want to keep your projects or delete them.
+**you need:** windows 10 or 11 (64-bit), about 1 GB free and internet for the first setup.
 
 ### about the windows warning
 
 <p align="center">
-  <img src="docs/screenshots/windows-warning.png" width="760" alt="The Windows protected your PC screen: press More info, then Run anyway"><br>
-  <sub>this is what it looks like. press <b>More info</b>, then <b>Run anyway</b>.</sub>
+  <img src="docs/screenshots/windows-warning.png" width="760" alt="The Windows protected your PC screen: press More info, then Run anyway">
 </p>
 
-first time you open the installer windows might show a blue screen saying **"Windows protected your PC"**. that does **not** mean it found a virus. its just windows saying it doesnt know this program yet.
+this does **not** mean it found a virus. windows shows it for new programs that arent signed yet (signing costs hundreds a year) and goes away as more people download it.
 
-it shows up because:
+- the code is all right here, anyone can read it
+- it installs just for you, no admin password
+- nothing runs in the background or on startup
+- uninstalls clean from settings → apps
+- scan it yourself with defender or [VirusTotal](https://www.virustotal.com)
 
-- **NStudio isnt signed yet.** signing certificates cost hundreds a year, so loads of free programs start without one.
-- **not many people downloaded it yet.** windows trusts a program more the more people use it, so the warning goes away over time.
-
-why you can trust it:
-
-- **the code is right here.** anyone can read what NStudio does.
-- **it only installs for you.** goes in your own user folder, no admin password needed.
-- **nothing runs in the background.** it only runs while the window is open and it doesnt start with windows.
-- **it uninstalls clean** from settings → apps like any other program.
-- **check it yourself.** right click the installer and scan it with microsoft defender, or throw it on [VirusTotal](https://www.virustotal.com).
-
-only download NStudio from the [releases](../../releases/latest) page here. if you got it from somewhere else, delete it.
+only download NStudio from the [releases](../../releases/latest) page.
 
 ## shortcuts
 
@@ -171,12 +163,6 @@ yes. no subscription, no watermark, no account. you can use it for videos you ma
 <summary><b>does it upload my videos anywhere?</b></summary>
 
 no. editing, captions, AI studio and exporting all happen on your pc. stuff only leaves your pc when you download a clip or post a video.
-</details>
-
-<details>
-<summary><b>why does windows warn me when i install it?</b></summary>
-
-cause its new and not signed yet. nothing is wrong with it. press **More info** then **Run anyway**. full explanation [here](#about-the-windows-warning).
 </details>
 
 <details>
