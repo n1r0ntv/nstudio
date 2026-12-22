@@ -33,6 +33,18 @@ i clip kick streams and every editor i tried was either too slow, too expensive 
 
 NStudio is everything you need to clip in one place. grab a kick clip, throw gameplay under it, add a banner, a headline and captions, export and post. no subscription, no watermark, no account. it runs on your pc so your videos dont get uploaded anywhere unless you post them.
 
+<table align="center">
+<tr>
+<td align="center" width="760">
+<h3>❤️ keep NStudio free</h3>
+NStudio is free and always will be. no ads, no watermark, no paywall.<br>
+if it saves you time, a small donation helps me keep it running and keep dropping updates.<br><br>
+<a href="https://ko-fi.com/n1r0ntv"><img src="https://img.shields.io/badge/DONATE%20ON%20KO--FI-ff5e5b?style=for-the-badge&logo=kofi&logoColor=white" height="44" alt="Donate on Ko-fi"></a><br>
+<sub>every bit helps, even the price of a coffee</sub>
+</td>
+</tr>
+</table>
+
 ## what you get out of it
 
 <p align="center">
@@ -184,6 +196,12 @@ inside NStudio on your pc. use **Projects → Back up** to save them to a file y
 
 only use stuff youre allowed to use. lots of streamers are cool with clipping and the gameplay library uses footage creators share for this, but always check. NStudio isnt affiliated with kick, tiktok, youtube, instagram, buffer or any game publisher.
 </details>
+
+## support NStudio
+
+im making this on my own. if NStudio helps you clip faster, you can [donate on ko-fi](https://ko-fi.com/n1r0ntv). it goes straight into keeping it free, fixing bugs and adding new stuff.
+
+<a href="https://ko-fi.com/n1r0ntv"><img src="https://img.shields.io/badge/DONATE%20ON%20KO--FI-ff5e5b?style=for-the-badge&logo=kofi&logoColor=white" alt="Donate on Ko-fi"></a>
 
 ## ideas and bugs
 
