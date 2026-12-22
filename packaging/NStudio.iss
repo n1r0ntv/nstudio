@@ -136,6 +136,20 @@ function SHGetPathFromIDList(List: DWORD; Path: String): BOOL;
 procedure CoTaskMemFree(P: DWORD);
   external 'CoTaskMemFree@ole32.dll stdcall';
 
+function SetWindowsHookEx(Kind: Integer; Proc: LongWord; Module, Thread: DWORD): DWORD;
+  external 'SetWindowsHookExW@user32.dll stdcall';
+function UnhookWindowsHookEx(Hook: DWORD): BOOL;
+  external 'UnhookWindowsHookEx@user32.dll stdcall';
+function GetCurrentThreadId: DWORD;
+  external 'GetCurrentThreadId@kernel32.dll stdcall';
+
+{ Setup's dark style repaints every new window of this program and leaves white boxes in the Windows folder window.
+  It is told about new windows by a hook. This newer hook answers first and does not pass the message on. }
+function KeepStyleOut(Code: Integer; W, L: Longint): Longint;
+begin
+  Result := 0;
+end;
+
 var
   OldBrowse: TNotifyEvent;
 
@@ -146,6 +160,8 @@ var
   Options: DWORD;
   List: DWORD;
   Path: String;
+  Hook: DWORD;
+  Shown: HRESULT;
 begin
   try
     Dialog := IFileOpenDialog(CreateComObject(StringToGUID('{DC1C5A9C-E88A-4DDE-A5A1-60F82A20AEF7}')));
@@ -158,7 +174,13 @@ begin
     while (Path <> '') and not DirExists(Path) and (ExtractFileDir(Path) <> Path) do Path := ExtractFileDir(Path);
     if DirExists(Path) and (SHCreateItemFromParsingName(Path, 0, StringToGUID('{43826D1E-E718-42EE-BC55-A1E261C37BFE}'), Item) = 0) then
       Dialog.SetFolder(Item);
-    if Dialog.Show(WizardForm.Handle) <> 0 then Exit; { cancelled }
+    Hook := SetWindowsHookEx(5, CreateCallback(@KeepStyleOut), 0, GetCurrentThreadId); { 5 = WH_CBT }
+    try
+      Shown := Dialog.Show(WizardForm.Handle);
+    finally
+      if Hook <> 0 then UnhookWindowsHookEx(Hook);
+    end;
+    if Shown <> 0 then Exit; { cancelled }
     OleCheck(Dialog.GetResult(Item));
     OleCheck(SHGetIDListFromObject(Item, List));
     SetLength(Path, 1024);
