@@ -1,0 +1,42 @@
+/* v1.0 sliders: one clean NStudio slider everywhere (replaces the browser's own white range bar).
+   The filled part follows the theme accent; --fill is kept up to date by sliders.js. */
+input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  height: 22px; padding: 0; margin: 0; cursor: pointer; outline: none; --fill: 50%;
+  --s-on: var(--blue-2, #0dd8dd);
+  --s-off: color-mix(in srgb, var(--text, #eceef2) 15%, transparent);
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 4px; border: 0;
+  background: linear-gradient(to right, var(--s-on) 0 var(--fill), var(--s-off) var(--fill) 100%) !important;
+  transition: height .12s ease;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 14px; height: 14px; margin-top: -5px; border-radius: 50%;
+  background: #fff !important; border: 0 !important;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.18), 0 1px 4px rgba(0,0,0,.45) !important;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+input[type="range"]:hover::-webkit-slider-thumb,
+input[type="range"]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 1px rgba(0,0,0,.18), 0 1px 4px rgba(0,0,0,.45), 0 0 0 6px color-mix(in srgb, var(--s-on) 28%, transparent) !important;
+}
+input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
+input[type="range"]:disabled { cursor: default; opacity: .5; }
+input[type="range"]:disabled::-webkit-slider-thumb { box-shadow: 0 0 0 1px rgba(0,0,0,.18) !important; transform: none; }
+input[type="range"]:disabled::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--s-off) 0 100%) !important;
+}
+/* Firefox */
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 4px; background: var(--s-off) !important; border: 0; }
+input[type="range"]::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--s-on); }
+input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff !important; border: 0 !important; box-shadow: 0 0 0 1px rgba(0,0,0,.18), 0 1px 4px rgba(0,0,0,.45); }
+/* Light themes: a touch more contrast on the empty part. */
+html.lightTheme37 input[type="range"] { --s-off: color-mix(in srgb, var(--text, #111) 18%, transparent); }
+/* Tall hit areas some panels use keep the thin centred track. */
+#watermark .wmGrid input[type="range"] { height: 42px; min-height: 42px; }/* Slider rows with a number box: every slider the same width and lined up, whatever the label length. */
+:is(label, .row):has(> .exactValue) { display: flex; align-items: center; justify-content: space-between; gap: 4px 10px !important; }
+.row:has(> .exactValue) > label { flex: 1 1 auto; min-width: 0; }
+:is(label, .row):has(> .exactValue) > input[type="range"] { flex: 0 0 170px !important; width: 170px !important; margin-left: auto !important; }
