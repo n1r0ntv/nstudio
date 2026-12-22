@@ -263,6 +263,8 @@
  });
  $('close34').onclick=()=>tab('frame');
  for(const [id,ratio,rate] of [['short34','9:16',12],['tube34','16:9',20]])$(id).onclick=()=>{
-  bestRate=false;setCanvasRatio(ratio);$('res').value='1080';$('fps').value='30';$('rate').value=rate;estimate();draw()
+  bestRate=false;setCanvasRatio(ratio);$('res').value='1080';
+  // As smooth as the clip itself, up to the 60 fps these sites take.
+  const fps=sourceRate>55?60:sourceRate>45?50:30;$('fps').value=String(fps);$('rate').value=fps>30?Math.round(rate*1.5):rate;estimate();draw()
  };
 })();

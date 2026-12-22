@@ -265,7 +265,7 @@ static class NStudioLauncher
         }
         catch { }
 
-        if (wipeProjects) { say("Deleting your NStudio projects and settings...", 10); WipeBrowserData(root); }
+        if (wipeProjects && owns) { say("Deleting your NStudio projects and settings...", 10); WipeBrowserData(root, Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)); }
         say("Closing NStudio...", 30);
         StopEverything(mine);
 
@@ -285,7 +285,9 @@ static class NStudioLauncher
             string data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NStudio");
             try
             {
-                if (wipeProjects) Directory.Delete(data, true);
+                if (wipeProjects)
+                    // The window's own processes can hold these files for a moment after NStudio closes.
+                    for (int i = 0; i < 12 && Directory.Exists(data); i++) { try { Directory.Delete(data, true); } catch { Thread.Sleep(500); } }
                 else if (Directory.Exists(data))
                 {
                     foreach (var d in Directory.GetDirectories(data)) if (!string.Equals(Path.GetFileName(d), "WebView2", StringComparison.OrdinalIgnoreCase)) try { Directory.Delete(d, true); } catch { }
@@ -337,10 +339,24 @@ static class NStudioLauncher
         }
     }
 
-    // Projects and settings live in the browser for http://localhost:8765. Starting the engine and
-    // opening dist/wipe.html clears that site's storage, then the page closes itself.
-    static void WipeBrowserData(string root)
+    // NStudio's own window keeps projects in its data folder, which Remove deletes. Copies from a browser
+    // (old versions, or PCs without WebView2) are deleted here too, without opening anything.
+    static void WipeBrowserData(string root, string local)
     {
+        bool left = false;
+        foreach (var browser in new[] { @"Google\Chrome\User Data", @"Microsoft\Edge\User Data" })
+            try
+            {
+                foreach (var profile in Directory.GetDirectories(Path.Combine(local, browser)))
+                {
+                    var db = Path.Combine(profile, "IndexedDB");
+                    if (!Directory.Exists(db)) continue;
+                    foreach (var d in Directory.GetDirectories(db, "http_localhost_8765.*")) try { Directory.Delete(d, true); } catch { left = true; }
+                }
+            }
+            catch { }
+        // Only when the projects really live in a browser that is open right now: its own page has to clear them.
+        if (!left || AppForm.Available()) return;
         Process engine = null;
         try
         {

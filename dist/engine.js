@@ -241,11 +241,28 @@ async function frames(m, n, count, fps, resources) {
     last = await track.computeDuration(),
     sink = new M.CanvasSink(track, { poolSize: 3 });
   const offset = n ? +$("offset").value : start();
-  function* times() {
+  // Source times are often rounded (many files store whole milliseconds), so asking for a frame exactly
+  // on its edge can return the one before: a doubled frame, then a skipped one. Every continuous piece
+  // is moved a few milliseconds off the edge once, which keeps the motion even.
+  const rate = (await track.computePacketStats(100)).averagePacketRate, packets = new M.EncodedPacketSink(track);
+  const parts = !n && typeof sourceSegments === "function" ? sourceSegments() : [];
+  async function nudge(t) {
+    if (!(rate > 1)) return 0;
+    const packet = await packets.getPacket(t + .001, { metadataOnly: true });
+    if (!packet) return 0;
+    const step = 1 / (rate * Math.max(1, Math.round(fps / rate))), into = (t - packet.timestamp) / step, part = into - Math.floor(into);
+    return (part < .2 ? .2 - part : part > .8 ? 1.2 - part : 0) * step;
+  }
+  async function* times() {
+    let before = null, shift = 0;
     for (let i = 0; i < count; i++) {
-      const t = Math.max(0, n ? i/fps+offset : (typeof sourceAt === "function" ? sourceAt(i/fps) : i/fps+offset));
+      const at = n ? secondaryTime(i/fps,m.duration,offset) : Math.max(0, typeof sourceAt === "function" ? sourceAt(i/fps) : i/fps+offset);
+      if (before === null || Math.abs(at - before - 1/fps) > 1e-6) shift = await nudge(at);
+      before = at;
+      // Never past a cut: the next source frame there was removed from the video.
+      const cut = parts.find(([a, b]) => at >= a - 1e-6 && at < b), t = cut ? Math.max(at, Math.min(at + shift, cut[1] - .0005)) : at + shift;
       // Clamp to the real video track when its audio/container extends beyond it.
-      yield clamp(n ? secondaryTime(i/fps,m.duration,offset) : t, first, Math.max(first,last-0.000001));
+      yield clamp(t, first, Math.max(first,last-0.000001));
     }
   }
   return sink.canvasesAtTimestamps(times());
@@ -296,6 +313,25 @@ async function verifyExport(file,duration,fps,expectsAudio,width,height) {
     }
   } finally {input.dispose();}
 }
+// The H.264 level tells players how fast a file has to be decoded. The default one ignores the frame
+// rate (1080p 60 was marked as a 30 fps file), which can make TVs and phones stutter.
+function h264Level(width,height,fps,bitrate) {
+  const blocks=Math.ceil(width/16)*Math.ceil(height/16), speed=blocks*fps;
+  const levels=[[31,3600,108000,14e6],[32,5120,216000,20e6],[40,8192,245760,20e6],[42,8704,522240,50e6],[50,22080,589824,135e6],[51,36864,983040,240e6],[52,36864,2073600,240e6]];
+  // High profile may use 1.25 times the level's base bitrate. 5.2 is the highest most players know.
+  const found=levels.find(([,size,rate,bits])=>blocks<=size && speed<=rate && bitrate<=bits*1.25);
+  return found?.[0]??52;
+}
+// Encoders write their own level into the file header (graphics cards ignore a requested one), so raise it there.
+function markLevel(meta,level) {
+  const config=meta?.decoderConfig, d=config?.description;
+  if(!d || !/^avc1/.test(config.codec||""))return;
+  const bytes=ArrayBuffer.isView(d)?new Uint8Array(d.buffer,d.byteOffset,d.byteLength):new Uint8Array(d);
+  // avcC: version 1, profile, flags, level, ..., then the first SPS (type 7) with its own copy of the level.
+  if(bytes[0]!==1 || (bytes[8]&31)!==7 || bytes[3]!==bytes[11] || bytes[3]>=level)return;
+  bytes[3]=bytes[11]=level;
+  config.codec="avc1."+[...bytes.subarray(1,4)].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
 async function exportVideo(duration) {
   if(busy)return;
   if(!(Number.isFinite(duration)&&duration>0))return showStatus("Choose a valid edited video first.");
@@ -338,6 +374,10 @@ async function exportVideo(duration) {
       throw Error(
         "H.264 encoding unavailable here. Try Mobile or update Safari or Chrome.",
       );
+    // The software encoder (used when the graphics card can't do this size and speed) plans for 60 fps at
+    // most, so above that it would make the file bigger than asked, up to twice at 120 fps.
+    const askFor=hardwareAcceleration==="prefer-hardware" ? bitrate : Math.round(bitrate*60/Math.max(60,fps));
+    const level=h264Level(width,height,fps,bitrate);
     const audio = await soundtrack(duration);
     if(stopJob) throw Error("Export cancelled.");
     if (audio) {$("renderInfo").textContent="Preparing AAC audio encoder…";await allowAAC(M);}
@@ -354,8 +394,9 @@ async function exportVideo(duration) {
     });
     const video = new M.CanvasSource(canvas, {
       codec: "avc",
-      bitrate,
+      bitrate: askFor,
       keyFrameInterval: 2, hardwareAcceleration,
+      onEncodedPacket: (packet, meta) => markLevel(meta, level),
     });
     out.addVideoTrack(video, { frameRate: fps });
     let sound;

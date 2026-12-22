@@ -46,8 +46,8 @@
     presets.innerHTML = '<b class="label37">Quick presets</b><div class="grid37" id="presetGrid37"></div><small>Presets fill in the settings below. You can still change them.</small>';
     const grid = presets.querySelector(".grid37");
     const label = (id, text, title) => { const b = $(id); if (!b) return; b.textContent = text; b.title = title; grid.append(b); };
-    label("short34", "TikTok / Reels / Shorts", "9:16 vertical, 1080p, 30 fps");
-    label("tube34", "YouTube", "16:9 landscape, 1080p, 30 fps");
+    label("short34", "TikTok / Reels / Shorts", "9:16 vertical, 1080p, 60 fps for a 60 fps clip, otherwise 30");
+    label("tube34", "YouTube", "16:9 landscape, 1080p, 60 fps for a 60 fps clip, otherwise 30");
     label("socialPreset", "1080p · 60 fps", "Smooth 60 fps for social apps");
     label("mobilePreset", "Faster · 720p 30 fps", "Quicker export, good for slower PCs");
     label("masterPreset", "Master · 4K 120 fps", "Best quality: 4K, 120 fps and the highest bitrate that fits");
