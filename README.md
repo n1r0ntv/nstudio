@@ -30,7 +30,7 @@
 
 I clip Kick streams, and every editor I tried was too slow, too expensive or put a watermark on everything. So I made my own.
 
-Grab a Kick clip, put gameplay under it, add a banner, a headline and captions, then export and post. It all happens in one place, with no subscription, no watermark and no account. Your videos stay on your PC.
+Grab a Kick or Twitch clip, put gameplay under it, add a banner, a headline and captions, then export and post. It all happens in one place, with no subscription, no watermark and no account. Your videos stay on your PC.
 
 <table align="center">
 <tr>
@@ -70,8 +70,8 @@ The editor stays the same for everyone.<br><br>
 <tr>
 <td colspan="2" valign="top">
 <img src="docs/screenshots/feature-streamers.gif" alt="Searching for a Kick streamer and browsing their clips inside NStudio">
-<h3>Kick Clips Inside the App</h3>
-Search for a streamer and browse their latest clips with views and length. Sort them, filter them, save your favourite streamers, then press Edit to open a clip in the editor.
+<h3>Kick and Twitch Clips Inside the App</h3>
+Pick Kick or Twitch, search for a streamer and browse their latest clips with views and length. Sort them, filter them, save your favourite streamers, then press Edit to open a clip in the editor.
 </td>
 </tr>
 <tr>
@@ -132,7 +132,7 @@ Use the presets for TikTok, Reels, Shorts and YouTube. Save the MP4, or post str
 2. Open it. If Windows says **"Windows protected your PC"**, press **More info**, then **Run anyway** ([here's why](#about-the-windows-warning)).
 3. Follow the installer. NStudio opens in its own window and adds shortcuts to your desktop and Start menu.
 
-**You need:** Windows 10 or 11 (64-bit), at least 2 GB of free space, and internet for Kick clips, extra gameplay and posting.
+**You need:** Windows 10 or 11 (64-bit), at least 2 GB of free space, and internet for Kick and Twitch clips, extra gameplay and posting.
 
 ### About the Windows Warning
 
@@ -199,7 +199,7 @@ Inside NStudio on your PC. Use **Projects → Back up** to save them to a file y
 <details>
 <summary><b>Can I use any clip or gameplay I find?</b></summary>
 
-Only use content you're allowed to use. Many streamers are happy to be clipped, but always check first. NStudio isn't affiliated with Kick, TikTok, YouTube, Instagram, Buffer or any game publisher.
+Only use content you're allowed to use. Many streamers are happy to be clipped, but always check first. NStudio isn't affiliated with Kick, Twitch, TikTok, YouTube, Instagram, Buffer or any game publisher.
 </details>
 
 ## Ideas and Bugs

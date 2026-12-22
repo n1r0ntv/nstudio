@@ -89,7 +89,7 @@
   start.id = "start37";
   start.innerHTML = `<h2>Start with a video</h2>
     <button type="button" class="primary" data-go="file"><b>Open a video from this PC</b><small>Or drop it anywhere here</small></button>
-    <button type="button" data-go="streamers"><b>Get a Kick clip</b><small>Search a streamer and pick a clip</small></button>
+    <button type="button" data-go="streamers"><b>Get a Kick or Twitch clip</b><small>Search a streamer and pick a clip</small></button>
     <button type="button" data-go="aiClips"><b>Cut up a long stream</b><small>NStudio finds the best moments for you</small></button>
     <p>Then edit it, and press <b>Export</b> at the top right when you're done.</p>`;
   start.addEventListener("click", e => {

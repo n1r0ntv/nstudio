@@ -28,9 +28,9 @@ const fetch=async url=>{
  const entries=[...Array.from({length:20},(_,i)=>row(start+i)),row(start),{...row(300),privacy:'private'},{...row(301),channel:{slug:'other'}}];
  return response(entries,cursor==='first'?'second':null);
 };
-const ctx=vm.createContext({$,document:{createElement:element},buildKickBrowserCard:clip=>({dataset:{clipUrl:clip.url}}),URL,URLSearchParams,AbortController,setTimeout,clearTimeout,fetch,extPost:async()=>{throw Error('offline')},kickName:()=>slug,kickValid:()=>true,kickFeedBusy:false,kickRenderedKey:'',kickForceQueued:false,pcKickMedia:new Map(),pcKickAlternates:new Map()});
+const ctx=vm.createContext({$,document:{createElement:element},buildKickBrowserCard:clip=>({dataset:{clipUrl:clip.url}}),URL,URLSearchParams,AbortController,setTimeout,clearTimeout,fetch,extPost:async()=>{throw Error('offline')},kickName:()=>slug,kickValid:()=>true,kickList:[],kickFeedBusy:false,kickRenderedKey:'',kickForceQueued:false,pcKickMedia:new Map(),pcKickAlternates:new Map()});
 const run=code=>vm.runInContext(code,ctx);
-run(source('kick-feed.js')+'\n'+(web?source('kick-web.js'):'')+'\n'+script.slice(script.indexOf('function kickUrl('),script.indexOf('let kickChoice ='))+script.slice(script.indexOf('function kickThumb('),script.indexOf('$("kickSort").onchange')));
+run(source('kick-feed.js')+'\n'+(web?source('kick-web.js'):'')+'\n'+script.slice(script.indexOf('const kickFeatured'),script.indexOf('const kickSearchInput'))+script.slice(script.indexOf('function kickUrl('),script.indexOf('let kickChoice ='))+script.slice(script.indexOf('function kickThumb('),script.indexOf('$("kickSort").onchange')));
 (async()=>{
  $('kickPeriod').value='all';$('kickSort').value='date';
  const refresh=()=>run('refreshKick(true,true)');

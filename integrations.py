@@ -594,6 +594,80 @@ def direct_clip_media(src,path,ffmpeg,runner=None,env=None,overall_deadline=None
             path.unlink(missing_ok=True);raise RuntimeError('FFmpeg could not finalize the downloaded media as MP4.')
 
 
+# Twitch clips: same page and same steps as Kick, listed and fetched by yt-dlp without a login.
+TWITCH_ID = re.compile(r'[A-Za-z0-9_-]{4,120}\Z')
+TWITCH_WINDOWS = {'day':'24hr','week':'7d','month':'30d','all':'all'}
+TWITCH_FEED_CACHE = {}
+
+def canonical_twitch_clip(url):
+    try:
+        u=urlsplit(url) if isinstance(url,str) else None
+        if not u or u.scheme!='https' or u.username or u.password or u.port: return None
+        host=(u.hostname or '').lower();path=u.path.strip('/').split('/')
+        if host=='clips.twitch.tv' and len(path)==1 and TWITCH_ID.fullmatch(path[0]): return 'https://clips.twitch.tv/'+path[0]
+        if host in ('twitch.tv','www.twitch.tv','m.twitch.tv') and len(path)==3 and path[1]=='clip' and SLUG.fullmatch(path[0]) and TWITCH_ID.fullmatch(path[2]):
+            return f'https://www.twitch.tv/{path[0].lower()}/clip/{path[2]}'
+    except ValueError: pass
+    return None
+
+def twitch_feed(slug, sort, env, period='all', limit=30, *, force=False):
+    if not isinstance(slug,str) or not re.fullmatch(r'[A-Za-z0-9_]{2,30}',slug): raise ValueError('Use the Twitch channel name only.')
+    sort='view' if sort=='view' else 'date'
+    period=period if period in TWITCH_WINDOWS else 'all'
+    limit=limit if type(limit) is int and limit in (30,60,100,150) else 30
+    key=(slug.lower(),sort,period,limit)
+    cached=TWITCH_FEED_CACHE.get(key)
+    if not force and cached and time.monotonic()-cached[0]<25: return cached[1]
+    # Twitch only lists clips by views. For newest first, start at the last day and widen until there are enough.
+    order=list(TWITCH_WINDOWS);spans=order[:order.index(period)+1] if sort=='date' else [period]
+    clips={}
+    for span in spans:
+        cmd=yt_command(env)+['--ignore-config','--flat-playlist','--playlist-end',str(max(limit,100) if sort=='date' else limit),'--dump-single-json','--socket-timeout','15','--retries','1','--',f'https://www.twitch.tv/{slug.lower()}/clips?filter=clips&range={TWITCH_WINDOWS[span]}']
+        result=subprocess.run(cmd,env=env,capture_output=True,timeout=90)
+        if result.returncode:
+            if clips: break
+            raise RuntimeError(kick_error(result,'Twitch clip list unavailable').replace('Kick','Twitch'))
+        data=json.loads(result.stdout);entries=data.get('entries') if isinstance(data,dict) else None
+        for item in entries if isinstance(entries,list) else []:
+            url=canonical_twitch_clip(item.get('url')) if isinstance(item,dict) else None
+            if not url or url in clips: continue
+            row={'url':url,'title':item.get('title') or 'Twitch clip','thumbnail':item.get('thumbnail'),'channel_name':slug,'category':''}
+            for field in ('duration','view_count','timestamp'):
+                value=item.get(field)
+                row[field]=value if isinstance(value,(int,float)) and math.isfinite(value) and value>=0 else None
+            clips[url]=row
+        if len(clips)>=limit: break
+    metric='timestamp' if sort=='date' else 'view_count'
+    rows=sorted(clips.values(),key=lambda c:c[metric] if c[metric] is not None else -1,reverse=True)[:limit]
+    if len(TWITCH_FEED_CACHE)>=24: TWITCH_FEED_CACHE.pop(next(iter(TWITCH_FEED_CACHE)))
+    TWITCH_FEED_CACHE[key]=(time.monotonic(),rows)
+    return rows
+
+def twitch_import(url,env,path,runner=None):
+    url=canonical_twitch_clip(url)
+    if not url: raise ValueError('Use a valid Twitch clip link.')
+    ffmpeg=env.get('NSTUDIO_FFMPEG') or find_tool('ffmpeg')
+    with tempfile.TemporaryDirectory(prefix='twitch-source-',dir=path.parent) as tmp:
+        # Twitch also offers cropped "portrait" copies; always take the full picture.
+        cmd=yt_command(env)+['--ignore-config','--no-playlist','--no-part','--max-filesize','175M','--socket-timeout','15','--retries','2','-f','b[format_id!^=portrait][height<=1080]/b[format_id!^=portrait]/b','-o',str(Path(tmp)/'source.%(ext)s')]
+        if ffmpeg: cmd+=['--ffmpeg-location',ffmpeg]
+        cmd+=['--',url]
+        result=runner(cmd,env,180) if runner else subprocess.run(cmd,env=env,capture_output=True,timeout=180)
+        if result.returncode: raise RuntimeError(friendly_kick_failure([kick_error(result,'yt-dlp').replace('Kick','Twitch')]).replace('Kick','Twitch'))
+        files=[p for p in Path(tmp).glob('source.*') if p.is_file()]
+        if len(files)!=1 or not 0<files[0].stat().st_size<=180*1024**2: raise RuntimeError('This Twitch clip is empty or over the 180 MB limit.')
+        # Many Twitch clips are HEVC, which not every PC can play in the editor. Those become H.264; the rest stay untouched.
+        if ffmpeg:
+            info=subprocess.run([ffmpeg,'-nostdin','-hide_banner','-i',str(files[0])],capture_output=True,timeout=30).stderr.decode('utf-8','replace')
+            if 'Video: ' in info and 'Video: h264' not in info:
+                cmd=[ffmpeg,'-nostdin','-hide_banner','-loglevel','error','-y','-i',str(files[0]),'-map','0:v:0','-map','0:a:0?','-c:v','libx264','-preset','veryfast','-crf','18','-pix_fmt','yuv420p','-c:a','copy','-movflags','+faststart',str(path)]
+                result=runner(cmd,env,240) if runner else subprocess.run(cmd,env=env,capture_output=True,timeout=240)
+                if result.returncode or not is_mp4(path):
+                    path.unlink(missing_ok=True); raise RuntimeError('This Twitch clip could not be converted. Try another clip.')
+                return
+        remux_clip(files[0],path,ffmpeg)
+
+
 def friendly_kick_failure(parts):
     # Plain words for the editor; the technical details stay in the engine log.
     text=' | '.join(str(p) for p in parts)

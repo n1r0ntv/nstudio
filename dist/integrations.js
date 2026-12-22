@@ -23,18 +23,30 @@ let kickBusy = false,
   kickFeedBusy = false,
   kickForceQueued = false,
   kickRenderedKey = "",
-  kickList = ["clavicular"];
-try {
-  const old = JSON.parse(localStorage.getItem("nstudio-streamers") || "null");
-  if (
-    Array.isArray(old) &&
-    old.every((x) => typeof x === "string" && /^[\w-]{1,60}$/.test(x))
-  )
-    kickList = old.slice(0, 40);
-} catch {}
+  kickList = [];
 // Visible channel suggestions work on Safari/iOS, unlike datalist.
 const kickFeatured = [["clavicular","Clavicular"],["xqc","xQc"],["asmongold","Asmongold"],["adinross","Adin Ross"],["n3on","N3on"],["lospollostv","LosPollosTV"],["cuffem","Cuffem"],["deenthegreat","DeenTheGreat"],["gymskin","GymSkin"]];
-const kickDirectory = new Map(kickFeatured);
+// Kick and Twitch share this page: same search, sorting, cards and import, one list of saved streamers each.
+const CLIP_SITES = {
+  kick: { name: "Kick", home: "https://kick.com/", first: "clavicular", store: "nstudio-streamers", featured: kickFeatured, link: "https://kick.com/…/clips/…" },
+  twitch: { name: "Twitch", home: "https://www.twitch.tv/", first: "xqc", store: "nstudio-streamers-twitch", link: "https://www.twitch.tv/…/clip/…",
+    featured: [["xqc","xQc"],["kaicenat","Kai Cenat"],["jynxzi","Jynxzi"],["caseoh_","CaseOh"],["zackrawrr","Asmongold"],["hasanabi","HasanAbi"],["stableronaldo","StableRonaldo"],["loltyler1","Tyler1"],["summit1g","summit1g"]] },
+};
+let clipSite = "kick";
+try { if (localStorage.getItem("nstudio-clip-site") === "twitch") clipSite = "twitch"; } catch {}
+const site = () => CLIP_SITES[clipSite];
+const siteOf = url => CLIP_SITES[/(^|\.)twitch\.tv$/.test(new URL(url).hostname) ? "twitch" : "kick"];
+const siteClips = name => site().home + name + (clipSite === "twitch" ? "/clips?filter=clips&range=7d" : "/clips");
+function loadSavedStreamers() {
+  kickList = [site().first];
+  try {
+    const old = JSON.parse(localStorage.getItem(site().store) || "null");
+    if (Array.isArray(old) && old.every((x) => typeof x === "string" && /^[\w-]{1,60}$/.test(x))) kickList = old.slice(0, 40);
+  } catch {}
+}
+loadSavedStreamers();
+for (const s of Object.values(CLIP_SITES)) s.names = new Map(s.featured);
+const kickDirectory = CLIP_SITES.kick.names;
 const kickSearchInput = $("kickSlug");
 const kickName = () => kickSearchInput.value.trim().replace(/^@/, "").toLowerCase();
 const kickSearchKey = value => String(value).toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -47,13 +59,13 @@ function selectKickStreamer(slug) {
 }
 function renderKickSuggestions() {
   const q = kickSearchKey(kickName());
-  const names = new Map([...kickDirectory, ...kickList.filter(x=>!kickDirectory.has(x)).map(x=>[x,x])]);
+  const known = site().names, names = new Map([...known, ...kickList.filter(x=>!known.has(x)).map(x=>[x,x])]);
   const rank = ([slug,label]) => { const a=kickSearchKey(slug), b=kickSearchKey(label); return a===q?0:a.startsWith(q)||b.startsWith(q)?1:a.includes(q)||b.includes(q)?2:3; };
   const matches = [...names].filter(x=>!q||rank(x)<3).sort((a,b)=>rank(a)-rank(b)).slice(0,8);
   const make = ([slug,label]) => { const b=document.createElement("button"); b.type="button";b.textContent=label;b.title="Search @"+slug;b.dataset.slug=slug;b.setAttribute("aria-label","Search clips from "+label);b.onclick=()=>selectKickStreamer(slug);return b; };
-  $("kickQuickPicks").replaceChildren(...kickFeatured.map(make));
+  $("kickQuickPicks").replaceChildren(...site().featured.map(make));
   $("kickSuggestionButtons").replaceChildren(...matches.map(make));
-  $("kickSuggestionHint").textContent=matches.length ? "Tap a suggestion to search its clips." : "No saved or suggested match. Search any valid Kick username above.";
+  $("kickSuggestionHint").textContent=matches.length ? "Tap a suggestion to search its clips." : "No saved or suggested match. Search any "+site().name+" username above.";
   $("kickSearch").disabled=!kickValid();
 }
 window.addEventListener("DOMContentLoaded", () => {
@@ -75,7 +87,7 @@ function kickSaved() {
   sel.value = kickName();
   renderKickSuggestions();
   try {
-    localStorage.setItem("nstudio-streamers", JSON.stringify(kickList));
+    localStorage.setItem(site().store, JSON.stringify(kickList));
   } catch {}
 }
 kickSaved();
@@ -95,13 +107,37 @@ $("kickRemove").onclick = () => {
   kickList = kickList.filter((x) => x !== kickName());
   kickSaved();
 };
+function paintClipSite() {
+  for (const b of document.querySelectorAll("#clipSites button")) { const on = b.dataset.site === clipSite; b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on)); }
+  kickSearchInput.placeholder = "Search " + site().name + " username";
+  $("kickOpen").textContent = "Open on " + site().name;
+  $("kickOpen").href = siteClips(kickName() || site().first);
+  $("kickLink").placeholder = site().link;
+  $("kickLinkName").textContent = site().name;
+}
+function setClipSite(next) {
+  if (!CLIP_SITES[next] || next === clipSite) return;
+  site().last = kickName();
+  clipSite = next;
+  try { localStorage.setItem("nstudio-clip-site", next); } catch {}
+  loadSavedStreamers();
+  if ($("kickClipSearch")) $("kickClipSearch").value = "";
+  $("kickLink").value = "";
+  kickSearchInput.value = site().last || site().first;
+  kickLastSelection = ""; kickRenderedKey = ""; $("kickCards").replaceChildren();
+  kickSaved(); paintClipSite();
+  restartKickFeed(false);
+}
+for (const b of document.querySelectorAll("#clipSites button")) b.onclick = () => setClipSite(b.dataset.site);
+if (clipSite !== "kick") { kickSearchInput.value = site().first; kickSaved(); }
+paintClipSite();
 function resetKick() {
   if($("kickClipSearch"))$("kickClipSearch").value="";
   kickRequestEpoch++;
   kickQueued = kickForceQueued = false;
-  kickSearchInput.value = "clavicular";
+  kickSearchInput.value = site().first;
   kickSaved();
-  $("kickOpen").href = "https://kick.com/clavicular/clips";
+  $("kickOpen").href = siteClips(site().first);
   kickLimit = 30;
   kickRenderedKey = "";
   $("kickMore").hidden = true;
@@ -115,6 +151,12 @@ function resetKick() {
 function kickUrl(url) {
   try {
     const u = new URL(url);
+    if (/(^|\.)twitch\.tv$/.test(u.hostname)) {
+      const [who, clip, id, more] = u.pathname.split("/").filter(Boolean), ok = v => /^[\w-]{4,120}$/.test(v || "");
+      if (u.protocol !== "https:" || u.username || u.password || u.port) return null;
+      if (u.hostname === "clips.twitch.tv") return !clip && ok(who) ? "https://clips.twitch.tv/" + who : null;
+      return ["twitch.tv", "www.twitch.tv", "m.twitch.tv"].includes(u.hostname) && clip === "clip" && !more && /^\w{1,30}$/.test(who) && ok(id) ? "https://www.twitch.tv/" + who.toLowerCase() + "/clip/" + id : null;
+    }
     if (
       u.protocol !== "https:" ||
       !["kick.com", "www.kick.com"].includes(u.hostname) ||
@@ -187,13 +229,15 @@ async function recentKickFile(url, task, signal) {
   if (kickRecent?.url === url && Date.now() - kickRecent.time < 300000)
     return kickRecent.file;
   kickRecent = null;
-  task?.update("Fetching public Kick media · preparing MP4…");
+  const twitch = siteOf(url) === CLIP_SITES.twitch;
+  task?.update(twitch ? "Getting the clip from Twitch…" : "Fetching public Kick media · preparing MP4…");
   let sources=pcKickAlternates.get(url)||[pcKickMedia.get(url)].filter(Boolean);
-  if(!sources.length){try{sources=await refreshKickMedia(url,signal)}catch{}signal?.throwIfAborted();}
-  if(!sources.length){task?.update('Looking for the clip on the channel…');sources=await kickMediaFromChannel(url,signal);}
+  if(!twitch&&!sources.length){try{sources=await refreshKickMedia(url,signal)}catch{}signal?.throwIfAborted();}
+  if(!twitch&&!sources.length){task?.update('Looking for the clip on the channel…');sources=await kickMediaFromChannel(url,signal);}
   let blob;
   const request=rows=>extPost('/api/kick/import',{url,permission:true,media_url:rows[0]||null,media_urls:rows},false,true,signal,task);
-  try{const response=await request(sources);blob=await taskProgress.blob(response,task,'Downloading clip',180*1024*1024,signal);}catch(first){
+  if(twitch)blob=await taskProgress.blob(await extPost('/api/twitch/import',{url,permission:true},false,true,signal,task),task,'Downloading clip',180*1024*1024,signal);
+  else try{const response=await request(sources);blob=await taskProgress.blob(response,task,'Downloading clip',180*1024*1024,signal);}catch(first){
     signal?.throwIfAborted();let fresh=[];try{fresh=await refreshKickMedia(url,signal)}catch{}signal?.throwIfAborted();
     const candidates=[...new Set([...fresh,...sources])];
     try{blob=await browserKickTransfer(candidates,task,signal)}catch(second){signal?.throwIfAborted();throw Error(first.message+' | Second try: '+second.message);}
@@ -204,7 +248,7 @@ async function recentKickFile(url, task, signal) {
     /text\/|json/.test(blob.type)
   )
     throw Error("Invalid clip file.");
-  const file = new File([blob], "kick-" + url.split("/").pop() + ".mp4", {
+  const file = new File([blob], (twitch ? "twitch-" : "kick-") + url.split("/").pop() + ".mp4", {
     type: "video/mp4",
   });
   if (file.size <= 64 * 1024 ** 2) {
@@ -232,10 +276,10 @@ function syncKickChoice() {
       ? "Replace the secondary track; keep the main video and trim."
       : "Add below the main video (silent by default).";
 }
-function chooseKick(url, title = "Kick clip", prepared = null) {
+function chooseKick(url, title = "Clip", prepared = null) {
   url = kickUrl(url);
   if (!url)
-    return ($("kickStatus").textContent = "Paste a valid Kick clip URL.");
+    return ($("kickStatus").textContent = "Paste a valid Kick or Twitch clip link.");
   if (kickBusy || busy || kickDialog.open) return showStatus("Finish the current task first.");
   kickChoice = { url, title, prepared };
   kickDialog.returnValue = "cancel";
@@ -267,12 +311,12 @@ async function importKick(
   url,
   download = false,
   target = 0,
-  title = "Kick clip",
+  title = "Clip",
   prepared = null,
 ) {
   url = kickUrl(url);
   if (!url)
-    return ($("kickStatus").textContent = "Paste a valid Kick clip URL.");
+    return ($("kickStatus").textContent = "Paste a valid Kick or Twitch clip link.");
   if (kickBusy || busy) return showStatus("Finish the current task first.");
   if(!download && ![0,1,2].includes(target))return showStatus("Choose Main, Secondary or Both explicitly.");
   if (!download && target === 1 && !media[0])
@@ -281,7 +325,7 @@ async function importKick(
   kickBusy = true;
   const controller = new AbortController();
   let timedOut=false;const deadline=setTimeout(()=>{timedOut=true;controller.abort()},390000);
-  const task = taskProgress.begin(title, "Requesting clip from Kick…", {cancel: () => controller.abort(), cancelLabel: "Cancel import"});
+  const task = taskProgress.begin(title, "Requesting clip from " + siteOf(url).name + "…", {cancel: () => controller.abort(), cancelLabel: "Cancel import"});
   $("kickImportStatus").textContent = download
     ? "Downloading clip…"
     : "Importing into " + libraryDestinationName(target) + "…";
@@ -303,7 +347,7 @@ async function importKick(
       await placeLibraryMedia(target,file,title,{gesture:!!prepared,onStage:n=>{$("kickImportStatus").textContent="Opening "+libraryDestinationName(n)+"…";}},snapshot);
       openClipInspector(target===2?0:target);
       showStatus(
-        "Kick clip added as " + libraryDestinationName(target) + ".",
+        siteOf(url).name + " clip added as " + libraryDestinationName(target) + ".",
       );
     }
     $("kickImportStatus").textContent = download
@@ -327,11 +371,11 @@ async function importKick(
     kickBusy = false;
     if(failedMessage){
       const dlg=document.createElement("dialog"),heading=document.createElement("h3"),msg=document.createElement("p"),retry=document.createElement("button"),close=document.createElement("button");
-      heading.textContent="Kick clip could not be opened";msg.textContent=failedMessage;retry.textContent="Retry";close.textContent="Close";
+      heading.textContent=siteOf(url).name+" clip could not be opened";msg.textContent=failedMessage;retry.textContent="Retry";close.textContent="Close";
       retry.onclick=()=>{dlg.close();importKick(url,download,target,title,snapshot.media.every((m,i)=>m===media[i])?file:null)};close.onclick=()=>dlg.close();dlg.onclose=()=>dlg.remove();dlg.className='kickWatchDialog';
       const copy=document.createElement('button');copy.textContent='Copy error';copy.onclick=async()=>{try{await navigator.clipboard.writeText(failedMessage);copy.textContent='Copied';}catch{const t=document.createElement('textarea');t.value=failedMessage;dlg.append(t);t.select();}};
       const update=document.createElement('button');update.textContent='Update importer';update.onclick=()=>{dlg.close();$('kickUpdateImporter').click();};
-      const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open on Kick';
+      const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open on '+siteOf(url).name;
       const actions=document.createElement('div');actions.className='row';actions.append(retry,update,copy,link,close);
       dlg.append(heading,msg,actions);document.body.append(dlg);dlg.showModal();
     }
@@ -357,6 +401,10 @@ function kickCard(clip) {
 }
 let publicFeed;
 async function pcKickFeed(params,allowSetup){
+ if(params.site==="twitch"){
+  const rows=await(await extPost('/api/twitch/feed',params,false,allowSetup)).json();
+  return {json:async()=>rows,more:rows.length>=params.limit};
+ }
  // Keep the Windows importer as a fallback when the browser cannot reach Kick.
  try{
   publicFeed??=makeKickFeed(async (path,version="v2")=>{
@@ -396,16 +444,16 @@ async function refreshKick(allowSetup = true, force = false) {
   $("kickMore").disabled = true;
   $("kickRefresh").disabled = true;
   $("kickUpdateImporter").disabled = true;
-  $("kickOpen").href = "https://kick.com/" + slug + "/clips";
+  $("kickOpen").href = siteClips(slug);
   $("kickStatus").textContent = "Loading clips…";
   const epoch=kickRequestEpoch;
-  const current=()=>epoch===kickRequestEpoch&&slug===kickName()&&sort===$("kickSort").value&&period===$("kickPeriod").value&&limit===kickLimit;
-  const selection=JSON.stringify([slug,sort,period]);
+  const where=clipSite,current=()=>where===clipSite&&epoch===kickRequestEpoch&&slug===kickName()&&sort===$("kickSort").value&&period===$("kickPeriod").value&&limit===kickLimit;
+  const selection=JSON.stringify([where,slug,sort,period]);
   if(kickLastSelection!==selection){
     $("kickCards").replaceChildren();kickRenderedKey="";kickLastSelection=selection;
   }
   try {
-    const params={slug,sort,period,limit,force,onFallback:()=>{
+    const params={site:where,slug,sort,period,limit,force,onFallback:()=>{
       if(current())$("kickStatus").textContent="Checking compatible Kick feed for @"+slug+"…";
     }};
     const feedResponse=await pcKickFeed(params,allowSetup);
@@ -437,8 +485,8 @@ async function refreshKick(allowSetup = true, force = false) {
     if(!cards.length){
       $("kickMore").hidden=true;
       $("kickCards").replaceChildren();kickRenderedKey="";
-      status.textContent="Kick returned no public clips for @"+slug+" in this period."+
-        (period==="all"?" Try Open on Kick or refresh.":" Try All time.");
+      status.textContent=site().name+" has no public clips for @"+slug+" in this period."+
+        (period==="all"?" Check the spelling, or try Open on "+site().name+".":" Try All time.");
       return;
     }
     if(key!==kickRenderedKey){$("kickCards").replaceChildren(...cards);kickRenderedKey=key}
@@ -496,7 +544,7 @@ $("kickSlug").oninput = () => {
   $("kickStatus").textContent = "Tap Search clips or choose a suggested streamer.";
   $("kickMore").hidden = true;
   if (kickValid())
-    $("kickOpen").href = "https://kick.com/" + kickName() + "/clips";
+    $("kickOpen").href = siteClips(kickName());
 };
 $("kickAuto").onchange = () => {
   if ($("kickAuto").checked) refreshKick(false, true);

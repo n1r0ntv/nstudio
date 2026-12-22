@@ -9,7 +9,7 @@
   slot=n;
   $('sourceTitle').textContent=n?'Gameplay':'Main video';
   $('sourceLibraryName').textContent=n?'Gameplay library':'Streamers';
-  $('sourceLibraryHelp').textContent=n?'Browse included loops and online footage':'Find a Kick clip to edit';
+  $('sourceLibraryHelp').textContent=n?'Browse included loops and online footage':'Find a Kick or Twitch clip to edit';
   $('sourceReplacement').hidden=!media[n];
   $('sourceReplacement').textContent=n?'Adding media replaces the current secondary clip.':'Replacing Main resets its cuts, audio layers and captions.';
   chooser.showModal();

@@ -34,7 +34,7 @@
    if(seen&&seen!==v&&info.notes)$('msg').textContent='Updated to NStudio v'+v+'. '+info.notes;}catch{}
  }).catch(()=>{});
  identity.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();identity.click()}});
- identity.insertAdjacentHTML('afterend','<button class="wide34" id="streamers34" title="Browse Kick clips">'+svg(pages.streamers[1])+' Streamers</button>');
+ identity.insertAdjacentHTML('afterend','<button class="wide34" id="streamers34" title="Browse Kick and Twitch clips">'+svg(pages.streamers[1])+' Streamers</button>');
  $('streamers34').onclick=()=>{
   if(busy)return;
   const leaving=!$('streamers').hidden;
@@ -106,7 +106,7 @@
  window.deskPage=id=>{
   switchDock(false);main.dataset.page=id;
   $('streamers34').setAttribute('aria-pressed',String(id==='streamers'));
-  $('streamers34').title=id==='streamers'?'Return to editor':'Browse Kick clips';
+  $('streamers34').title=id==='streamers'?'Return to editor':'Browse Kick and Twitch clips';
  };
  desktop.onchange=()=>switchDock(false);
  deskPage('frame');updateTimeline();if(desktop.matches&&!media[0])showDetails();

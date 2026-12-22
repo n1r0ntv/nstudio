@@ -183,7 +183,7 @@ class Handler(SimpleHTTPRequestHandler):
             return self.music_download()
         if self.path == '/api/importer/setup':
             return self.setup_importer()
-        if self.path.startswith(('/api/kick/','/api/buffer/','/api/tiktok/')):
+        if self.path.startswith(('/api/kick/','/api/twitch/','/api/buffer/','/api/tiktok/')):
             return self.integration_post()
         if self.path.startswith('/api/join/'):
             return self.join_post()
@@ -298,7 +298,7 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_error(409, 'Clip feed is loading; try setup again shortly')
         try:
             downloader_env(install=True, require_ffmpeg=True, update=data.get('update') is True)
-            ext.KICK_FEED_CACHE.clear()
+            ext.KICK_FEED_CACHE.clear();ext.TWITCH_FEED_CACHE.clear()
             body=b'{"ready":true}'
             self.send_response(200); self.send_header('Content-Type','application/json'); self.send_header('Cache-Control','no-store'); self.send_header('Content-Length',str(len(body))); self.end_headers(); self.wfile.write(body)
         except Exception as exc:
@@ -310,7 +310,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def integration_post(self):
         route=urlsplit(self.path)
-        lock=ext.BUFFER_LOCK if route.path.startswith('/api/buffer/') else FEED_LOCK if route.path=='/api/kick/feed' else LOCK
+        lock=ext.BUFFER_LOCK if route.path.startswith('/api/buffer/') else FEED_LOCK if route.path in ('/api/kick/feed','/api/twitch/feed') else LOCK
         if not lock.acquire(blocking=False): return self.send_error(409,'Another request is running')
         try:
             length=int(self.headers.get('Content-Length','0'))
@@ -338,6 +338,7 @@ class Handler(SimpleHTTPRequestHandler):
             elif route.path=='/api/buffer/cancel': result=ext.cancel_scheduled_post(data)
             elif route.path=='/api/buffer/metrics': result=ext.post_metrics(data)
             elif route.path=='/api/kick/feed': result=ext.kick_feed(data.get('slug',''),data.get('sort'),downloader_env(),data.get('period','all'),data.get('limit',30),force=data.get('force') is True)
+            elif route.path=='/api/twitch/feed': result=ext.twitch_feed(data.get('slug',''),data.get('sort'),downloader_env(),data.get('period','all'),data.get('limit',30),force=data.get('force') is True)
             elif route.path=='/api/tiktok/audio':
                 url=data.get('url','');u=urlsplit(url)
                 if not data.get('permission') or u.scheme!='https' or u.hostname not in ('www.tiktok.com','tiktok.com','m.tiktok.com','vm.tiktok.com','vt.tiktok.com') or u.username or u.password or u.port is not None: raise ValueError('Use an authorised HTTPS TikTok link.')
@@ -352,10 +353,12 @@ class Handler(SimpleHTTPRequestHandler):
                     with path.open('rb') as f:
                         self.send_response(200);self.send_header('Content-Type',mime);self.send_header('Content-Length',str(path.stat().st_size));self.send_header('Cache-Control','no-store');self.end_headers();shutil.copyfileobj(f,self.wfile)
                     return
-            elif route.path=='/api/kick/import':
+            elif route.path in ('/api/kick/import','/api/twitch/import'):
                 if not data.get('permission'): raise ValueError('Confirm that you may download this clip.')
                 with tempfile.TemporaryDirectory(prefix='nstudio-kick-') as tmp:
-                    path=Path(tmp)/'clip.mp4';ext.kick_import(data.get('url'),downloader_env(require_ffmpeg=True),path,runner=self.gameplay_process,media_url=data.get('media_url'),media_urls=data.get('media_urls'))
+                    path=Path(tmp)/'clip.mp4'
+                    if route.path=='/api/twitch/import': ext.twitch_import(data.get('url'),downloader_env(require_ffmpeg=True),path,runner=self.gameplay_process)
+                    else: ext.kick_import(data.get('url'),downloader_env(require_ffmpeg=True),path,runner=self.gameplay_process,media_url=data.get('media_url'),media_urls=data.get('media_urls'))
                     size=path.stat().st_size
                     with path.open('rb') as f:
                         if not ext.is_mp4(path): raise RuntimeError('Clip is not an accessible MP4.')
