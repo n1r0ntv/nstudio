@@ -64,8 +64,8 @@ if (!(Test-Path (Join-Path $bin 'NStudio.exe')) -or !(Test-Path $hashFile) -or (
 }
 $launcher = Join-Path $bin 'NStudio.exe'
 if ($LauncherOnly) { return }
-$setup = Join-Path $work 'setup-stub.exe'
-& $csc /nologo /optimize+ /target:winexe /platform:anycpu "/win32icon:$ico" $refs "/resource:$logo,logo.png" "/out:$setup" (Join-Path $PSScriptRoot 'Setup.cs') (Join-Path $PSScriptRoot 'WizardUi.cs')
+$setup = Join-Path $work 'NStudio-Setup.exe'
+& $csc /nologo /optimize+ /target:winexe /platform:anycpu "/win32icon:$ico" "/win32manifest:$(Join-Path $PSScriptRoot 'Setup.manifest')" $refs "/resource:$logo,logo.png" "/out:$setup" (Join-Path $PSScriptRoot 'Setup.cs') (Join-Path $PSScriptRoot 'WizardUi.cs')
 if ($LASTEXITCODE) { throw 'Setup build failed.' }
 
 # --- App files (release\app): the same open-source files as the repo ---
@@ -98,7 +98,7 @@ try {
     Get-ChildItem $pyHome -Recurse -File -Force | ForEach-Object {
       $rel = $_.FullName.Substring($pyHome.Length).TrimStart('\')
       # Scripts\ holds pip/yt-dlp launchers that hard-code this PC's Python path (and username); NStudio runs everything with python -m.
-      if ($rel -match '^(Doc|tcl|include|Scripts)\\|\\__pycache__\\|^Lib\\(test|idlelib|tkinter|turtledemo|ensurepip)\\|^Lib\\site-packages\\(?!pip)|^NEWS\.txt$|^DLLs\\(tcl|tk)[^\\]*\.dll$|^DLLs\\_tkinter\.pyd$') { return }
+      if ($rel -match '^(Doc|tcl|include|Scripts)\\|\\__pycache__\\|^Lib\\(test|idlelib|tkinter|turtledemo|ensurepip)\\|^Lib\\site-packages\\(?!pip)|\\distlib\\([tw]32|[tw]64-arm)\.exe$|^NEWS\.txt$|^DLLs\\(tcl|tk)[^\\]*\.dll$|^DLLs\\_tkinter\.pyd$') { return }
       & $add $_.FullName ('.nstudio-python\' + $rel)
     }
     # 2. FFmpeg + FFprobe (GPL build; licence in dist\ffmpeg-license.txt) and Deno.
@@ -119,9 +119,10 @@ try {
         # Left out to keep the install small, none of it is used by NStudio:
         #   PyAV (av, av.libs: 80 MB of FFmpeg DLLs; faster-whisper gets decoded samples, see longform._av_shim),
         #   OpenCV's video-reading FFmpeg DLL (40 MB; vision.py only runs face detection on frames it is given),
+        #   command-line .exe shortcuts in bin\ (NStudio runs the packages with python -m),
         #   packages' own test suites (including PyCryptodome's SelfTest with its sample keys), type stubs and C headers.
         if ($rel -match '\\__pycache__\\|\.pyc$|\\\.locks\\|yolo11n|faster-whisper-(?!tiny)') { return }
-        if ($rel -match '^\.nstudio-tools\\(av|av\.libs|av-[^\\]+\.dist-info)\\|opencv_videoio_ffmpeg|\\tests?\\|\\SelfTest\\|\.pyi$|\\include\\') { return }
+        if ($rel -match '^\.nstudio-tools\\(bin|av|av\.libs|av-[^\\]+\.dist-info)\\|opencv_videoio_ffmpeg|\\tests?\\|\\SelfTest\\|\.pyi$|\\include\\') { return }
         & $add $_.FullName $rel
       }
     }

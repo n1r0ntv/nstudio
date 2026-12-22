@@ -57,9 +57,9 @@ class SetupForm : Form
         "2. Your content. You are responsible for the videos, music, clips and other material you edit, download or post with NStudio. Only use material you own or have permission to use, and follow the rules of every platform you post to (YouTube, TikTok, Kick, Twitch and others).\r\n\r\n" +
         "3. Accounts. If you connect a posting service, NStudio stores its key on this PC only, encrypted with your Windows account. It is never sent anywhere except to that service.\r\n\r\n" +
         "4. Updates. NStudio checks for free updates when it starts. No personal information is collected or sent.\r\n\r\n" +
-        "6. Licence. NStudio is free to use, including for videos you earn money from. You may not sell, copy, re-upload or redistribute NStudio, release a modified version or rebrand it, or remove its credits, without written permission from n1r0ntv. Full text: the LICENSE file in the NStudio folder.\r\n\r\n" +
-        "5. Third-party software. NStudio includes software made by others, each under its own licence: Python (PSF licence), FFmpeg (GPLv3), yt-dlp (Unlicense), Deno (MIT), faster-whisper and CTranslate2 (MIT), Whisper models (MIT), OpenCV (Apache 2.0), PyAV (BSD), Transformers.js (Apache 2.0), fonts under the SIL Open Font Licence, and sounds and music under CC0 or CC BY. Full details are in THIRD-PARTY-NOTICES.md in the install folder.\r\n\r\n" +
-        "6. Trademarks. YouTube, TikTok, Kick, Twitch, Instagram and other names are trademarks of their owners. NStudio is not made by, endorsed by or affiliated with any of them.\r\n\r\n" +
+        "5. Licence. NStudio is free to use, including for videos you earn money from. You may not sell, copy, re-upload or redistribute NStudio, release a modified version or rebrand it, or remove its credits, without written permission from n1r0ntv. Full text: the LICENSE file in the NStudio folder.\r\n\r\n" +
+        "6. Third-party software. NStudio includes software made by others, each under its own licence: Python (PSF licence), FFmpeg (GPLv3), yt-dlp (Unlicense), Deno (MIT), faster-whisper and CTranslate2 (MIT), Whisper models (MIT), OpenCV (Apache 2.0), Transformers.js (Apache 2.0), fonts under the SIL Open Font Licence, and sounds and music under CC0 or CC BY. Full details are in THIRD-PARTY-NOTICES.md in the install folder.\r\n\r\n" +
+        "7. Trademarks. YouTube, TikTok, Kick, Twitch, Instagram and other names are trademarks of their owners. NStudio is not made by, endorsed by or affiliated with any of them.\r\n\r\n" +
         "By choosing \"I accept\" you agree to these terms.";
 
     readonly Panel page = new Panel();
@@ -322,26 +322,17 @@ class SetupForm : Form
     public static void Install(string dir, bool desktopShortcut, Action<string> say, bool register = true, bool startMenu = true)
     {
         if (say == null) say = delegate { };
-        string self = Assembly.GetExecutingAssembly().Location;
-        string zipPath = Path.Combine(Path.GetTempPath(), "nstudio-setup-" + Guid.NewGuid().ToString("N") + ".zip");
-        try
+        // The files are unpacked straight from this exe into the install folder. Nothing is written to Temp.
+        using (var fs = File.OpenRead(Application.ExecutablePath))
         {
-            using (var fs = File.OpenRead(self))
-            {
-                var tail = new byte[16];
-                fs.Seek(-16, SeekOrigin.End); fs.Read(tail, 0, 16);
-                if (Encoding.ASCII.GetString(tail, 8, 8) != "NSTUDIOZ") throw new Exception("This installer is damaged. Download it again.");
-                long len = BitConverter.ToInt64(tail, 0);
-                fs.Seek(-16 - len, SeekOrigin.End);
-                using (var outp = File.Create(zipPath))
-                {
-                    var buf = new byte[1 << 20]; long left = len;
-                    while (left > 0) { int n = fs.Read(buf, 0, (int)Math.Min(buf.Length, left)); if (n <= 0) throw new Exception("This installer is damaged."); outp.Write(buf, 0, n); left -= n; }
-                }
-            }
+            var tail = new byte[16];
+            fs.Seek(-16, SeekOrigin.End); fs.Read(tail, 0, 16);
+            if (Encoding.ASCII.GetString(tail, 8, 8) != "NSTUDIOZ") throw new Exception("This installer is damaged. Download it again.");
+            long len = BitConverter.ToInt64(tail, 0), start = fs.Length - 16 - len;
+            if (len <= 0 || start <= 0) throw new Exception("This installer is damaged. Download it again.");
             Directory.CreateDirectory(dir);
             string full = Path.GetFullPath(dir).TrimEnd('\\') + "\\";
-            using (var zip = ZipFile.OpenRead(zipPath))
+            using (var zip = new ZipArchive(new PartStream(fs, start, len), ZipArchiveMode.Read))
             {
                 int i = 0, total = zip.Entries.Count;
                 foreach (var e in zip.Entries)
@@ -356,8 +347,6 @@ class SetupForm : Form
                 }
             }
         }
-        finally { try { File.Delete(zipPath); } catch { } }
-
         if (!register) return;
         say("Adding shortcuts...");
         string exe = Path.Combine(dir, "NStudio.exe");
@@ -382,23 +371,70 @@ class SetupForm : Form
 
     static void Shortcut(string lnk, string exe, string dir)
     {
-        var type = Type.GetTypeFromProgID("WScript.Shell");
-        object shell = Activator.CreateInstance(type);
+        var link = (IShellLinkW)new ShellLink();
         try
         {
-            object sc = type.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, new object[] { lnk });
-            var st = sc.GetType();
-            st.InvokeMember("TargetPath", BindingFlags.SetProperty, null, sc, new object[] { exe });
-            st.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, sc, new object[] { dir });
-            st.InvokeMember("IconLocation", BindingFlags.SetProperty, null, sc, new object[] { exe + ",0" });
-            st.InvokeMember("Description", BindingFlags.SetProperty, null, sc, new object[] { "NStudio v1.0 - Made by a Clipper for a Clipper" });
-            st.InvokeMember("Save", BindingFlags.InvokeMethod, null, sc, null);
-            Marshal.FinalReleaseComObject(sc);
+            link.SetPath(exe);
+            link.SetWorkingDirectory(dir);
+            link.SetIconLocation(exe, 0);
+            link.SetDescription("NStudio v1.0 - Made by a Clipper for a Clipper");
+            ((System.Runtime.InteropServices.ComTypes.IPersistFile)link).Save(lnk, true);
         }
-        finally { Marshal.FinalReleaseComObject(shell); }
+        finally { Marshal.FinalReleaseComObject(link); }
+    }
+
+    // Windows' own shortcut object.
+    [ComImport, Guid("00021401-0000-0000-C000-000000000046")] class ShellLink { }
+    [ComImport, Guid("000214F9-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IShellLinkW
+    {
+        void GetPath(IntPtr file, int max, IntPtr data, uint flags);
+        void GetIDList(out IntPtr pidl);
+        void SetIDList(IntPtr pidl);
+        void GetDescription(IntPtr name, int max);
+        void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string name);
+        void GetWorkingDirectory(IntPtr dir, int max);
+        void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string dir);
+        void GetArguments(IntPtr args, int max);
+        void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string args);
+        void GetHotkey(out short key);
+        void SetHotkey(short key);
+        void GetShowCmd(out int cmd);
+        void SetShowCmd(int cmd);
+        void GetIconLocation(IntPtr path, int max, out int index);
+        void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string path, int index);
+        void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string path, uint reserved);
+        void Resolve(IntPtr hwnd, uint flags);
+        void SetPath([MarshalAs(UnmanagedType.LPWStr)] string file);
     }
 }
 
+// Read-only view of the ZIP part of this exe.
+class PartStream : Stream
+{
+    readonly Stream source; readonly long start, length; long pos;
+    public PartStream(Stream s, long from, long size) { source = s; start = from; length = size; }
+    public override bool CanRead { get { return true; } }
+    public override bool CanSeek { get { return true; } }
+    public override bool CanWrite { get { return false; } }
+    public override long Length { get { return length; } }
+    public override long Position { get { return pos; } set { pos = value; } }
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        if (pos >= length) return 0;
+        source.Position = start + pos;
+        int n = source.Read(buffer, offset, (int)Math.Min(count, length - pos));
+        pos += n; return n;
+    }
+    public override long Seek(long offset, SeekOrigin origin)
+    {
+        pos = origin == SeekOrigin.Begin ? offset : origin == SeekOrigin.Current ? pos + offset : length + offset;
+        return pos;
+    }
+    public override void Flush() { }
+    public override void SetLength(long value) { throw new NotSupportedException(); }
+    public override void Write(byte[] buffer, int offset, int count) { throw new NotSupportedException(); }
+}
 // The normal File Explorer "Select folder" window (Windows Vista+ IFileOpenDialog), instead of the old tree dialog.
 static class FolderPicker
 {
