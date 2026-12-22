@@ -1180,7 +1180,7 @@ function syncQuickStart(){
   const main=media[0]?.file?.name||$("file0").textContent,game=media[1]?.file?.name||$("file1").textContent;
   const short=s=>s&&s.length>26?s.slice(0,24)+"…":s;
   $("quickMainName").textContent=media[0]?short(main):"Add your clip";
-  $("quickGameplayName").textContent=media[1]?short(game):"Add background";
+  $("quickGameplayName").textContent=media[1]?short(game):"Add secondary";
   $("quickMain").classList.toggle("loaded",!!media[0]);$("quickGameplay").classList.toggle("loaded",!!media[1]);
   $("quickSwap").disabled=busy||!media[0]||!media[1];
   $("quickRatio").textContent=canvasRatio==="original"?"Original":canvasRatio;
