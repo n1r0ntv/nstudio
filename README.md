@@ -129,7 +129,7 @@ Use the presets for TikTok, Reels, Shorts and YouTube. Save the MP4, or post str
 2. Open it. If Windows says **"Windows protected your PC"**, press **More info**, then **Run anyway** ([here's why](#about-the-windows-warning)).
 3. Follow the installer. NStudio opens in its own window and adds shortcuts to your desktop and Start menu.
 
-**You need:** Windows 10 or 11 (64-bit), about 1 GB of free space, and internet for the first setup.
+**You need:** Windows 10 or 11 (64-bit), at least 2 GB of free space, and internet for Kick clips, extra gameplay and posting.
 
 ### About the Windows Warning
 
@@ -159,7 +159,7 @@ Only download NStudio from the [releases page](../../releases/latest).
 | Back / forward one frame | Shift+Left / Shift+Right |
 | Zoom the timeline | Ctrl+wheel, Ctrl+= / Ctrl+- / Ctrl+0 |
 
-You can change all of them in NStudio under **Shortcuts**.
+You can change the keyboard ones in NStudio under **Shortcuts**.
 
 ## Questions
 
