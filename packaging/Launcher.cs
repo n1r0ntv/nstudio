@@ -101,39 +101,15 @@ static class NStudioLauncher
         return false;
     }
 
-    // The NStudio logo as a multi-size icon (title bar, taskbar, Alt+Tab), built from the embedded logo.png.
+    // The round NStudio icon in every size (title bar, taskbar, Alt+Tab), the same one the exe has.
     static Icon logoIcon;
     public static Icon AppIcon()
     {
         if (logoIcon != null) return logoIcon;
         try
         {
-            var logo = Ui.Logo();
-            if (logo != null)
-            {
-                int[] sizes = { 16, 20, 24, 32, 40, 48, 64, 256 };
-                var pngs = new System.Collections.Generic.List<byte[]>();
-                foreach (int s in sizes)
-                    using (var bmp = new Bitmap(s, s))
-                    using (var g = Graphics.FromImage(bmp))
-                    using (var ms = new MemoryStream())
-                    {
-                        g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.SmoothingMode = SmoothingMode.HighQuality; g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-                        g.DrawImage(logo, 0, 0, s, s);
-                        bmp.Save(ms, System.Drawing.Imaging.ImageFormat.Png); pngs.Add(ms.ToArray());
-                    }
-                var ico = new MemoryStream(); var w = new BinaryWriter(ico);
-                w.Write((short)0); w.Write((short)1); w.Write((short)sizes.Length);
-                int offset = 6 + 16 * sizes.Length;
-                for (int i = 0; i < sizes.Length; i++)
-                {
-                    w.Write((byte)(sizes[i] % 256)); w.Write((byte)(sizes[i] % 256)); w.Write((byte)0); w.Write((byte)0);
-                    w.Write((short)1); w.Write((short)32); w.Write(pngs[i].Length); w.Write(offset); offset += pngs[i].Length;
-                }
-                foreach (var p in pngs) w.Write(p);
-                ico.Position = 0;
-                return logoIcon = new Icon(ico);
-            }
+            var s = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("nstudio.ico");
+            if (s != null) return logoIcon = new Icon(s);
         }
         catch { }
         try { return Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { return SystemIcons.Application; }

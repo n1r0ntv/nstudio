@@ -13,7 +13,6 @@ html.themed37 label,html.themed37 summary{color:var(--t37-text)}
 html.themed37 button:focus-visible,html.themed37 input:focus-visible,html.themed37 select:focus-visible,html.themed37 textarea:focus-visible,html.themed37 a:focus-visible,html.themed37 summary:focus-visible{outline:2px solid var(--blue-2)}
 html.themed37 .pick{background:var(--t37-p1)}
 html.themed37 .pick:hover{border-color:var(--blue-2);background:var(--t37-p1)}
-html.themed37 .brandLogo{background:var(--t37-bg0)}
 html.themed37 #workspaceRename{background:var(--t37-bg)}
 html.themed37 #exportTab{border-color:var(--blue-2)}
 html.themed37 #exportTab:hover{background:var(--blue-2)}

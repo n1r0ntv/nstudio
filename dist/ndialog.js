@@ -8,7 +8,7 @@
 #nDialog37::backdrop{background:#06080c88}
 #nDialog37 .nd37{display:flex;flex-direction:column;gap:12px;padding:18px 20px 16px}
 #nDialog37 .ndHead37{display:flex;align-items:center;gap:9px;font-weight:600;font-size:14px}
-#nDialog37 .ndHead37 img{width:22px;height:22px;border-radius:6px}
+#nDialog37 .ndHead37 img{width:22px;height:22px;border-radius:50%}
 #nDialog37 .ndText37{margin:0;color:var(--text-2,#c3ccd5);font-size:13.5px;line-height:1.5;white-space:pre-wrap;max-height:50vh;overflow:auto}
 #nDialog37 .ndBtns37{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
 #nDialog37 .ndBtns37 button{min-width:92px;min-height:34px;border-radius:8px}
@@ -17,7 +17,7 @@
   document.head.append(css);
   const d = document.createElement("dialog");
   d.id = "nDialog37";
-  d.innerHTML = '<div class="nd37"><div class="ndHead37"><img src="nstudio-profile.png" alt="">NStudio</div><p class="ndText37"></p><div class="ndBtns37"><button type="button" id="nDialogCancel37">Cancel</button><button type="button" id="nDialogOk37">OK</button></div></div>';
+  d.innerHTML = '<div class="nd37"><div class="ndHead37"><img src="nstudio-icon-small.png" alt="">NStudio</div><p class="ndText37"></p><div class="ndBtns37"><button type="button" id="nDialogCancel37">Cancel</button><button type="button" id="nDialogOk37">OK</button></div></div>';
   const ready = () => { if (!d.isConnected) document.body.append(d); };
   if (document.body) ready(); else document.addEventListener("DOMContentLoaded", ready);
   const text = d.querySelector(".ndText37"), ok = d.querySelector("#nDialogOk37"), cancel = d.querySelector("#nDialogCancel37");

@@ -1,6 +1,6 @@
 # Builds release\NStudio-Setup.exe. Needs Inno Setup 6.7 or newer (free, https://jrsoftware.org/isdl.php).
 #   powershell -ExecutionPolicy Bypass -File packaging\build-installer.ps1
-# 1. Makes nstudio.ico from dist\nstudio-profile.png.
+# 1. Makes nstudio.ico from the round pictures in packaging\logo.
 # 2. Compiles NStudio.exe (Launcher.cs) and the setup program (Setup.cs) with csc.exe.
 # 3. Collects the app files + NStudio.exe and packs them into the setup with Inno Setup.
 #   Add -Lite for a small installer that downloads Python, tools and models on first start instead.
@@ -18,17 +18,9 @@ New-Item -ItemType Directory -Force $work | Out-Null
 Add-Type -AssemblyName System.Drawing, System.IO.Compression, System.IO.Compression.FileSystem
 
 # --- Icon: PNG-compressed ICO with 16-256 px images ---
-$src = [Drawing.Image]::FromFile((Join-Path $root 'dist\nstudio-profile.png'))
-$sizes = 16, 24, 32, 48, 64, 128, 256
-$pngs = foreach ($s in $sizes) {
-  $bmp = New-Object Drawing.Bitmap $s, $s
-  $g = [Drawing.Graphics]::FromImage($bmp)
-  $g.InterpolationMode = 'HighQualityBicubic'; $g.SmoothingMode = 'HighQuality'; $g.PixelOffsetMode = 'HighQuality'
-  $g.DrawImage($src, 0, 0, $s, $s); $g.Dispose()
-  $ms = New-Object IO.MemoryStream; $bmp.Save($ms, [Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
-  , $ms.ToArray()
-}
-$src.Dispose()
+# The round pictures come from packaging\logo\make_icons.py; run that after changing the logo.
+$sizes = 16, 20, 24, 30, 32, 36, 40, 48, 64, 128, 256
+$pngs = foreach ($s in $sizes) { , [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot "logo\icon-$s.png")) }
 $ico = Join-Path $work 'nstudio.ico'
 $fs = [IO.File]::Create($ico); $w = New-Object IO.BinaryWriter $fs
 $w.Write([uint16]0); $w.Write([uint16]1); $w.Write([uint16]$sizes.Count)
@@ -48,15 +40,14 @@ $launcher = Join-Path $work 'NStudio.exe'
 $wv2 = Join-Path $PSScriptRoot 'webview2'  # Microsoft WebView2 SDK: NStudio's own app window
 $logo = Join-Path $work 'logo.png'
 Add-Type -AssemblyName System.Drawing
-$src = [Drawing.Image]::FromFile((Join-Path $root 'dist\nstudio-profile.png')); $bm = New-Object Drawing.Bitmap 512, 512
-$gr = [Drawing.Graphics]::FromImage($bm); $gr.InterpolationMode = 'HighQualityBicubic'; $gr.DrawImage($src, 0, 0, 512, 512); $bm.Save($logo, [Drawing.Imaging.ImageFormat]::Png); $gr.Dispose(); $bm.Dispose(); $src.Dispose()
-& $csc /nologo /optimize+ /target:winexe /platform:anycpu "/win32icon:$ico" $refs "/resource:$logo,logo.png" "/r:$wv2\Microsoft.Web.WebView2.Core.dll" "/r:$wv2\Microsoft.Web.WebView2.WinForms.dll" "/out:$launcher" (Join-Path $PSScriptRoot 'Launcher.cs') (Join-Path $PSScriptRoot 'WizardUi.cs')
+Copy-Item (Join-Path $root 'dist\nstudio-icon.png') $logo
+& $csc /nologo /optimize+ /target:winexe /platform:anycpu "/win32icon:$ico" $refs "/resource:$logo,logo.png" "/resource:$ico,nstudio.ico" "/r:$wv2\Microsoft.Web.WebView2.Core.dll" "/r:$wv2\Microsoft.Web.WebView2.WinForms.dll" "/out:$launcher" (Join-Path $PSScriptRoot 'Launcher.cs') (Join-Path $PSScriptRoot 'WizardUi.cs')
 if ($LASTEXITCODE) { throw 'Launcher build failed.' }
 # packaging\bin\NStudio.exe is the copy installed PCs update to (app_update.py). Only replaced when the
 # launcher source changed, so publishing an editor update does not make everyone download a new exe.
 $bin = Join-Path $PSScriptRoot 'bin'; New-Item -ItemType Directory -Force $bin | Out-Null
 $hashFile = Join-Path $bin 'source.sha256'
-$srcHash = (Get-FileHash -Algorithm SHA256 -InputStream ([IO.MemoryStream]::new([Text.Encoding]::UTF8.GetBytes(((Get-ChildItem $PSScriptRoot -Filter *.cs | Where-Object { $_.Name -ne 'Setup.cs' } | Sort-Object Name | ForEach-Object { [IO.File]::ReadAllText($_.FullName) }) -join "`n") + (Get-FileHash (Join-Path $root 'dist\nstudio-profile.png')).Hash)))).Hash
+$srcHash = (Get-FileHash -Algorithm SHA256 -InputStream ([IO.MemoryStream]::new([Text.Encoding]::UTF8.GetBytes(((Get-ChildItem $PSScriptRoot -Filter *.cs | Where-Object { $_.Name -ne 'Setup.cs' } | Sort-Object Name | ForEach-Object { [IO.File]::ReadAllText($_.FullName) }) -join "`n") + (Get-FileHash $logo).Hash + (Get-FileHash $ico).Hash)))).Hash
 if (!(Test-Path (Join-Path $bin 'NStudio.exe')) -or !(Test-Path $hashFile) -or (Get-Content $hashFile -Raw).Trim() -ne $srcHash) {
   Copy-Item $launcher (Join-Path $bin 'NStudio.exe') -Force
   Set-Content $hashFile $srcHash -Encoding ascii

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="dist/nstudio-profile.png" width="110" alt="NStudio logo">
+  <img src="dist/nstudio-icon.png" width="110" alt="NStudio logo">
 </p>
 
 <h1 align="center">NStudio</h1>

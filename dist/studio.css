@@ -140,7 +140,7 @@ header {
   background: var(--panel); border-bottom: 1px solid var(--stroke);
 }
 .identity { display: flex; align-items: center; gap: 10px; min-width: 0; flex: none; }
-.brandLogo { width: 30px; height: 30px; border-radius: 7px; object-fit: cover; display: block; background: #0b0d12; border: 1px solid #2b3445; }
+.brandLogo { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; display: block; }
 .identity strong { font-size: 17px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; display: block; white-space: nowrap; }
 .brandAccent { color: var(--blue-2); }
 .identity small { font-size: 10px; letter-spacing: .06em; color: var(--faint); font-weight: 500; line-height: 1.2; margin-top: 1px; }
