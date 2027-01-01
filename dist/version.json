@@ -1,1 +1,1 @@
-{"version": "1.0.1", "notes": "Kick clips import much faster, with a progress bar. Long 3 minute clips no longer fail. Importing right after a cancel works."}
+{"version": "1.0.2", "notes": "The starting window and the Details panel now show the right version."}

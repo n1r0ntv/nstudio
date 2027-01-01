@@ -25,7 +25,19 @@ using Microsoft.Win32;
 
 static class NStudioLauncher
 {
-    public const string Version = "1.0";
+    // " v1.0.2", read from dist\version.json so an update never needs a new NStudio.exe for it. Empty if unreadable.
+    public static string Version = ReadVersion();
+    static string ReadVersion()
+    {
+        try
+        {
+            var m = Regex.Match(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "dist", "version.json")), "\"version\"\\s*:\\s*\"v?([0-9][0-9.]{0,14})\"");
+            return m.Success ? " v" + Regex.Replace(m.Groups[1].Value, @"(\.\d+)\.0$", "$1") : "";
+        }
+        catch { return ""; }
+    }
+    // After an update: read the new number and redraw the side picture with it.
+    public static void RefreshVersion() { Version = ReadVersion(); side = null; }
     public const string Credit = "MADE BY n1r0ntv";
     const string DefaultUrl = "http://localhost:8765/";
 
@@ -154,7 +166,7 @@ static class NStudioLauncher
                 if (logo != null) using (var clip = Ui.Round(new Rectangle(35, 73, 123, 123), 20)) { g.SetClip(clip); g.DrawImage(logo, 35, 73, 123, 123); g.ResetClip(); }
                 const TextFormatFlags mid = TextFormatFlags.HorizontalCenter;
                 using (var f = new Font("Segoe UI", 22f, FontStyle.Bold, GraphicsUnit.Pixel)) TextRenderer.DrawText(g, "NStudio", f, new Rectangle(0, 211, 192, 30), Color.FromArgb(240, 244, 248), mid);
-                using (var f = new Font("Segoe UI", 11f, FontStyle.Regular, GraphicsUnit.Pixel)) TextRenderer.DrawText(g, "v" + Version + "  \u00b7  MADE BY n1r0ntv", f, new Rectangle(0, 242, 192, 18), Color.FromArgb(120, 214, 208), mid);
+                using (var f = new Font("Segoe UI", 11f, FontStyle.Regular, GraphicsUnit.Pixel)) TextRenderer.DrawText(g, (Version.Length > 0 ? Version.Trim() + "  \u00b7  " : "") + "MADE BY n1r0ntv", f, new Rectangle(0, 242, 192, 18), Color.FromArgb(120, 214, 208), mid);
                 using (var f = new Font("Segoe UI", 11f, FontStyle.Italic, GraphicsUnit.Pixel)) TextRenderer.DrawText(g, WizardForm.Motto, f, new Rectangle(0, 261, 192, 18), Color.FromArgb(200, 214, 224), mid);
             }
             side = bmp;
@@ -376,7 +388,7 @@ class StartForm : Form
     public StartForm(string root)
     {
         this.root = root;
-        Text = "NStudio v" + NStudioLauncher.Version; Icon = NStudioLauncher.AppIcon();
+        Text = "NStudio" + NStudioLauncher.Version; Icon = NStudioLauncher.AppIcon();
         AutoScaleMode = AutoScaleMode.None; Font = new Font("Segoe UI", 9f); ForeColor = Color.White; BackColor = Bg; DoubleBuffered = true;
         FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen; ClientSize = new Size(596, 414);
         HandleCreated += delegate { NStudioLauncher.DarkTitleBar(Handle); };
@@ -398,7 +410,7 @@ class StartForm : Form
         var menu = new ContextMenuStrip();
         menu.Items.Add("Open NStudio", null, delegate { NStudioLauncher.OpenApp(url); });
         menu.Items.Add("Quit NStudio", null, delegate { Quit(); });
-        tray.Icon = Icon; tray.Text = "NStudio v" + NStudioLauncher.Version; tray.ContextMenuStrip = menu;
+        tray.Icon = Icon; tray.Text = "NStudio" + NStudioLauncher.Version; tray.ContextMenuStrip = menu;
         tray.DoubleClick += delegate { NStudioLauncher.OpenApp(url); };
 
         poll.Interval = 200; poll.Tick += delegate { Check(); if (opened && tray.Visible) Taskbar.TagWindows(); };
@@ -464,6 +476,8 @@ class StartForm : Form
             try { BeginInvoke((MethodInvoker)delegate { status.Text = "Updating NStudio..."; Quit(); }); } catch { }
             return;
         }
+        if (text.Contains("Installed v"))
+            try { BeginInvoke((MethodInvoker)delegate { NStudioLauncher.RefreshVersion(); Text = tray.Text = "NStudio" + NStudioLauncher.Version; Invalidate(); }); } catch { }
         var m = Regex.Match(text, @"NStudio: (http://localhost:\d+/)");
         if (m.Success) url = m.Groups[1].Value;
         string t = text.Trim(), nice = t.Length > 0 ? Friendly(t) : null;
@@ -704,7 +718,7 @@ class UninstallForm : Form
         if (n == 0)
         {
             Say("Uninstall NStudio", 9, 16, 386, 30, big);
-            Say("This will remove NStudio v1.0 from your computer.\n\n\u2022  The NStudio program, its tools and AI models\n\u2022  Desktop and Start menu shortcuts, taskbar pins\n\u2022  Settings, saved account key and temporary files\n\nClose any open NStudio windows before you continue.", 10, 67, 386, 122, Font);
+            Say("This will remove NStudio" + NStudioLauncher.Version + " from your computer.\n\n\u2022  The NStudio program, its tools and AI models\n\u2022  Desktop and Start menu shortcuts, taskbar pins\n\u2022  Settings, saved account key and temporary files\n\nClose any open NStudio windows before you continue.", 10, 67, 386, 122, Font);
             wipe.Location = new Point(13, 200); page.Controls.Add(wipe);
             Say("Leave this unticked to keep your projects in case you install NStudio again. Deleted projects cannot be recovered.", 28, 222, 362, 36, Font).ForeColor = Color.FromArgb(160, 166, 174);
             Say("Click Uninstall to continue, or Cancel to keep NStudio.", 10, 272, 386, 20, Font);
@@ -786,7 +800,7 @@ class AppForm : Form
     public AppForm(string url)
     {
         this.url = url;
-        Text = "NStudio v" + NStudioLauncher.Version + " \u00b7 " + NStudioLauncher.Credit;
+        Text = "NStudio" + NStudioLauncher.Version + " \u00b7 " + NStudioLauncher.Credit;
         Icon = NStudioLauncher.AppIcon();
         BackColor = Color.FromArgb(9, 11, 15);
         HandleCreated += delegate { NStudioLauncher.DarkTitleBar(Handle); };

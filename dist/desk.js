@@ -30,6 +30,7 @@
   document.querySelectorAll('.ver37').forEach(e=>e.textContent='v'+v);
   document.querySelectorAll('.credit37').forEach(e=>e.textContent=e.textContent.replace(/v[\d.]+/,'v'+v));
   document.title=document.title.replace(/v[\d.]+/,'v'+v);
+  const app=document.querySelector('#projectDetails34 dd');if(app)app.textContent='NStudio v'+v+' · '+CREDIT; // Details panel, filled before this answer
   try{const seen=localStorage.getItem('nstudioSeenVersion');localStorage.setItem('nstudioSeenVersion',v);
    if(seen&&seen!==v&&info.notes)$('msg').textContent='Updated to NStudio v'+v+'. '+info.notes;}catch{}
  }).catch(()=>{});
