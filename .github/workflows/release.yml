@@ -1,5 +1,5 @@
 # Publishes a GitHub release for every version in CHANGELOG.md that does not have one yet.
-# Runs when a new version reaches main. Each release carries the installer of the release before it:
+# Runs when a new version reaches main. The file is called NStudio-Setup-<version>.exe. Each release carries the installer of the release before it:
 # the installer updates itself to the newest version, so it only changes when the setup itself does.
 # To ship a new one, push it in parts to a temporary branch called "installer" (NStudio-Setup.exe.part*
 # and SHA256SUMS) before main. It is joined, checked and attached, and the branch is deleted.
@@ -48,7 +48,7 @@ jobs:
             else echo "::error::$tag has no tag and is not the current version ($current)"; exit 1; fi
             if [ "$fresh" = no ]; then
               rm -f ../NStudio-Setup.exe
-              gh release download --pattern NStudio-Setup.exe --dir ..
+              gh release download --pattern 'NStudio-Setup*.exe' --output ../NStudio-Setup.exe
             fi
             sha=$(sha256sum ../NStudio-Setup.exe | cut -d' ' -f1)
             {
@@ -56,10 +56,18 @@ jobs:
               echo
               echo '**Already have NStudio?** Close it and open it again. It updates itself.'
               echo
-              echo '**New here?** Download **NStudio-Setup.exe** below and run it. It gets the newest version the first time you open it.'
+              echo "**New here?** Download **NStudio-Setup-$tag.exe** below and run it. It gets the newest version the first time you open it."
               echo
               echo "**Is it safe?** [See the VirusTotal scan of this exact file](https://www.virustotal.com/gui/file/$sha). SHA-256: \`$sha\`"
             } > ../notes.md
-            gh release create "$tag" ../NStudio-Setup.exe "${target[@]}" --latest --title "NStudio $tag" --notes-file ../notes.md
+            cp ../NStudio-Setup.exe "../NStudio-Setup-$tag.exe"
+            gh release create "$tag" "../NStudio-Setup-$tag.exe" "${target[@]}" --latest --title "NStudio $tag" --notes-file ../notes.md
           done
+          # A current release with the plain file name gets the version added (v1.0.3 came out before this rule).
+          plain=$(gh api "repos/$GH_REPO/releases/tags/$current" --jq '.assets[] | select(.name == "NStudio-Setup.exe") | .id')
+          if [ -n "$plain" ]; then
+            gh api -X PATCH "repos/$GH_REPO/releases/assets/$plain" -f name="NStudio-Setup-$current.exe" --jq .name
+            gh release view "$current" --json body --jq .body | sed "s/NStudio-Setup\.exe/NStudio-Setup-$current.exe/g" > ../body.md
+            gh release edit "$current" --notes-file ../body.md
+          fi
           if [ "$fresh" = yes ]; then gh api -X DELETE "repos/$GH_REPO/git/refs/heads/installer"; fi

@@ -128,7 +128,7 @@ Use the presets for TikTok, Reels, Shorts and YouTube. Save the MP4, or post str
 
 ## Install
 
-1. Download **NStudio-Setup.exe** from the [latest release](../../releases/latest).
+1. Download the **NStudio-Setup** file (the version is in its name) from the [latest release](../../releases/latest).
 2. Open it. If Windows says **"Windows protected your PC"**, press **More info**, then **Run anyway** ([here's why](#about-the-windows-warning)).
 3. Follow the installer. NStudio opens in its own window and adds shortcuts to your desktop and Start menu.
 
