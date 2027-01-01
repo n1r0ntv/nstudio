@@ -146,12 +146,12 @@ This does **not** mean Windows found a virus. It appears for new programs that a
 - It installs only for you and doesn't need an admin password.
 - It doesn't start with Windows or run after you close it.
 - You can uninstall it from Settings → Apps.
-- **Checked on VirusTotal:** 61 of the 62 antivirus engines that scanned it found nothing, including Microsoft, BitDefender, Malwarebytes and Sophos. One (Trapmine) flagged it, which I believe is a false alarm. [See the full result](https://www.virustotal.com/gui/file/7bb409695b30cb6dbba8712a4f6a1af1f428a8e6f01d722bda9ce1524d8e4ce4).
+- **Checked on VirusTotal:** 56 of the 57 antivirus engines that scanned it found nothing, including Microsoft, BitDefender, Malwarebytes and Sophos. One (Trapmine) flagged it, which I believe is a false alarm. [See the full result](https://www.virustotal.com/gui/file/2f55ce6b13d46eeb3524a1b53e3da8919be64b22a1e2e559fb4c1592c609f4f1).
 - Microsoft Defender found no threats when I scanned it. You can scan it yourself too.
 
 <p align="center">
-  <a href="https://www.virustotal.com/gui/file/7bb409695b30cb6dbba8712a4f6a1af1f428a8e6f01d722bda9ce1524d8e4ce4"><img src="docs/screenshots/virustotal.png" width="760" alt="VirusTotal result for NStudio-Setup.exe: 1 of 62 engines flagged it, the rest found nothing"></a><br>
-  <sub>The VirusTotal result for the v1.0 installer.</sub>
+  <a href="https://www.virustotal.com/gui/file/2f55ce6b13d46eeb3524a1b53e3da8919be64b22a1e2e559fb4c1592c609f4f1"><img src="docs/screenshots/virustotal.png" width="760" alt="VirusTotal result for NStudio-Setup.exe: 1 of 57 engines flagged it, the rest found nothing"></a><br>
+  <sub>The VirusTotal result for the current installer.</sub>
 </p>
 
 Only download NStudio from the [releases page](../../releases/latest).

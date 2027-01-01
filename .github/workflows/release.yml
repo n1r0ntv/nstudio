@@ -1,6 +1,8 @@
 # Publishes a GitHub release for every version in CHANGELOG.md that does not have one yet.
 # Runs when a new version reaches main. Each release carries the installer of the release before it:
 # the installer updates itself to the newest version, so it only changes when the setup itself does.
+# To ship a new one, push it in parts to a temporary branch called "installer" (NStudio-Setup.exe.part*
+# and SHA256SUMS) before main. It is joined, checked and attached, and the branch is deleted.
 name: Release
 
 on:
@@ -30,20 +32,34 @@ jobs:
           cd repo
           git checkout --quiet "$GITHUB_SHA"
           current="v$(jq -r .version dist/version.json)"
+          fresh=no
+          if git rev-parse -q --verify origin/installer >/dev/null; then
+            mkdir ../new
+            git archive origin/installer | tar -x -C ../new
+            cat ../new/NStudio-Setup.exe.part* > ../NStudio-Setup.exe
+            (cd .. && sha256sum -c new/SHA256SUMS)
+            fresh=yes
+          fi
           # Oldest first, so the newest version ends up as the latest release.
           for tag in $(grep -oP '^## \Kv[0-9.]+' CHANGELOG.md | tac); do
             if gh release view "$tag" >/dev/null 2>&1; then echo "$tag already has a release"; continue; fi
             if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then target=(--verify-tag)
             elif [ "$tag" = "$current" ]; then target=(--target "$GITHUB_SHA")
             else echo "::error::$tag has no tag and is not the current version ($current)"; exit 1; fi
+            if [ "$fresh" = no ]; then
+              rm -f ../NStudio-Setup.exe
+              gh release download --pattern NStudio-Setup.exe --dir ..
+            fi
+            sha=$(sha256sum ../NStudio-Setup.exe | cut -d' ' -f1)
             {
               awk -v t="$tag" '/^## /{on=($2==t); next} on' CHANGELOG.md | sed '/./,$!d'
               echo
               echo '**Already have NStudio?** Close it and open it again. It updates itself.'
               echo
               echo '**New here?** Download **NStudio-Setup.exe** below and run it. It gets the newest version the first time you open it.'
+              echo
+              echo "**Is it safe?** [See the VirusTotal scan of this exact file](https://www.virustotal.com/gui/file/$sha). SHA-256: \`$sha\`"
             } > ../notes.md
-            rm -f ../NStudio-Setup.exe
-            gh release download --pattern NStudio-Setup.exe --dir ..
             gh release create "$tag" ../NStudio-Setup.exe "${target[@]}" --latest --title "NStudio $tag" --notes-file ../notes.md
           done
+          if [ "$fresh" = yes ]; then gh api -X DELETE "repos/$GH_REPO/git/refs/heads/installer"; fi
