@@ -16,6 +16,8 @@ CATALOG = {x['id']: x for x in json.loads((DIST/'gameplay-catalog.json').read_te
 MUSIC_TITLES = {'monkeys':'Monkeys Spinning Monkeys','sneaky':'Sneaky Snitch','duck':'Fluffing a Duck','carefree':'Carefree','heartbreaking':'Heartbreaking','heavyheart':'Heavy Heart','hiddenagenda':'Hidden Agenda','forecast':'Local Forecast - Elevator','upbeat':'Upbeat Forever','wholesome':'Wholesome'}
 MAX_BYTES = 180 * 1024 * 1024
 LOCK = threading.Lock()
+# A cancelled download needs a moment to stop; a new one waits for it instead of failing with 409.
+CANCEL_GRACE = 12
 FEED_LOCK = threading.Lock()
 IMPORTER_LOCK = threading.Lock()
 # The optional AI tools install takes minutes; it has its own lock so it no longer
@@ -108,6 +110,7 @@ def gameplay_command(entry, path, env, quick=False):
 class Handler(SimpleHTTPRequestHandler):
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, '.wasm':'application/wasm', '.mjs':'text/javascript', '.js':'text/javascript'}
     def log_request(self, code='-', size='-'):
+        if getattr(self, 'path', '')=='/api/kick/progress': return  # asked twice a second during an import
         # Avoid printing query parameters containing organization metadata.
         if getattr(self, 'path', '').startswith('/api/'):
             self.log_message('%s %s %s', self.command, self.path.partition('?')[0], code)
@@ -160,6 +163,8 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if not self.valid_host(): return self.send_error(403, 'Local editor only')
+        if self.path=='/api/kick/progress':
+            return self._json(ext.IMPORT_PROGRESS)
         if self.path.startswith('/api/join/'):
             return self.join_get()
         if self.path.startswith('/api/longform/clip/'):
@@ -217,7 +222,7 @@ class Handler(SimpleHTTPRequestHandler):
                 if not isinstance(params,dict) or set(params)-{'quick'} or ('quick' in params and type(params['quick']) is not bool): raise ValueError('Invalid gameplay options')
                 quick=params.get('quick',False)
             except (ValueError,TypeError): return self.send_error(400,'Invalid gameplay options')
-        if not LOCK.acquire(blocking=False):
+        if not LOCK.acquire(timeout=CANCEL_GRACE):
             return self.send_error(409, 'Another gameplay download is running')
         try:
             with tempfile.TemporaryDirectory(prefix='nstudio-') as tmp:
@@ -311,7 +316,7 @@ class Handler(SimpleHTTPRequestHandler):
     def integration_post(self):
         route=urlsplit(self.path)
         lock=ext.BUFFER_LOCK if route.path.startswith('/api/buffer/') else FEED_LOCK if route.path in ('/api/kick/feed','/api/twitch/feed') else LOCK
-        if not lock.acquire(blocking=False): return self.send_error(409,'Another request is running')
+        if not lock.acquire(timeout=CANCEL_GRACE if lock is LOCK else 0): return self.send_error(409,'Another request is running')
         try:
             length=int(self.headers.get('Content-Length','0'))
             part=route.path=='/api/buffer/part'

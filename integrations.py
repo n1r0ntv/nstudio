@@ -1,6 +1,8 @@
 """Local-only integrations. Keys can be stored only via Windows DPAPI; no publishing without a UI confirmation."""
 import http.client
 import base64, json, re, subprocess, sys, tempfile, shutil, threading, time, os, math
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 import credential_store as credentials
 from pathlib import Path
 from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler
@@ -30,6 +32,8 @@ BUFFER_LOCK = threading.Lock()
 STATE = {'key': '', 'channels': {}, 'asset': None, 'expires_on': None}
 SAVED_ERROR = ''
 MAX_UPLOAD = 100 * 1024**2
+# Three minutes of a high-bitrate stream is over 180 MiB. Keep in step with CLIP_LIMIT in dist/integrations.js.
+MAX_CLIP = 256 * 1024**2
 
 class NoProviderRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
@@ -423,7 +427,7 @@ def kick_error(result, prefix):
 
 
 def is_mp4(path):
-    if not path.is_file() or not 12<=path.stat().st_size<=180*1024**2: return False
+    if not path.is_file() or not 12<=path.stat().st_size<=MAX_CLIP: return False
     with path.open('rb') as f:
         head=f.read(32)
     return head[4:8]==b'ftyp' and int.from_bytes(head[:4],'big')>=8
@@ -485,12 +489,19 @@ def clip_failure(exc):
     return type(exc).__name__
 
 
+# A clip nobody opened yet takes Kick about a second per piece, so pieces are fetched side by side.
+CLIP_WORKERS = 8
+# One import runs at a time (local_server.LOCK); the editor polls this for its progress bar.
+IMPORT_PROGRESS = {'done':0,'total':0}
+
 def direct_clip_media(src,path,ffmpeg,runner=None,env=None,overall_deadline=None):
     src=public_clip_media(src)
-    deadline=min(time.monotonic()+100,overall_deadline or float('inf'))
-    remaining=180*1024**2
+    deadline=overall_deadline or time.monotonic()+240
+    remaining=MAX_CLIP
+    budget=threading.Lock();stop=threading.Event()
     owner=getattr(runner,'__self__',None)
     def check_cancel():
+        if stop.is_set(): raise RuntimeError('Kick media transfer stopped.')
         if owner and getattr(owner,'client_disconnected',lambda:False)(): raise ConnectionResetError('Import cancelled')
         if time.monotonic()>deadline: raise RuntimeError('Kick media transfer timed out.')
     def read(url,cap,span=None):
@@ -517,7 +528,10 @@ def direct_clip_media(src,path,ffmpeg,runner=None,env=None,overall_deadline=None
                 chunks.append(data)
             if length and total!=int(length): raise RuntimeError('Incomplete Kick media transfer.')
             if not total: raise RuntimeError('Empty Kick media response.')
-            remaining-=total;data=b''.join(chunks)
+            with budget:
+                if total>remaining: raise RuntimeError('Clip exceeds the download limit.')
+                remaining-=total
+            data=b''.join(chunks)
             if span:
                 start,end=span; status=getattr(response,'status',200)
                 if status==206:
@@ -527,13 +541,36 @@ def direct_clip_media(src,path,ffmpeg,runner=None,env=None,overall_deadline=None
                 else: raise RuntimeError('Invalid Kick segment response.')
                 if len(data)!=end-start+1: raise RuntimeError('Incomplete Kick media range.')
             return data
+    def read_part(item,span):
+        try: return read(item,remaining,span)
+        except HTTPError as exc:
+            if exc.code not in (408,500,502,503,504): raise
+        except ConnectionResetError:
+            check_cancel()
+        except (OSError,http.client.HTTPException): pass
+        # One hiccup must not throw away a nearly finished clip.
+        check_cancel();time.sleep(.5)
+        return read(item,remaining,span)
+    def save_parts(parts,target):
+        # Write in playlist order; at most two rounds of pieces wait in memory.
+        queue=iter(parts);waiting=deque()
+        pool=ThreadPoolExecutor(CLIP_WORKERS,thread_name_prefix='kick-clip')
+        try:
+            with target.open('wb') as f:
+                while True:
+                    while len(waiting)<CLIP_WORKERS*2 and (part:=next(queue,None)): waiting.append(pool.submit(read_part,*part))
+                    if not waiting: break
+                    f.write(waiting.popleft().result());IMPORT_PROGRESS['done']+=1
+        except BaseException:
+            stop.set();raise
+        finally: pool.shutdown(wait=True,cancel_futures=True)
     def attributes(line):
         return {m[1]:m[2].strip('"') for m in re.finditer(r'(?:^|[:,])([A-Z0-9-]+)=("[^"\r\n]*"|[^,\r\n]+)',line)}
     def parse_range(spec,url,previous):
         m=re.fullmatch(r'(\d+)(?:@(\d+))?',spec)
         if not m: raise RuntimeError('Invalid Kick byte range.')
         size=int(m[1]);start=int(m[2]) if m[2] is not None else (previous[1]+1 if previous and previous[0]==url else -1)
-        if not 0<size<=180*1024**2 or start<0 or start+size>2**53: raise RuntimeError('Unsupported Kick byte range.')
+        if not 0<size<=MAX_CLIP or start<0 or start+size>2**53: raise RuntimeError('Unsupported Kick byte range.')
         return (start,start+size-1)
     def segments(url,depth=0,payload=None):
         if depth>3: raise RuntimeError('Unsupported nested Kick playlist.')
@@ -578,13 +615,10 @@ def direct_clip_media(src,path,ffmpeg,runner=None,env=None,overall_deadline=None
             if data.lstrip(b'\xef\xbb\xbf \r\n\t').startswith(b'#EXTM3U'):
                 parts,audio_parts=segments(src,payload=data)
             else: source.write_bytes(data);parts=audio_parts=None
-        if parts:
-            with source.open('wb') as f:
-                for item,span in parts:f.write(read(item,remaining,span))
+        IMPORT_PROGRESS.update(done=0,total=len(parts or ())+len(audio_parts or ()))
+        if parts: save_parts(parts,source)
         if audio_parts:
-            audio_source=Path(tmp)/'audio.bin'
-            with audio_source.open('wb') as f:
-                for item,span in audio_parts:f.write(read(item,remaining,span))
+            audio_source=Path(tmp)/'audio.bin';save_parts(audio_parts,audio_source)
         if not ffmpeg: raise RuntimeError('FFmpeg is required to finalize Kick clips.')
         cmd=[ffmpeg,'-nostdin','-hide_banner','-loglevel','error','-y','-protocol_whitelist','file,pipe','-i',str(source)]
         if audio_source:cmd+=['-protocol_whitelist','file,pipe','-i',str(audio_source)]
@@ -649,13 +683,13 @@ def twitch_import(url,env,path,runner=None):
     ffmpeg=env.get('NSTUDIO_FFMPEG') or find_tool('ffmpeg')
     with tempfile.TemporaryDirectory(prefix='twitch-source-',dir=path.parent) as tmp:
         # Twitch also offers cropped "portrait" copies; always take the full picture.
-        cmd=yt_command(env)+['--ignore-config','--no-playlist','--no-part','--max-filesize','175M','--socket-timeout','15','--retries','2','-f','b[format_id!^=portrait][height<=1080]/b[format_id!^=portrait]/b','-o',str(Path(tmp)/'source.%(ext)s')]
+        cmd=yt_command(env)+['--ignore-config','--no-playlist','--no-part','--max-filesize','256M','--socket-timeout','15','--retries','2','-f','b[format_id!^=portrait][height<=1080]/b[format_id!^=portrait]/b','-o',str(Path(tmp)/'source.%(ext)s')]
         if ffmpeg: cmd+=['--ffmpeg-location',ffmpeg]
         cmd+=['--',url]
         result=runner(cmd,env,180) if runner else subprocess.run(cmd,env=env,capture_output=True,timeout=180)
         if result.returncode: raise RuntimeError(friendly_kick_failure([kick_error(result,'yt-dlp').replace('Kick','Twitch')]).replace('Kick','Twitch'))
         files=[p for p in Path(tmp).glob('source.*') if p.is_file()]
-        if len(files)!=1 or not 0<files[0].stat().st_size<=180*1024**2: raise RuntimeError('This Twitch clip is empty or over the 180 MB limit.')
+        if len(files)!=1 or not 0<files[0].stat().st_size<=MAX_CLIP: raise RuntimeError('This Twitch clip is empty or over the 256 MB limit.')
         # Many Twitch clips are HEVC, which not every PC can play in the editor. Those become H.264; the rest stay untouched.
         if ffmpeg:
             info=subprocess.run([ffmpeg,'-nostdin','-hide_banner','-i',str(files[0])],capture_output=True,timeout=30).stderr.decode('utf-8','replace')
@@ -685,7 +719,8 @@ def kick_import(url,env,path,runner=None,media_url=None,media_urls=None):
     if not url: raise ValueError('Use a valid Kick clip link.')
     _,_,_,slug,_,clip_id=url.split('/')
     ffmpeg=env.get('NSTUDIO_FFMPEG') or find_tool('ffmpeg')
-    attempts=[];seen=set();direct_deadline=time.monotonic()+115
+    IMPORT_PROGRESS.update(done=0,total=0)
+    attempts=[];seen=set();direct_deadline=time.monotonic()+240 # slow connections need minutes for a big clip; the editor gives up at 390 s
     def run_direct(candidates):
         for candidate in candidates[:4]:
             if time.monotonic()>=direct_deadline: break
@@ -714,7 +749,7 @@ def kick_import(url,env,path,runner=None,media_url=None,media_urls=None):
         pattern=str(Path(tmp)/'source.%(ext)s')
         # Prefer a combined AVC MP4 but also accept separate video/audio renditions.
         # Never fall back to a video-only download just because a combined format is absent.
-        cmd=yt_command(env)+['--ignore-config','--no-playlist','--no-part','--max-filesize','175M','--socket-timeout','15','--retries','1','--fragment-retries','2','--abort-on-unavailable-fragments','--concurrent-fragments','4','--no-hls-use-mpegts','-f','b[ext=mp4][vcodec^=avc1][height<=1080]/bv*[height<=1080]+ba/b[height<=1080]/bv*+ba/b','--merge-output-format','mp4','-o',pattern]
+        cmd=yt_command(env)+['--ignore-config','--no-playlist','--no-part','--max-filesize','256M','--socket-timeout','15','--retries','1','--fragment-retries','2','--abort-on-unavailable-fragments','--concurrent-fragments','4','--no-hls-use-mpegts','-f','b[ext=mp4][vcodec^=avc1][height<=1080]/bv*[height<=1080]+ba/b[height<=1080]/bv*+ba/b','--merge-output-format','mp4','-o',pattern]
         if ffmpeg: cmd+=['--ffmpeg-location',ffmpeg]
         cmd+=['--',url]
         result=runner(cmd,env,180) if runner else subprocess.run(cmd,env=env,capture_output=True,timeout=180)
@@ -725,6 +760,6 @@ def kick_import(url,env,path,runner=None,media_url=None,media_urls=None):
         candidates=[p for p in Path(tmp).glob('source.*') if p.is_file() and p.suffix.lower() in ('.mp4','.ts','.m4v','.mov','.webm','.mkv')]
         if len(candidates)!=1: raise RuntimeError('yt-dlp did not return one complete video file.')
         source=candidates[0]
-        if not 0<source.stat().st_size<=180*1024**2: raise RuntimeError('Clip is empty or exceeds the 180 MB import limit.')
+        if not 0<source.stat().st_size<=MAX_CLIP: raise RuntimeError('Clip is empty or exceeds the 256 MB import limit.')
         remux_clip(source,path,ffmpeg)
         if not is_mp4(path): raise RuntimeError('Clip is not a valid MP4.')

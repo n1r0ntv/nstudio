@@ -180,6 +180,7 @@ function kickUrl(url) {
     return null;
   }
 }
+const CLIP_LIMIT = 256 * 1024 * 1024; // same as MAX_CLIP in integrations.py
 let kickChoice = null;
 let kickRecent = null;
 const pcKickMedia = new Map(), pcKickAlternates=new Map();
@@ -225,6 +226,15 @@ async function browserKickTransfer(sources, task, signal){
  }
  throw last||Error('No public playback link for this clip.');
 }
+// The PC fetches the clip before it answers, so ask it how far it is.
+async function withClipProgress(task,work){
+ let over=false;
+ const timer=setInterval(async()=>{
+  try{const {done,total}=await (await fetch('/api/kick/progress',{cache:'no-store'})).json();
+   if(!over&&total>0)task?.update(done<total?'Downloading clip from Kick · '+Math.floor(done/total*100)+'%':'Preparing MP4…',done,total);}catch{}
+ },500);
+ try{return await work;}finally{over=true;clearInterval(timer);}
+}
 async function recentKickFile(url, task, signal) {
   if (kickRecent?.url === url && Date.now() - kickRecent.time < 300000)
     return kickRecent.file;
@@ -236,15 +246,15 @@ async function recentKickFile(url, task, signal) {
   if(!twitch&&!sources.length){task?.update('Looking for the clip on the channel…');sources=await kickMediaFromChannel(url,signal);}
   let blob;
   const request=rows=>extPost('/api/kick/import',{url,permission:true,media_url:rows[0]||null,media_urls:rows},false,true,signal,task);
-  if(twitch)blob=await taskProgress.blob(await extPost('/api/twitch/import',{url,permission:true},false,true,signal,task),task,'Downloading clip',180*1024*1024,signal);
-  else try{const response=await request(sources);blob=await taskProgress.blob(response,task,'Downloading clip',180*1024*1024,signal);}catch(first){
+  if(twitch)blob=await taskProgress.blob(await extPost('/api/twitch/import',{url,permission:true},false,true,signal,task),task,'Downloading clip',CLIP_LIMIT,signal);
+  else try{const response=await withClipProgress(task,request(sources));blob=await taskProgress.blob(response,task,'Loading clip',CLIP_LIMIT,signal);}catch(first){
     signal?.throwIfAborted();let fresh=[];try{fresh=await refreshKickMedia(url,signal)}catch{}signal?.throwIfAborted();
     const candidates=[...new Set([...fresh,...sources])];
     try{blob=await browserKickTransfer(candidates,task,signal)}catch(second){signal?.throwIfAborted();throw Error(first.message+' | Second try: '+second.message);}
   }
   if (
     !blob.size ||
-    blob.size > 180 * 1024 * 1024 ||
+    blob.size > CLIP_LIMIT ||
     /text\/|json/.test(blob.type)
   )
     throw Error("Invalid clip file.");

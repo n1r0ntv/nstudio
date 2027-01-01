@@ -1,4 +1,5 @@
-import io, json, shutil, subprocess, tempfile, unittest, sys
+import io, json, shutil, subprocess, tempfile, threading, time, unittest, sys
+from urllib.error import HTTPError
 from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
@@ -27,4 +28,48 @@ class DirectMedia(unittest.TestCase):
                     streams=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',str(dest)]))['streams']
                     self.assertEqual({s['codec_name'] for s in streams},{'h264','aac'})
                     subprocess.run([ffmpeg,'-v','error','-i',str(dest),'-f','null','-'],check=True);dest.unlink()
+class ParallelPieces(unittest.TestCase):
+    """Kick needs about a second for each piece of a fresh clip (1 Jan 2027: a 3 minute clip took over a minute)."""
+    def download(self,answer,count=24):
+        base='https://clips.kick.com/clips/test/'
+        playlist='#EXTM3U\n'+''.join(f'#EXTINF:4,\n{i}.ts\n' for i in range(count))+'#EXT-X-ENDLIST\n'
+        joined=[]
+        def open_url(request,timeout):
+            name=request.full_url.removeprefix(base)
+            return Response(playlist.encode()) if name=='playlist.m3u8' else answer(int(name.removesuffix('.ts')))
+        def fake_ffmpeg(cmd,**_):
+            joined.append(Path(cmd[cmd.index('-i')+1]).read_bytes())
+            Path(cmd[-1]).write_bytes(b'\0\0\0\x18ftypisom'+b'\0'*32)
+            return subprocess.CompletedProcess(cmd,0,b'',b'')
+        with tempfile.TemporaryDirectory() as temp, patch.object(ext.PROVIDER_OPENER,'open',side_effect=open_url), patch.object(ext.subprocess,'run',side_effect=fake_ffmpeg):
+            ext.direct_clip_media(base+'playlist.m3u8',Path(temp)/'out.mp4','ffmpeg')
+        return joined[0]
+    def piece(self,i): return b'%04d'%i*100
+    def test_side_by_side_and_in_order(self):
+        lock=threading.Lock();active=peak=0
+        def answer(i):
+            nonlocal active,peak
+            with lock: active+=1;peak=max(peak,active)
+            time.sleep(.03 if i%2 else .06)
+            with lock: active-=1
+            return Response(self.piece(i))
+        self.assertEqual(self.download(answer),b''.join(map(self.piece,range(24))))
+        self.assertGreater(peak,3);self.assertLessEqual(peak,ext.CLIP_WORKERS)
+        self.assertEqual(ext.IMPORT_PROGRESS,{'done':24,'total':24})
+    def test_one_hiccup_is_retried(self):
+        failed=set()
+        def answer(i):
+            if i==5 and i not in failed: failed.add(i);raise HTTPError('https://clips.kick.com/x',503,'busy',{},io.BytesIO())
+            return Response(self.piece(i))
+        self.assertEqual(self.download(answer),b''.join(map(self.piece,range(24))))
+    def test_lost_piece_stops_the_clip(self):
+        asked=[]
+        def answer(i):
+            asked.append(i)
+            if i==2: raise HTTPError('https://clips.kick.com/x',404,'gone',{},io.BytesIO())
+            time.sleep(.02);return Response(self.piece(i))
+        with self.assertRaises(HTTPError): self.download(answer,200)
+        self.assertLess(len(asked),60)
+    def test_size_limit_counts_all_pieces(self):
+        with patch.object(ext,'MAX_CLIP',2000), self.assertRaisesRegex(RuntimeError,'limit'): self.download(lambda i:Response(self.piece(i)))
 if __name__=='__main__':unittest.main()
