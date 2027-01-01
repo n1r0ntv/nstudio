@@ -2,6 +2,11 @@
 
 Everything that changed in each version of NStudio, newest first.
 
+## v1.0.3 - 1 January 2027
+
+- Installed apps in Windows settings shows the right version
+- New installer that gets the newest version by itself, so it never goes out of date
+
 ## v1.0.2 - 1 January 2027
 
 - The starting window, the uninstaller and the Details panel show the right version

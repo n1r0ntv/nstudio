@@ -4,8 +4,7 @@
 [Setup]
 AppId=NStudio
 AppName=NStudio
-AppVersion=1.0
-AppVerName=NStudio v1.0
+AppVerName=NStudio
 AppPublisher=n1r0ntv
 AppPublisherURL=https://github.com/n1r0ntv/nstudio
 AppCopyright=Copyright (c) 2026 n1r0ntv
@@ -50,7 +49,7 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 SetupAppTitle=NStudio Setup
 SetupWindowTitle=NStudio Setup
 WelcomeLabel1=Welcome to NStudio Setup
-WelcomeLabel2=This will install NStudio v1.0 on your computer.%n%n•  Cut clips, gameplay and streams into shorts%n•  AI captions that run on your PC, offline%n•  Python, FFmpeg and a fast caption model included%n•  Free, with free updates%n%nClose other programs before you continue.
+WelcomeLabel2=This will install NStudio on your computer.%n%n•  Cut clips, gameplay and streams into shorts%n•  AI captions that run on your PC, offline%n•  Python, FFmpeg and a fast caption model included%n•  Free, and it updates itself%n%nClose other programs before you continue.
 WizardLicense=Terms of use
 LicenseLabel=Please read them before installing NStudio.
 LicenseLabel3=Scroll down to read everything, then choose "I accept the terms".
@@ -80,13 +79,13 @@ Source: "{#Stage}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs crea
 
 [Icons]
 ; Always in the Start menu, so Windows search finds NStudio whatever is ticked. Windows only lets the user pin apps to the main Start page.
-Name: "{userprograms}\NStudio"; Filename: "{app}\NStudio.exe"; WorkingDir: "{app}"; Comment: "NStudio v1.0 - Made by a Clipper for a Clipper"; Check: RealInstall
-Name: "{userdesktop}\NStudio"; Filename: "{app}\NStudio.exe"; WorkingDir: "{app}"; Comment: "NStudio v1.0 - Made by a Clipper for a Clipper"; Tasks: desktop
+Name: "{userprograms}\NStudio"; Filename: "{app}\NStudio.exe"; WorkingDir: "{app}"; Comment: "NStudio - Made by a Clipper for a Clipper"; Check: RealInstall
+Name: "{userdesktop}\NStudio"; Filename: "{app}\NStudio.exe"; WorkingDir: "{app}"; Comment: "NStudio - Made by a Clipper for a Clipper"; Tasks: desktop
 
 [Registry]
 #define Un "Software\Microsoft\Windows\CurrentVersion\Uninstall\NStudio"
 Root: HKCU; Subkey: "{#Un}"; ValueType: string; ValueName: "DisplayName"; ValueData: "NStudio"; Check: RealInstall
-Root: HKCU; Subkey: "{#Un}"; ValueType: string; ValueName: "DisplayVersion"; ValueData: "1.0"; Check: RealInstall
+Root: HKCU; Subkey: "{#Un}"; ValueType: string; ValueName: "DisplayVersion"; ValueData: "{#NsVersion}"; Check: RealInstall
 Root: HKCU; Subkey: "{#Un}"; ValueType: string; ValueName: "Publisher"; ValueData: "n1r0ntv"; Check: RealInstall
 Root: HKCU; Subkey: "{#Un}"; ValueType: string; ValueName: "DisplayIcon"; ValueData: "{app}\NStudio.exe"; Check: RealInstall
 Root: HKCU; Subkey: "{#Un}"; ValueType: string; ValueName: "InstallLocation"; ValueData: "{app}"; Check: RealInstall

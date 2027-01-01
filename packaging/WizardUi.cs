@@ -195,7 +195,7 @@ class WizardForm : Form
             using (var clip = Ui.Round(lr, 30)) { g.SetClip(clip); g.DrawImage(logo, lr); g.ResetClip(); }
         }
         TextRenderer.DrawText(g, "NStudio", new Font("Segoe UI Semibold", 17f), new Rectangle(0, 294, 280, 34), Text1, TextFormatFlags.HorizontalCenter);
-        TextRenderer.DrawText(g, "v1.0  \u00b7  MADE BY n1r0ntv", new Font("Segoe UI", 9f), new Rectangle(0, 330, 280, 20), Color.FromArgb(120, 214, 208), TextFormatFlags.HorizontalCenter);
+        TextRenderer.DrawText(g, "MADE BY n1r0ntv", new Font("Segoe UI", 9f), new Rectangle(0, 330, 280, 20), Color.FromArgb(120, 214, 208), TextFormatFlags.HorizontalCenter);
         TextRenderer.DrawText(g, Motto, new Font("Segoe UI Semibold", 9.5f, FontStyle.Italic), new Rectangle(0, 356, 280, 22), Color.FromArgb(200, 214, 224), TextFormatFlags.HorizontalCenter);
         int n = Steps.Length, span = n > 0 ? 224 / n : 0;
         for (int i = 0; i < n; i++)

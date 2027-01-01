@@ -153,7 +153,7 @@ class SetupForm : Form
         back.Visible = n > 0 && n < 3; cancel.Visible = n < 4; next.Enabled = true; stepLabel.Text = n < 4 ? "Step " + (n + 1) + " of 4" : "";
         if (n == 0)
         {
-            Heading("Welcome to NStudio Setup", "This will install NStudio v1.0 on your computer. Close other programs before you continue.");
+            Heading("Welcome to NStudio Setup", "This will install NStudio on your computer. Close other programs before you continue.");
             page.Paint += PaintFeatures; page.Invalidate();
             next.Text = "Next";
         }
@@ -264,7 +264,7 @@ class SetupForm : Form
             using (var clip = Ui.Round(lr, 30)) { g.SetClip(clip); g.DrawImage(logo, lr); g.ResetClip(); }
         }
         TextRenderer.DrawText(g, "NStudio", new Font("Segoe UI Semibold", 17f), new Rectangle(0, 294, 280, 34), Text1, TextFormatFlags.HorizontalCenter);
-        TextRenderer.DrawText(g, "v1.0  \u00b7  MADE BY n1r0ntv", new Font("Segoe UI", 9f), new Rectangle(0, 330, 280, 20), Color.FromArgb(120, 214, 208), TextFormatFlags.HorizontalCenter);
+        TextRenderer.DrawText(g, "MADE BY n1r0ntv", new Font("Segoe UI", 9f), new Rectangle(0, 330, 280, 20), Color.FromArgb(120, 214, 208), TextFormatFlags.HorizontalCenter);
         TextRenderer.DrawText(g, "Made by a Clipper for a Clipper", new Font("Segoe UI Semibold", 9.5f, FontStyle.Italic), new Rectangle(0, 356, 280, 22), Color.FromArgb(200, 214, 224), TextFormatFlags.HorizontalCenter);
         // Step list at the bottom of the brand panel.
         string[] steps = { "Welcome", "Terms", "Location", "Install" };
@@ -377,7 +377,7 @@ class SetupForm : Form
             link.SetPath(exe);
             link.SetWorkingDirectory(dir);
             link.SetIconLocation(exe, 0);
-            link.SetDescription("NStudio v1.0 - Made by a Clipper for a Clipper");
+            link.SetDescription("NStudio - Made by a Clipper for a Clipper");
             ((System.Runtime.InteropServices.ComTypes.IPersistFile)link).Save(lnk, true);
         }
         finally { Marshal.FinalReleaseComObject(link); }

@@ -37,7 +37,34 @@ static class NStudioLauncher
         catch { return ""; }
     }
     // After an update: read the new number and redraw the side picture with it.
-    public static void RefreshVersion() { Version = ReadVersion(); side = null; }
+    public static void RefreshVersion() { Version = ReadVersion(); side = null; SyncInstalledVersion(AppDomain.CurrentDomain.BaseDirectory); }
+
+    const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\NStudio";
+    // True for the real install (the one in Installed apps), false for a test copy.
+    static bool IsInstalled(string root)
+    {
+        try
+        {
+            using (var k = Registry.CurrentUser.OpenSubKey(UninstallKey))
+            {
+                var loc = k == null ? null : k.GetValue("InstallLocation") as string;
+                return loc != null && string.Equals(Path.GetFullPath(loc).TrimEnd('\\'), Path.GetFullPath(root).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+            }
+        }
+        catch { return false; }
+    }
+    // Installed apps shows the version NStudio is on now, not the one the setup file came with.
+    static void SyncInstalledVersion(string root)
+    {
+        string now = Version.Trim().TrimStart('v');
+        if (now.Length == 0 || !IsInstalled(root)) return;
+        try
+        {
+            using (var k = Registry.CurrentUser.OpenSubKey(UninstallKey, true))
+                if (k != null && (k.GetValue("DisplayVersion") as string) != now) k.SetValue("DisplayVersion", now);
+        }
+        catch { }
+    }
     public const string Credit = "MADE BY n1r0ntv";
     const string DefaultUrl = "http://localhost:8765/";
 
@@ -73,6 +100,7 @@ static class NStudioLauncher
             }
             // The previous NStudio.exe may still be closing for a few moments after an update.
             new Thread(() => { for (int i = 0; i < 20; i++) { if (RemoveOldFiles(root)) break; Thread.Sleep(1000); } }) { IsBackground = true }.Start();
+            SyncInstalledVersion(root);
             Application.Run(new StartForm(root));
         }
         if (Relaunch) try { Process.Start(Application.ExecutablePath); } catch { }
@@ -242,16 +270,7 @@ static class NStudioLauncher
         if (say == null) say = delegate { };
         string mine = Path.GetFullPath(root).TrimEnd('\\');
         // Only the real install (the one in Apps & features) removes shared traces, never a test copy.
-        bool owns = false;
-        try
-        {
-            using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\NStudio"))
-            {
-                var loc = k == null ? null : k.GetValue("InstallLocation") as string;
-                owns = loc != null && string.Equals(Path.GetFullPath(loc).TrimEnd('\\'), mine, StringComparison.OrdinalIgnoreCase);
-            }
-        }
-        catch { }
+        bool owns = IsInstalled(root);
 
         if (wipeProjects && owns) { say("Deleting your NStudio projects and settings...", 10); WipeBrowserData(root, Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)); }
         say("Closing NStudio...", 30);
@@ -267,7 +286,7 @@ static class NStudioLauncher
             try { if (Directory.Exists(pins)) links.AddRange(Directory.GetFiles(pins, "*NStudio*.lnk", SearchOption.AllDirectories)); } catch { }
             foreach (var lnk in links) { try { if (File.Exists(lnk)) File.Delete(lnk); } catch { } }
             say("Removing NStudio from Installed apps...", 62);
-            try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\NStudio", false); } catch { }
+            try { Registry.CurrentUser.DeleteSubKeyTree(UninstallKey, false); } catch { }
             say("Removing settings, saved account key and temporary files...", 74);
             // Settings and the account key go; the app window's data (your projects) only when asked.
             string data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "NStudio");

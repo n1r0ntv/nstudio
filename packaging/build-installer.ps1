@@ -143,12 +143,14 @@ if (!$Classic) {
   $mid = New-Object Drawing.StringFormat; $mid.Alignment = 'Center'
   $line = { param($text, $size, $style, $y, $c) $f = New-Object Drawing.Font 'Segoe UI', $size, $style, ([Drawing.GraphicsUnit]::Pixel); $g.DrawString($text, $f, (New-Object Drawing.SolidBrush $c), (New-Object Drawing.RectangleF 0, $y, 656, 100), $mid) }
   & $line 'NStudio' 74 'Bold' 716 ([Drawing.Color]::FromArgb(240, 244, 248))
-  & $line ("v1.0  " + [char]0xB7 + "  MADE BY n1r0ntv") 38 'Regular' 824 ([Drawing.Color]::FromArgb(120, 214, 208))
+  & $line 'MADE BY n1r0ntv' 38 'Regular' 824 ([Drawing.Color]::FromArgb(120, 214, 208))
   & $line 'Made by a Clipper for a Clipper' 38 'Italic' 890 ([Drawing.Color]::FromArgb(200, 214, 224))
   $g.Dispose(); $im.Save((Join-Path $work 'side.png'), [Drawing.Imaging.ImageFormat]::Png); $im.Dispose()
   $im = New-Object Drawing.Bitmap 256, 256; $g = [Drawing.Graphics]::FromImage($im); $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBicubic'
   $g.SetClip((& $round 0 0 256 44)); $g.DrawImage($src, 0, 0, 256, 256); $g.Dispose(); $im.Save((Join-Path $work 'small.png'), [Drawing.Imaging.ImageFormat]::Png); $im.Dispose(); $src.Dispose()
-  & $iscc /Qp "/DOut=$out" "/DName=$([IO.Path]::GetFileNameWithoutExtension($OutName))" "/DWork=$work" "/DStage=$stage" "/DSizeKb=$kb" (Join-Path $PSScriptRoot 'NStudio.iss')
+  # The setup shows no version. It notes the one it carries in Installed apps; NStudio.exe keeps that right after every update.
+  $ver = (Get-Content (Join-Path $app 'dist\version.json') -Raw | ConvertFrom-Json).version
+  & $iscc /Qp "/DOut=$out" "/DName=$([IO.Path]::GetFileNameWithoutExtension($OutName))" "/DWork=$work" "/DStage=$stage" "/DSizeKb=$kb" "/DNsVersion=$ver" (Join-Path $PSScriptRoot 'NStudio.iss')
   if ($LASTEXITCODE) { throw 'Inno Setup build failed.' }
   Remove-Item $stage -Recurse -Force
   $final = Join-Path $out $OutName
